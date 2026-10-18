@@ -9,7 +9,6 @@ import Partners from './components/Partners';
 import FAQ from './components/FAQ';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import SEOContent from '@/components/SEOContent';
 import { useSEO } from '@/hooks/useSEO';
 
 export default function HomePage() {
@@ -33,8 +32,6 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen">
-      {/* Contenido indexable por Google — invisible visualmente */}
-      <SEOContent />
       <Navbar />
       {/* Narrativa (R12-T15): descubre → cómo funciona → qué te da → quién
           está → conecta → marcas → dudas → únete → contacto */}

@@ -1,4 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
+import Navbar from '@/pages/home/components/Navbar';
+import DirectoryHeader from '@/design-system/components/DirectoryHeader';
+import '@/design-system/refinement.css';
 import EmptyArt from '@/components/base/EmptyArt';
 import { SkeletonList } from '@/components/base/Skeleton';
 import { useNavigate } from 'react-router-dom';
@@ -28,17 +31,6 @@ const defaultFilters: Filters = {
 
 function getSocialCount(profile: Profile): number {
   return [profile.instagram, profile.tiktok, profile.youtube, profile.twitter].filter(Boolean).length;
-}
-
-// Detectar país por IP usando api gratuita
-async function detectCountryByIP(): Promise<string> {
-  try {
-    const res = await fetch('https://ipapi.co/json/');
-    const json = await res.json();
-    return json.country_name || '';
-  } catch {
-    return '';
-  }
 }
 
 // Normalizar valores incorrectos de nationality (texto libre → país correcto)
@@ -78,54 +70,6 @@ function normalizeCountry(raw: string): string {
   return NORMALIZE_COUNTRY[key] || raw.trim();
 }
 
-// Mapeo de nombres de país en inglés a español
-const COUNTRY_MAP: Record<string, string> = {
-  'Spain': 'España',
-  'Mexico': 'México',
-  'Argentina': 'Argentina',
-  'Colombia': 'Colombia',
-  'Chile': 'Chile',
-  'Peru': 'Perú',
-  'Venezuela': 'Venezuela',
-  'Ecuador': 'Ecuador',
-  'Bolivia': 'Bolivia',
-  'Uruguay': 'Uruguay',
-  'Paraguay': 'Paraguay',
-  'Cuba': 'Cuba',
-  'Dominican Republic': 'República Dominicana',
-  'Puerto Rico': 'Puerto Rico',
-  'Guatemala': 'Guatemala',
-  'Honduras': 'Honduras',
-  'El Salvador': 'El Salvador',
-  'Nicaragua': 'Nicaragua',
-  'Costa Rica': 'Costa Rica',
-  'Panama': 'Panamá',
-  'Brazil': 'Brasil',
-  'United States': 'Estados Unidos',
-  'United Kingdom': 'Reino Unido',
-  'France': 'Francia',
-  'Germany': 'Alemania',
-  'Italy': 'Italia',
-  'Portugal': 'Portugal',
-  'Netherlands': 'Países Bajos',
-  'Belgium': 'Bélgica',
-  'Switzerland': 'Suiza',
-  'Austria': 'Austria',
-  'Poland': 'Polonia',
-  'Romania': 'Rumanía',
-  'Ukraine': 'Ucrania',
-  'Russia': 'Rusia',
-  'Morocco': 'Marruecos',
-  'Algeria': 'Argelia',
-  'Senegal': 'Senegal',
-  'Nigeria': 'Nigeria',
-  'Philippines': 'Filipinas',
-  'Japan': 'Japón',
-  'South Korea': 'Corea del Sur',
-  'Thailand': 'Tailandia',
-  'Australia': 'Australia',
-};
-
 export default function FightersDirectoryPage() {
   useSEO({
     title: 'Directorio de Peleadores | RANKD',
@@ -137,61 +81,35 @@ export default function FightersDirectoryPage() {
   const { profile: userProfile } = useAuth();
   const [data, setData] = useState<FighterWithProfile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const suggestedCountry = normalizeCountry(userProfile?.country || '');
   const [filters, setFilters] = useState<Filters>(defaultFilters);
   const [sortBy, setSortBy] = useState('recent');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
-  // Detectar país del usuario
   useEffect(() => {
-    const detectCountry = async () => {
-      // Si el usuario está logueado y tiene country guardado, usarlo directamente
-      if ((userProfile as any)?.country) {
-        const country = (userProfile as any).country;
-        // Solo a `filters.location`: era lo único que se leía. Antes se
-        // guardaba además en un `userCountry` que no consultaba nadie.
-        setFilters(f => ({ ...f, location: country }));
-        return;
-      }
-      // Si no, detectar por IP
-      const ipCountry = await detectCountryByIP();
-      const mapped = COUNTRY_MAP[ipCountry] || ipCountry;
-      if (mapped) {
-        setFilters(f => ({ ...f, location: mapped }));
-      }
-    };
-
-    detectCountry();
-  }, [userProfile]);
-
-  useEffect(() => {
+    let alive = true;
+    setLoading(true); setLoadError(false);
     const load = async () => {
-      const { data: fighters } = await supabase
-        .from('fighters')
-        .select('*')
-        .eq('is_public', true)
-        .order('created_at', { ascending: false });
-
-      if (!fighters || fighters.length === 0) { setLoading(false); return; }
-
-      const profileIds = fighters.map((f) => f.profile_id);
-      const { data: profiles } = await supabase
-        .from('profiles')
-        .select('*')
-        .in('id', profileIds);
-
-      if (!profiles) { setLoading(false); return; }
-
-      const profileMap = new Map(profiles.map((p) => [p.id, p]));
-      const combined: FighterWithProfile[] = fighters
-        .map((f) => ({ fighter: f, profile: profileMap.get(f.profile_id) as Profile }))
-        .filter((item) => item.profile);
-
-      setData(combined);
-      setLoading(false);
+      try {
+        const { data: fighters, error } = await supabase.from('fighters').select('*')
+          .eq('is_public', true).order('created_at', { ascending: false });
+        if (error) throw error;
+        if (!fighters?.length) { if (alive) setData([]); return; }
+        const { data: profiles, error: profileError } = await supabase.from('profiles').select('*')
+          .in('id', fighters.map(f => f.profile_id));
+        if (profileError) throw profileError;
+        const byId = new Map((profiles || []).map(p => [p.id, p]));
+        if (alive) setData(fighters.map(f => ({ fighter: f, profile: byId.get(f.profile_id) as Profile }))
+          .filter(item => item.profile));
+      } catch { if (alive) { setLoadError(true); setData([]); } }
+      finally { if (alive) setLoading(false); }
     };
-    load();
-  }, []);
+    void load();
+    return () => { alive = false; };
+  }, [retry]);
 
   const locations = useMemo(() => {
     const locs = new Set<string>();
@@ -289,76 +207,15 @@ export default function FightersDirectoryPage() {
 
   return (
     <div className="min-h-screen bg-[#070707]">
-      {/* Top bar */}
-      <div className="fixed top-0 left-0 w-full z-40 bg-zinc-950/95 backdrop-blur-sm border-b border-zinc-800 rk-safe-top">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 h-16 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-0 cursor-pointer py-2">
-            <span className="font-unbounded font-black tracking-tighter leading-none text-[18px] text-white" style={{ letterSpacing: '-0.04em' }}>RAN</span>
-            <span className="font-unbounded font-black tracking-tighter leading-none text-[18px] text-[#E10600]" style={{ letterSpacing: '-0.04em' }}>KD</span>
-          </a>
-          <nav className="hidden md:flex items-center gap-6">
-            <a href="/" className="text-sm text-zinc-400 hover:text-white transition-colors cursor-pointer">{t('fighters_dir_home')}</a>
-            <a href="/fighters" className="text-sm font-semibold text-red-500 cursor-pointer">{t('nav_directory')}</a>
-          </nav>
-          <div className="flex items-center gap-2 sm:gap-3">
-            {userProfile ? (
-              <button onClick={() => navigate('/dashboard')} className="bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl cursor-pointer whitespace-nowrap transition-colors">
-                Mi perfil
-              </button>
-            ) : (
-              <>
-                <button onClick={() => navigate('/auth')} className="hidden sm:block text-sm text-zinc-300 hover:text-white cursor-pointer whitespace-nowrap transition-colors">
-                  {t('fighters_dir_login')}
-                </button>
-                <button onClick={() => navigate('/auth')} className="bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl cursor-pointer whitespace-nowrap transition-colors shadow-lg shadow-red-600/30">
-                  {t('fighters_dir_join')}
-                </button>
-              </>
-            )}
+      <Navbar />
+      <main id="main-content" className="rk-roster-page">
+        <DirectoryHeader eyebrow={t('rf_directory_eyebrow')} title={t('rf_directory_title')}
+          description={t('rf_directory_description')} image="/images/guantes.webp">
+          <div className="rk-roster-meta">
+            <span>{loading ? t('fighters_dir_loading') : loadError ? t('rf_directory_unavailable') : t('rf_directory_count', { count: data.length })}</span>
+            <a href="#fighter-results" className="rk-text-link">{t('rf_explore_profiles')} <i className="ri-arrow-down-line" aria-hidden /></a>
           </div>
-        </div>
-      </div>
-
-      <div className="pt-16">
-        {/* Hero */}
-        <div className="relative bg-[#050505] overflow-hidden rk-grid-bg">
-          {/* Foto de fondo (Unsplash, licencia libre, uso comercial) + oscurecido para legibilidad */}
-          <img src="/images/guantes.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.2, objectPosition: 'center 35%' }} />
-          <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(5,5,5,0.8) 0%, rgba(5,5,5,0.55) 45%, rgba(5,5,5,0.97) 100%)' }} />
-          <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 72% 45%, rgba(225,6,0,0.16) 0%, transparent 55%)' }} />
-          <div className="absolute top-0 right-0 w-1/2 h-full" style={{ background: 'radial-gradient(ellipse at 100% 0%, rgba(201,168,76,0.06) 0%, transparent 60%)' }} />
-          <div className="absolute inset-0" style={{ maskImage: 'linear-gradient(to bottom, black, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, black, transparent)' }} />
-          <div className="rk-topline" />
-          <span aria-hidden="true" className="pointer-events-none select-none absolute -right-6 bottom-0 hidden md:block" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(120px,16vw,260px)', lineHeight: 0.7, color: 'transparent', WebkitTextStroke: '1px rgba(255,255,255,0.04)' }}>RANKD</span>
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 md:px-10 py-12 sm:py-16 md:py-24">
-            <div className="max-w-2xl">
-              <div className="flex items-center gap-3 mb-4">
-                <span className="rk-index">{t('fd_roster')}</span>
-                <span style={{ flex: '0 0 34px', height: 1, background: 'rgba(255,255,255,0.16)' }} />
-                <span className="rk-eyebrow">{t('fd_directory')}</span>
-                {data.length > 0 && (
-                  <span className="text-xs text-zinc-400">· {data.length} {t('fighters_dir_registered')}</span>
-                )}
-              </div>
-              <h1 className="rk-head-title" style={{ fontSize: 'clamp(32px, 4.4vw, 52px)', maxWidth: 'none' }}>
-                {t('fighters_dir_discover')} <span style={{ color: 'var(--accent)' }}>{t('fighters_dir_champion')}</span>
-              </h1>
-              <div style={{ height: 16 }} />
-              <p className="rk-body max-w-lg" style={{ margin: 0 }}>
-                {t('fighters_dir_desc')}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Destacados — zona a seguir, distinta del grid (regla: nada de scroll plano).
-            Se oculta si el usuario filtra o busca (el país autodetectado NO cuenta:
-            es un valor por defecto, no una elección). */}
-        {!loading && data.length > 0 && !filters.search && sortBy === 'recent'
-          && !filters.discipline && !filters.weightClass && !filters.expLevel
-          && !filters.available && !filters.hasSocial && !filters.popularity && (
-          <FeaturedFighters items={data} />
-        )}
+        </DirectoryHeader>
 
         {/* Búsqueda sticky — siempre visible al scrollear (D.1) */}
         {!loading && data.length > 0 && (
@@ -373,6 +230,7 @@ export default function FightersDirectoryPage() {
                   <input
                     value={filters.search}
                     onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
+                    aria-label={t('fighters_dir_search_ph')}
                     placeholder={t('fighters_dir_search_ph')}
                     style={{ fontSize: 16, minHeight: 44 }}
                     className="w-full bg-white/[0.04] border border-white/10 text-white rounded-xl pl-10 pr-10 focus:outline-none focus:border-red-500 placeholder-zinc-500"
@@ -389,6 +247,7 @@ export default function FightersDirectoryPage() {
                 </div>
                 {/* Botón "Filtros" solo en móvil: en desktop el sidebar ya se ve */}
                 <button
+                  aria-label={t('rf_open_filters')} aria-expanded={filtersOpen}
                   onClick={() => setFiltersOpen(true)}
                   style={{ minHeight: 44 }}
                   className="lg:hidden flex-shrink-0 flex items-center gap-1.5 px-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm font-semibold text-zinc-300 hover:text-white cursor-pointer relative"
@@ -405,6 +264,13 @@ export default function FightersDirectoryPage() {
           </div>
         )}
 
+        {/* Destacados compactos, solo cuando no hay una búsqueda ni filtros activos. */}
+        {!loading && data.length > 0 && !filters.search && sortBy === 'recent'
+          && !filters.discipline && !filters.weightClass && !filters.expLevel
+          && !filters.available && !filters.hasSocial && !filters.popularity && !filters.location && (
+          <FeaturedFighters items={data} />
+        )}
+
         {/* Explorar por disciplina — entrada visual, no lista plana */}
         {!loading && data.length > 0 && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 pt-7">
@@ -413,12 +279,12 @@ export default function FightersDirectoryPage() {
               <span style={{ flex: '0 0 28px', height: 1, background: 'rgba(255,255,255,0.14)' }} />
               <span className="text-xs text-zinc-500">{t('fd_discipline')}</span>
             </div>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+            <div className="rk-discipline-row" aria-label={t('fd_discipline')}>
               {DISCIPLINE_TILES.map((d) => {
                 const count = disciplineCounts[d.value] || 0;
                 const active = filters.discipline === d.value;
                 return (
-                  <button key={d.value} onClick={() => setFilters((f) => ({ ...f, discipline: active ? '' : d.value }))}
+                  <button aria-pressed={active} key={d.value} onClick={() => setFilters((f) => ({ ...f, discipline: active ? '' : d.value }))}
                     className={`group relative rounded-2xl border p-3.5 text-left transition-all cursor-pointer overflow-hidden ${active ? 'border-red-500/50 bg-red-600/[0.1]' : 'border-white/[0.08] bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.04]'}`}>
                     <div className="absolute -right-2 -top-3 opacity-[0.06] group-hover:opacity-10 transition-opacity" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 60, lineHeight: 1 }}>{count}</div>
                     <i className={`${d.icon} text-xl ${active ? 'text-red-400' : 'text-zinc-400 group-hover:text-white'} transition-colors`}></i>
@@ -430,7 +296,7 @@ export default function FightersDirectoryPage() {
             </div>
             {/* Atajos rápidos */}
             <div className="flex flex-wrap gap-2 mt-3">
-              <button onClick={() => setFilters((f) => ({ ...f, available: !f.available }))}
+              <button aria-label={t('rf_remove_filter', { filter: t('fighters_dir_available') })} onClick={() => setFilters((f) => ({ ...f, available: !f.available }))}
                 className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${filters.available ? 'bg-green-500/15 border-green-500/35 text-green-300' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/25'}`}>
                 <span className="w-1.5 h-1.5 rounded-full bg-green-400"></span>{t('fd_available_now')} · {availableCount}
               </button>
@@ -442,7 +308,10 @@ export default function FightersDirectoryPage() {
                 className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${sortBy === 'social' ? 'bg-[#C9A84C]/15 border-[#C9A84C]/35 text-[#C9A84C]' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/25'}`}>
                 <i className="ri-global-line"></i>{t('fd_most_social')}
               </button>
-              {(filters.discipline || filters.available || sortBy !== 'recent') && (
+              {suggestedCountry && !filters.location && <button className="rk-country-suggestion" onClick={() => setFilters(f => ({ ...f, location: suggestedCountry }))}>
+                <i className="ri-map-pin-line" aria-hidden />{t('rf_country_suggestion', { country: suggestedCountry })}
+              </button>}
+              {(activeFilterCount > 0 || filters.search || sortBy !== 'recent') && (
                 <button onClick={() => { setFilters(defaultFilters); setSortBy('recent'); }}
                   className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-white/10 text-zinc-500 hover:text-red-400 transition-colors cursor-pointer">
                   <i className="ri-close-line"></i>{t('fd_clear')}
@@ -453,7 +322,7 @@ export default function FightersDirectoryPage() {
         )}
 
         {/* Main content */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 py-6 sm:py-8">
+        <div id="fighter-results" className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 py-6 sm:py-8">
           <div className="flex flex-col lg:flex-row gap-6">
 
             {/* Sidebar filters */}
@@ -473,8 +342,8 @@ export default function FightersDirectoryPage() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-3 sm:mb-4 flex-wrap gap-2 sm:gap-3">
                 <div>
-                  <p className="text-sm font-semibold text-white">
-                    {loading ? t('fighters_dir_loading') : (
+                  <p className="text-sm font-semibold text-white" role="status">
+                    {loading ? t('fighters_dir_loading') : loadError ? t('rf_directory_unavailable') : (
                       filtered.length === 0 ? t('fighters_dir_no_results') :
                       `${filtered.length} ${filtered.length === 1 ? t('fighters_dir_count_single') : t('fighters_dir_count_plural')}`
                     )}
@@ -484,44 +353,44 @@ export default function FightersDirectoryPage() {
                       {filters.discipline && (
                         <span className="flex items-center gap-1 text-xs bg-red-600/15 border border-red-500/30 text-red-400 px-2.5 py-1 rounded-full">
                           {disciplineLabels[filters.discipline] || filters.discipline}
-                          <button onClick={() => setFilters((f) => ({ ...f, discipline: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button aria-label={t('rf_remove_filter', { filter: disciplineLabels[filters.discipline] })} onClick={() => setFilters((f) => ({ ...f, discipline: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                       {filters.weightClass && (
                         <span className="flex items-center gap-1 text-xs bg-white/[0.06] border border-white/12 text-zinc-300 px-2.5 py-1 rounded-full">
                           {filters.weightClass}
-                          <button onClick={() => setFilters((f) => ({ ...f, weightClass: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button aria-label={t('rf_remove_filter', { filter: filters.weightClass })} onClick={() => setFilters((f) => ({ ...f, weightClass: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                       {filters.expLevel && (
                         <span className="flex items-center gap-1 text-xs bg-white/[0.06] border border-white/12 text-zinc-300 px-2.5 py-1 rounded-full">
                           {expLabels[filters.expLevel] || filters.expLevel}
-                          <button onClick={() => setFilters((f) => ({ ...f, expLevel: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button aria-label={t('rf_remove_filter', { filter: expLabels[filters.expLevel] })} onClick={() => setFilters((f) => ({ ...f, expLevel: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                       {filters.location && (
                         <span className="flex items-center gap-1 text-xs bg-white/[0.06] border border-white/12 text-zinc-300 px-2.5 py-1 rounded-full">
                           <i className="ri-map-pin-line text-xs"></i>{filters.location}
-                          <button onClick={() => setFilters((f) => ({ ...f, location: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button aria-label={t('rf_remove_filter', { filter: filters.location })} onClick={() => setFilters((f) => ({ ...f, location: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                       {filters.available && (
                         <span className="flex items-center gap-1 text-xs bg-green-500/12 border border-green-500/30 text-green-400 px-2.5 py-1 rounded-full">
                           {t('fighters_dir_available')}
-                          <button onClick={() => setFilters((f) => ({ ...f, available: false }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button aria-label={t('rf_remove_filter', { filter: t('fighters_dir_available') })} onClick={() => setFilters((f) => ({ ...f, available: false }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                       {filters.hasSocial && (
                         <span className="flex items-center gap-1 text-xs bg-pink-500/12 border border-pink-500/30 text-pink-400 px-2.5 py-1 rounded-full">
                           {t('fighters_dir_with_social')}
-                          <button onClick={() => setFilters((f) => ({ ...f, hasSocial: false }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button aria-label={t('rf_remove_filter', { filter: t('fighters_dir_with_social') })} onClick={() => setFilters((f) => ({ ...f, hasSocial: false }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                       {filters.popularity && (
                         <span className="flex items-center gap-1 text-xs bg-orange-500/12 border border-orange-500/30 text-orange-400 px-2.5 py-1 rounded-full">
                           <i className="ri-star-line text-xs"></i>
                           {filters.popularity === 'high' ? t('fighters_dir_high_pop') : filters.popularity === 'medium' ? t('fighters_dir_med_pop') : t('fighters_dir_no_social')}
-                          <button onClick={() => setFilters((f) => ({ ...f, popularity: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button aria-label={t('rf_remove_filter', { filter: t('fd_most_social') })} onClick={() => setFilters((f) => ({ ...f, popularity: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                     </div>
@@ -530,12 +399,14 @@ export default function FightersDirectoryPage() {
 
                 <div className="flex items-center gap-1 bg-white/[0.04] border border-white/10 rounded-lg p-1">
                   <button
+                    aria-label={t('rf_view_grid')} aria-pressed={viewMode === 'grid'}
                     onClick={() => setViewMode('grid')}
                     className={`w-8 h-8 flex items-center justify-center rounded-md transition-colors cursor-pointer ${viewMode === 'grid' ? 'bg-red-600 text-white' : 'text-zinc-500 hover:text-white'}`}
                   >
                     <i className="ri-grid-line text-sm"></i>
                   </button>
                   <button
+                    aria-label={t('rf_view_list')} aria-pressed={viewMode === 'list'}
                     onClick={() => setViewMode('list')}
                     className={`w-8 h-8 flex items-center justify-center rounded-md transition-colors cursor-pointer ${viewMode === 'list' ? 'bg-red-600 text-white' : 'text-zinc-500 hover:text-white'}`}
                   >
@@ -546,6 +417,12 @@ export default function FightersDirectoryPage() {
 
               {loading ? (
                 <SkeletonList rows={6} />
+              ) : loadError ? (
+                <div className="rk-card rk-roster-error" role="alert">
+                  <i className="ri-wifi-off-line" aria-hidden />
+                  <h2>{t('rf_directory_unavailable')}</h2><p>{t('rf_directory_error')}</p>
+                  <button className="rk-btn rk-btn-primary" onClick={() => setRetry(n => n + 1)}>{t('daily_retry')}</button>
+                </div>
               ) : data.length === 0 ? (
                 <div className="text-center py-24 rk-card">
                   <div className="flex justify-center mb-5"><EmptyArt kind="people" size={112} /></div>
@@ -646,7 +523,7 @@ export default function FightersDirectoryPage() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

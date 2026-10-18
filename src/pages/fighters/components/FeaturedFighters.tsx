@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Fighter, Profile } from '@/lib/supabase';
-import PhotoCard from '@/components/base/PhotoCard';
+
 
 // Zona "Destacados" del directorio de peleadores: 3-4 perfiles a seguir en
 // cards grandes con foto (PhotoCard). Criterio con datos reales: verificados y
@@ -73,33 +73,24 @@ export default function FeaturedFighters({ items }: { items: Item[] }) {
         <span className="text-xs text-zinc-500">{t('fd_featured_sub')}</span>
       </div>
 
-      <div className="grid grid-flow-col auto-cols-[64%] sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-2 lg:grid-cols-4 gap-3 overflow-x-auto sm:overflow-visible snap-x rk-noscroll-x -mx-1 px-1">
-        {featured.map(({ fighter, profile }, idx) => {
+      <div className="rk-featured-people">
+        {featured.map(({ fighter, profile }) => {
           const r = reasons.get(fighter.id) || { label: t('fd_reason_top'), cls: 'text-zinc-300 bg-white/[0.06] border-white/15' };
           const disc = fighter.discipline ? t(disciplineKey[fighter.discipline] || fighter.discipline) : '';
           const rec = `${fighter.wins}-${fighter.losses}${fighter.draws ? `-${fighter.draws}` : ''}`;
           const subtitle = [disc, rec, fighter.kos ? `${fighter.kos} KO` : '']
             .filter(Boolean).join('  ·  ');
           return (
-            <div key={fighter.id} className="snap-start anim-fade-up" style={{ animationDelay: `${Math.min(idx * 0.06, 0.3)}s` }}>
-              <PhotoCard
-                image={profile.avatar_url || undefined}
-                objectPosition="center top"
-                icon="ri-boxing-line"
-                aspect="3 / 4"
-                onClick={() => navigate(`/fighter/${fighter.id}`)}
-                chips={
-                  <>
-                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${r.cls}`}>{r.label}</span>
-                    {fighter.is_available && !fighter.verified && (
-                      <span className="w-2 h-2 rounded-full bg-green-400 mt-1.5" aria-hidden />
-                    )}
-                  </>
-                }
-                title={(profile.full_name || t('fd_fighter_fallback')).toUpperCase()}
-                subtitle={subtitle}
-              />
-            </div>
+            <button type="button" key={fighter.id} className="rk-featured-person snap-start" onClick={() => navigate(`/fighter/${fighter.id}`)}>
+              <span className="rk-featured-avatar" aria-hidden>
+                {profile.avatar_url ? <img src={profile.avatar_url} alt="" loading="lazy" onError={e => { e.currentTarget.hidden = true; }} /> : null}
+                <span>{(profile.full_name || 'R').split(' ').filter(Boolean).slice(0, 2).map(n => n[0]).join('')}</span>
+              </span>
+              <span className="rk-featured-info"><span className="rk-featured-reason">{r.label}</span>
+                <strong>{profile.full_name || t('fd_fighter_fallback')}</strong><small>{subtitle}</small>
+              </span>
+              <i className="ri-arrow-right-up-line" aria-hidden />
+            </button>
           );
         })}
       </div>
