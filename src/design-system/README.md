@@ -1,73 +1,34 @@
-# RANKD · Design System
+# RANKD · Sistema de diseño
 
-Sistema de diseño canónico de RANKD. Todos los componentes visuales
-deben salir de aquí. Cualquier reimplementación local (botones a
-mano, cards inline, inputs con estilo propio) se considera deuda.
+La interfaz de producto usa Inter; Bebas Neue se reserva para la portada y las cifras, y Barlow Condensed para etiquetas. Negro, rojo y oro mantienen la identidad.
 
-## Arquitectura
+## Fuente de verdad
 
-```
-src/design-system/
-  tokens.css              Única fuente de verdad de variables CSS.
-  principles.md           Los 15 principios que rigen el sistema.
-  README.md               Este archivo.
-  components/
-    Button.tsx            Acciones. 4 variantes × 3 tamaños.
-    Card.tsx              Superficie base. 3 variantes.
-    Input.tsx             Entrada de texto/número/textarea.
-    Badge.tsx             Etiquetas semánticas.
-    EmptyState.tsx        Vista sin datos.
-    StateBanner.tsx       Aviso contextual compacto.
-    Modal.tsx             Overlay desktop / bottom sheet mobile.
-    Sheet.tsx             Bottom sheet dedicado.
-    SnapshotCard.tsx      Dato clave (KPI + acción).
-    Hub.tsx               Sección con tabs internas.
-    SectionHeader.tsx     Encabezado de sección estandarizado.
-    DirectoryLayout.tsx   Layout para listados públicos con filtros.
-    index.ts              Re-export.
-```
+- tokens.css: superficies, texto, tipografía, espaciado y estados.
+- product.css: cabeceras de directorio, navegación, diálogos y superficies compartidas.
+- refinement.css: portada editorial y recorridos de referencia; las reglas se limitan a sus componentes.
+- Los tokens antiguos de src/index.css apuntan a los canónicos. Quedan estilos locales por migrar.
 
-## Uso
+## Componentes existentes
 
-```tsx
-import { Button, Card, EmptyState } from '@/design-system';
+Button, Card, Input (incluido textarea), Badge, EmptyState, StateBanner, Modal, Sheet y DirectoryHeader se exportan desde @/design-system.
 
-<Card variant="feature" padding="lg">
-  <h2>Mi contenido</h2>
-  <Button variant="primary" size="md" onClick={onSave}>Guardar</Button>
-</Card>
-```
+BottomSheet es un adaptador de Modal para preservar sus consumidores. Los diálogos usan la capa superior nativa del navegador: mantienen el foco, vuelven al botón de origen al cerrar y admiten diálogos anidados. Escape cierra el diálogo superior; el fondo cierra salvo closeOnOverlay={false}. El área desplazable y el pie respetan el espacio seguro móvil.
 
-## Convivencia con el sistema legacy
+DirectoryHeader se utiliza en marcas, eventos y promotoras. Los datos, filtros y tarjetas especializados siguen perteneciendo a cada página.
 
-Durante la migración de pantallas, los componentes viejos
-(`.rk-btn`, `.rk-card`, `.rk-cta`, `.rk-nav-btn`, `.card-primary`)
-siguen funcionando. Los pintados a mano también. El design system
-NO borra nada del legacy — reemplaza cuando cada pantalla se
-migra.
+## Catálogo y validación
 
-Cuando una pantalla se migre:
-1. Importar componentes de `@/design-system`.
-2. Retirar clases legacy y estilos inline.
-3. Comprobar visualmente en desktop y mobile.
-4. Ejecutar build y type-check.
+/design-system está disponible exclusivamente con el servidor de desarrollo. Muestra datos ficticios y permite probar variantes, formulario obligatorio y diálogos anidados. No se incluye en producción y no permite entrar en áreas privadas.
 
-## Catálogo visual
+npm run check ejecuta tipos, lint, pruebas y compilación. Revisar además 390 px, 768 px y escritorio, navegación por teclado y los roles afectados. Para las cuentas de prueba existentes, consultar ACCESO_DEMO.md.
 
-En `/design-system` (solo admin) se puede ver el sistema entero
-renderizado con todas sus variantes. Es la referencia para asegurar
-que no se rompe nada al iterar sobre un componente.
+## Migración
 
-## Añadir un componente nuevo
+No crear primitivas que aún no se necesitan. SnapshotCard, Hub y DirectoryLayout no existen todavía; no importarlos. Preservar las decisiones de producto documentadas: orden del resumen y acceso directo a todas las secciones de Mi Esquina en móvil. El texto nuevo de producto pertenece a i18n (es/en).
 
-Solo si:
-- No existe uno que resuelva el mismo problema con ligera adaptación.
-- Se va a usar en ≥3 pantallas distintas.
-- Tiene variantes claras y limitadas.
+## Primera fase de refinamiento
 
-Debe:
-- Tipar con TypeScript, sin `any`.
-- Consumir tokens de `tokens.css`.
-- Documentar cada variante con un comentario que explique cuándo usarla.
-- Renderizar en `/design-system` para catálogo visual.
-- Ser accesible (roles ARIA, focus-visible con `.rk-ds-focus-ring`).
+WorkspaceIntro unifica la cabecera de Mi Esquina y el espacio del entrenador con contenido y acciones específicos. El logo actual se conserva. Los textos nuevos viven en refinement.ts, en español e inglés.
+
+El directorio abre sin filtros automáticos de ubicación. El país del perfil solo se ofrece como sugerencia; no se consulta un servicio de localización. Los errores de lectura tienen reintento y se distinguen de las búsquedas sin resultados.

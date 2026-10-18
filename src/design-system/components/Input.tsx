@@ -61,10 +61,10 @@ const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps>(fun
   props,
   ref,
 ) {
-  const { label, hint, error, iconLeft, iconRight, required, ...rest } = props;
+  const { label, hint, error, iconLeft, iconRight, required, 'aria-describedby': externalDescription, 'aria-invalid': externalInvalid, ...rest } = props;
   const reactId = useId();
   const id = (rest as { id?: string }).id || `rk-input-${reactId}`;
-  const describedById = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  const describedById = [externalDescription, error ? `${id}-error` : hint ? `${id}-hint` : undefined].filter(Boolean).join(' ') || undefined;
 
   const borderCls = error
     ? 'border-[var(--rk-color-danger)]'
@@ -81,7 +81,8 @@ const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps>(fun
         id={id}
         ref={ref as React.Ref<HTMLTextAreaElement>}
         rows={rows}
-        aria-invalid={!!error || undefined}
+        required={required}
+        aria-invalid={error ? true : externalInvalid}
         aria-describedby={describedById}
         aria-label={!label ? (taRest['aria-label'] as string | undefined) : undefined}
         className={[FIELD_BASE, borderCls, 'px-3.5 py-3 text-[15px] resize-none min-h-[88px]', extraCls].join(' ')}
@@ -102,7 +103,8 @@ const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps>(fun
         <input
           id={id}
           ref={ref as React.Ref<HTMLInputElement>}
-          aria-invalid={!!error || undefined}
+          required={required}
+        aria-invalid={error ? true : externalInvalid}
           aria-describedby={describedById}
           aria-label={!label ? (inRest['aria-label'] as string | undefined) : undefined}
           className={[

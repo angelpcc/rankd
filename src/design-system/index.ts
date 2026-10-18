@@ -3,8 +3,7 @@
 // sueltas por componente. Ver README.md para el catálogo completo y
 // principles.md para las reglas de uso.
 //
-// Nota: el README describe también SnapshotCard, Hub, SectionHeader y
-// DirectoryLayout — todavía no existen. Se añaden aquí en cuanto se creen.
+// Las primitivas disponibles se documentan en README.md.
 
 export { default as Button } from './components/Button';
 export type { ButtonProps } from './components/Button';
@@ -25,3 +24,5 @@ export { default as StateBanner } from './components/StateBanner';
 export { default as Modal } from './components/Modal';
 
 export { default as Sheet } from './components/Sheet';
+
+export { default as DirectoryHeader } from './components/DirectoryHeader';

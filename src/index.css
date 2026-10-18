@@ -7,6 +7,7 @@
    Verificado: cero colisiones de nombre con los tokens legacy de este
    archivo (comm -12 sobre ambas listas de variables, vacío). */
 @import './design-system/tokens.css';
+@import './design-system/product.css';
 
 @tailwind base;
 @tailwind components;
@@ -24,7 +25,7 @@
   ::-webkit-scrollbar-track { background: #050505; }
   ::-webkit-scrollbar-thumb { background: #1a1a1a; border-radius: 3px; }
   ::-webkit-scrollbar-thumb:hover { background: #E10600; }
-  ::placeholder { color: rgba(255,255,255,0.22); }
+  ::placeholder { color: var(--rk-text-mute); }
   :focus-visible { outline: 2px solid #C9A84C; outline-offset: 2px; }
   * { box-sizing: border-box; }
 }
@@ -99,7 +100,7 @@ body::before {
 
 /* ── MEJORA LEGIBILIDAD ── */
 .text-secondary { color: rgba(255,255,255,0.62) !important; }
-.text-muted     { color: rgba(255,255,255,0.38) !important; }
+.text-muted     { color: var(--rk-text-quiet) !important; }
 
 /* ═══════════════ ANIMACIONES RANKD ═══════════════ */
 
@@ -171,19 +172,19 @@ body::before {
   /* Paleta */
   --rk-black: #030303;
   --rk-ink: #070707;
-  --rk-surface: #0d0d0d;
-  --rk-surface-2: #141414;
-  --rk-line: rgba(255, 255, 255, 0.07);
-  --rk-line-strong: rgba(255, 255, 255, 0.14);
-  --rk-red: #E10600;
-  --rk-red-deep: #A00400;
-  --rk-gold: #C9A84C;
+  --rk-surface: var(--rk-surface-raised);
+  --rk-surface-2: var(--rk-surface-feature);
+  --rk-line: var(--rk-border-quiet);
+  --rk-line-strong: var(--rk-border-strong);
+  --rk-red: var(--rk-color-red);
+  --rk-red-deep: var(--rk-color-red-deep);
+  --rk-gold: var(--rk-color-gold);
   --rk-gold-soft: rgba(201, 168, 76, 0.12);
 
   /* Texto */
-  --rk-text: rgba(255, 255, 255, 0.95);
-  --rk-text-2: rgba(255, 255, 255, 0.72);
-  --rk-text-3: rgba(255, 255, 255, 0.5);
+  --rk-text: var(--rk-text-primary);
+  --rk-text-2: var(--rk-text-default);
+  --rk-text-3: var(--rk-text-quiet);
 
   /* Escala tipográfica fluida */
   --fs-display: clamp(3.4rem, 11vw, 8.5rem);
@@ -202,26 +203,26 @@ body::before {
 
   /* ── Sistema visual 2026-08 · superficies por capas, acento disciplinado ──
      El rojo se usa POCO y siempre en algo accionable; el oro solo en dato/logro. */
-  --s-0: #09090B;   /* fondo de página */
-  --s-1: #121215;   /* card estándar */
-  --s-2: #1A1A1E;   /* card elevada / input */
-  --s-3: #27272C;   /* borde de elemento interactivo */
+  --s-0: var(--rk-surface-base);   /* fondo de página */
+  --s-1: var(--rk-surface-raised);   /* card estándar */
+  --s-2: var(--rk-surface-feature);   /* card elevada / input */
+  --s-3: #303037;   /* borde de elemento interactivo */
   /* v4 · líneas finas: separan sin pesar. */
-  --line: rgba(255,255,255,0.07);
-  --line-2: rgba(255,255,255,0.13);
-  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --line: var(--rk-border-quiet);
+  --line-2: var(--rk-border-strong);
+  --font-ui: var(--rk-font-body);
 
-  --t-1: rgba(255,255,255,0.95);  /* títulos y datos */
-  --t-2: rgba(255,255,255,0.66);  /* cuerpo */
-  --t-3: rgba(255,255,255,0.38);  /* metadata */
+  --t-1: var(--rk-text-primary);  /* títulos y datos */
+  --t-2: var(--rk-text-default);  /* cuerpo */
+  --t-3: var(--rk-text-quiet);  /* metadata */
 
-  --accent: #E10600;
+  --accent: var(--rk-color-red);
   --accent-dim: rgba(225,6,0,0.12);
   --accent-glow: 0 0 24px rgba(225,6,0,0.28);
-  --gold: #C9A84C;
+  --gold: var(--rk-color-gold);
 
-  --r-card: 18px;
-  --r-cta: 12px;
+  --r-card: var(--rk-radius-lg);
+  --r-cta: var(--rk-radius-md);
   --r-pill: 999px;
 
   --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
@@ -572,7 +573,7 @@ html, body {
   z-index: 1;
 }
 /* Para que el contenido interior quede por encima del pseudo-elemento */
-.card-primary > * { position: relative; z-index: 2; }
+.card-primary > :not(.absolute):not(.rk-glow-red):not(.rk-glow-gold) { position: relative; z-index: 2; }
 
 /* ── TIPOGRAFÍA — utilidades de contraste ──
    Escala explícita para forzar jerarquía cuando rk-h1/h2 quedan demasiado

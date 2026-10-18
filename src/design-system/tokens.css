@@ -45,11 +45,11 @@
   --rk-color-info:       #38bdf8;  /* cielo: mensajes de sistema informativos  */
 
   /* ── SUPERFICIES (fondos sólidos, sin translucidez ni blur por defecto) ── */
-  --rk-surface-base:     #030303;  /* fondo de página                          */
-  --rk-surface-canvas:   #0a0a0a;  /* área de contenido                        */
-  --rk-surface-raised:   #101010;  /* tarjeta default                          */
-  --rk-surface-feature:  #141414;  /* tarjeta feature (1 por pantalla)         */
-  --rk-surface-sunken:   #060606;  /* input, área rebajada                     */
+  --rk-surface-base:     #09090B;  /* fondo de página                          */
+  --rk-surface-canvas:   #0E0E11;  /* área de contenido                        */
+  --rk-surface-raised:   #151519;  /* tarjeta default                          */
+  --rk-surface-feature:  #1B1B20;  /* tarjeta feature (1 por pantalla)         */
+  --rk-surface-sunken:   #101014;  /* input, área rebajada                     */
   --rk-surface-contrast: #ffffff;  /* solo botones inversos (gold hero)        */
   /* Translucidez: SOLO para navegación fija sobre imagen (topbar hero, etc). */
   --rk-surface-scrim:    rgba(0,0,0,0.72);
@@ -57,8 +57,8 @@
   /* ── TEXTO (jerarquía en 3 niveles + inverso) ───────────────────────── */
   --rk-text-primary:     rgba(255,255,255,0.95);  /* feature, títulos          */
   --rk-text-default:     rgba(255,255,255,0.78);  /* cuerpo, mayoría           */
-  --rk-text-quiet:       rgba(255,255,255,0.50);  /* metadata, timestamps      */
-  --rk-text-mute:        rgba(255,255,255,0.32);  /* placeholders, disabled    */
+  --rk-text-quiet:       rgba(255,255,255,0.62);  /* metadata, timestamps      */
+  --rk-text-mute:        rgba(255,255,255,0.48);  /* placeholders, disabled    */
   --rk-text-invert:      #0a0a0a;                 /* sobre superficies claras  */
   --rk-text-red:         #ff2d2d;                 /* acento marca en texto     */
   --rk-text-gold:        var(--rk-color-gold);
@@ -105,12 +105,13 @@
 
   /* ── TIPOGRAFÍA · familias ──────────────────────────────────────────── */
   --rk-font-display:  'Bebas Neue', system-ui, sans-serif;
-  --rk-font-body:     'Barlow Condensed', system-ui, sans-serif;
+  --rk-font-body:     'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --rk-font-label:    'Barlow Condensed', system-ui, sans-serif;
 
   /* ── TIPOGRAFÍA · APP-SCALE (uso diario, sobria) ─────────────────────
      Para pantallas internas (Mi Esquina, dashboards, formularios). Sin
      clamps agresivos: en app queremos tamaños predecibles. */
-  --rk-fs-caption:   11px;   /* meta, timestamps                              */
+  --rk-fs-caption:   12px;   /* meta, timestamps                              */
   --rk-fs-small:     13px;   /* auxiliar                                      */
   --rk-fs-body:      15px;   /* párrafo estándar                              */
   --rk-fs-body-lg:   17px;   /* párrafo destacado                             */
@@ -177,7 +178,7 @@
    Se aplica a componentes con :focus-visible dentro del DS.
    ══════════════════════════════════════════════════════════════════════════ */
 .rk-ds-focus-ring:focus-visible {
-  outline: 2px solid var(--rk-color-red);
+  outline: 2px solid var(--rk-color-gold);
   outline-offset: 2px;
   border-radius: inherit;
 }

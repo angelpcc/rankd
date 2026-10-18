@@ -4,9 +4,9 @@ import type { ReactNode } from 'react';
 /**
  * Sheet · bottom sheet dedicado.
  *
- * Cuando quieras sheet EN TODAS las pantallas (móvil y desktop): flujos
- * largos, wizards, formularios densos donde un diálogo centrado se
- * quedaría pequeño en desktop. Es el patrón que ya usa
+ * Adaptador compatible para flujos
+ * largos y formularios. Hoja en móvil y diálogo centrado en escritorio.
+ * Es el patrón que ya usa
  * StrengthSessionForm.
  *
  * Si lo que quieres es "diálogo centrado en desktop, sheet en mobile",
