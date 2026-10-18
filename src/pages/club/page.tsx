@@ -8,7 +8,11 @@ import { isViewingAs } from '@/lib/viewAs';
 import { useSEO } from '@/hooks/useSEO';
 import { isMissingTable } from '@/lib/dbState';
 import PageBreadcrumb from '@/components/base/PageBreadcrumb';
+import WorkspaceIntro from '@/design-system/components/WorkspaceIntro';
+import RankdLogo from '@/components/base/RankdLogo';
 import ClubPlan from './components/ClubPlan';
+import ClubDailyBrief from './components/ClubDailyBrief';
+import { currentWeek } from '@/pages/mi-esquina/lib/trainingSummary';
 import ClubRoster from './components/ClubRoster';
 import MessagesPanel from '@/pages/dashboard/components/messages/MessagesPanel';
 
@@ -42,6 +46,7 @@ export default function ClubPage() {
   const { t } = useTranslation();
   const { user, profile, loading: authLoading } = useAuth();
 
+  const [planDate, setPlanDate] = useState<string | undefined>();
   const [section, setSection] = useState<Section>('resumen');
   const [resolving, setResolving] = useState(true);
   const [orgId, setOrgId] = useState<string | null>(null);
@@ -52,7 +57,8 @@ export default function ClubPage() {
   const [freelanceChoice, setFreelanceChoice] = useState(false);
   const [starting, setStarting] = useState(false);
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
-  const [stats, setStats] = useState({ boxers: 0, sessionsWeek: 0 });
+  const [stats, setStats] = useState<{ boxers: number; sessionsWeek: number } | null>(null);
+  const [statsError, setStatsError] = useState(false);
 
   useSEO({ title: 'Espacio de entrenador | RANKD', description: 'Dirige el trabajo de tu grupo: plan semanal del club, tus boxeadores y el temporizador de asaltos.' });
 
@@ -133,11 +139,15 @@ export default function ClubPage() {
   // Cifras del resumen.
   const loadStats = useCallback(async () => {
     if (!orgId) return;
-    const [{ count: boxers }, { count: sessionsWeek }] = await Promise.all([
-      supabase.from('gym_roster').select('id', { count: 'exact', head: true }).eq('org_profile_id', orgId).eq('status', 'active'),
-      supabase.from('club_sessions').select('id', { count: 'exact', head: true }).eq('org_profile_id', orgId).gte('session_date', weekStartISO()),
-    ]);
-    setStats({ boxers: boxers || 0, sessionsWeek: sessionsWeek || 0 });
+    setStatsError(false);
+    try {
+      const [roster, sessions] = await Promise.all([
+        supabase.from('gym_roster').select('id', { count: 'exact', head: true }).eq('org_profile_id', orgId).eq('status', 'active'),
+        supabase.from('club_sessions').select('id', { count: 'exact', head: true }).eq('org_profile_id', orgId).gte('session_date', weekStartISO()).lte('session_date', currentWeek()[6]),
+      ]);
+      if (roster.error || sessions.error) throw roster.error || sessions.error;
+      setStats({ boxers: roster.count ?? 0, sessionsWeek: sessions.count ?? 0 });
+    } catch { setStats(null); setStatsError(true); }
   }, [orgId]);
 
   useEffect(() => { loadStats(); }, [loadStats, section]);
@@ -219,7 +229,7 @@ export default function ClubPage() {
       {/* Top bar */}
       <div className="fixed top-0 left-0 w-full z-40 bg-zinc-950/95 backdrop-blur-sm border-b border-zinc-800 rk-safe-top">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <button onClick={() => navigate(isOwner ? '/dashboard/org' : '/beta')} className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors cursor-pointer">
+          <button aria-label={isOwner ? t('cl_back_dashboard') : t('cl_back_home')} onClick={() => navigate(isOwner ? '/dashboard/org' : '/beta')} className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors cursor-pointer">
             <i className="ri-arrow-left-line" />
             <span className="hidden sm:inline">{isOwner ? t('cl_back_dashboard') : t('cl_back_home')}</span>
           </button>
@@ -228,10 +238,7 @@ export default function ClubPage() {
             <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, letterSpacing: 3 }} className="text-[#E10600]">{t('cl_brand_club')}</span>
             {orgName && <span className="hidden sm:inline text-[10px] text-zinc-500 truncate max-w-[160px]">· {orgName}</span>}
           </div>
-          <a href="/beta" className="hidden sm:flex items-center gap-0 cursor-pointer">
-            <span className="font-unbounded font-black tracking-tighter leading-none text-[15px] text-white" style={{ letterSpacing: '-0.04em' }}>RAN</span>
-            <span className="font-unbounded font-black tracking-tighter leading-none text-[15px] text-[#E10600]" style={{ letterSpacing: '-0.04em' }}>KD</span>
-          </a>
+          <a href="/beta" aria-label="RANKD" className="hidden sm:flex"><RankdLogo size={26} /></a>
         </div>
       </div>
 
@@ -250,7 +257,7 @@ export default function ClubPage() {
         <aside className="hidden lg:flex flex-col w-60 flex-shrink-0 border-r border-zinc-800/70 py-6 px-3 sticky h-[calc(100vh-3.5rem)] overflow-y-auto" style={{ top: 'calc(3.5rem + env(safe-area-inset-top, 0px))' }}>
           <nav className="space-y-1 flex-1">
             {SECTIONS.map((s) => (
-              <button key={s.id} onClick={() => (s.id === 'timer' ? navigate('/mi-esquina/timer') : setSection(s.id))}
+              <button aria-current={section === s.id ? 'page' : undefined} key={s.id} onClick={() => (s.id === 'timer' ? navigate('/mi-esquina/timer') : setSection(s.id))}
                 className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer text-left ${section === s.id ? 'bg-red-600 text-white shadow-lg shadow-red-600/25' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/70'}`}>
                 <i className={`${s.icon} text-base flex-shrink-0`} />
                 <span className="flex-1">{t(s.labelKey)}</span>
@@ -267,7 +274,7 @@ export default function ClubPage() {
         <div className="lg:hidden fixed left-0 right-0 z-30 bg-zinc-950/95 backdrop-blur border-b border-zinc-800 overflow-x-auto" style={{ top: 'calc(3.5rem + env(safe-area-inset-top, 0px))' }}>
           <div className="flex px-3 py-2 gap-1 min-w-max">
             {SECTIONS.map((s) => (
-              <button key={s.id} onClick={() => (s.id === 'timer' ? navigate('/mi-esquina/timer') : setSection(s.id))}
+              <button aria-current={section === s.id ? 'page' : undefined} key={s.id} onClick={() => (s.id === 'timer' ? navigate('/mi-esquina/timer') : setSection(s.id))}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${section === s.id ? 'bg-red-600 text-white' : 'text-zinc-400'}`}>
                 <i className={s.icon} />{t(s.labelKey)}
               </button>
@@ -286,40 +293,38 @@ export default function ClubPage() {
             />
           )}
           {section === 'resumen' && (
-            <div className="space-y-6 max-w-3xl">
+            <div className="space-y-6 max-w-5xl rk-coach-summary">
               {/* Quien trabaja por su cuenta no tiene "club": tiene alumnos.
                   Hablarle de gimnasio sería hablarle de algo que no existe. */}
-              <div>
-                <p className="rk-eyebrow">
-                  {freelance ? t('cl_sum_eyebrow_own') : t('cl_sum_eyebrow')}
-                  {!freelance && orgName ? ` · ${orgName}` : ''}
-                </p>
-                <h1 className="rk-h1" style={{ margin: '4px 0 0', color: '#fff' }}>
-                  {t('cl_sum_welcome')}, <span className="rk-red-glow">{firstName.toUpperCase()}</span>
-                </h1>
-                <p className="text-zinc-400 text-sm mt-2 max-w-md">{freelance ? t('cl_sum_sub_own') : t('cl_sum_sub')}</p>
-              </div>
+              <WorkspaceIntro eyebrow={freelance ? t('cl_sum_eyebrow_own') : orgName || t('cl_sum_eyebrow')}
+                title={t('rf_coach_title', { name: firstName })} description={t('rf_coach_description')}
+                aside={<div className="rk-workspace-mark" aria-hidden><i className="ri-team-line" /></div>}
+                actions={<><button className="rk-btn rk-btn-primary" onClick={() => { setPlanDate(undefined); setSection('plan'); }}><i className="ri-calendar-todo-line" aria-hidden />{t('rf_prepare_session')}</button>
+                  <button className="rk-btn rk-btn-ghost" onClick={() => setSection('roster')}>{t(freelance ? 'cl_sum_students' : 'cl_sum_boxers')}<i className="ri-arrow-right-line" aria-hidden /></button></>} />
 
-              <div className="grid grid-cols-2 gap-3">
+              <ClubDailyBrief key={orgId} orgId={orgId} onOpenDay={(date) => { setPlanDate(date); setSection('plan'); }} />
+
+              <div className="grid grid-cols-2 gap-3 rk-coach-metrics">
                 <button onClick={() => setSection('roster')} className="rk-card text-left cursor-pointer" style={{ padding: '22px 18px' }}>
                   <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-red-600/10 border border-red-500/25 text-red-400 mb-3"><i className="ri-group-line text-lg" /></div>
-                  <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(28px,5vw,40px)', lineHeight: 1, color: '#fff' }}>{stats.boxers}</p>
+                  <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(28px,5vw,40px)', lineHeight: 1, color: '#fff' }}>{stats ? stats.boxers : '—'}</p>
                   <p className="text-[11px] text-zinc-400 mt-1 uppercase tracking-wider">{freelance ? t('cl_sum_students') : t('cl_sum_boxers')}</p>
                 </button>
                 <button onClick={() => setSection('plan')} className="rk-card text-left cursor-pointer" style={{ padding: '22px 18px' }}>
                   <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 mb-3"><i className="ri-calendar-todo-line text-lg" /></div>
-                  <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(28px,5vw,40px)', lineHeight: 1, color: '#4ade80' }}>{stats.sessionsWeek}</p>
+                  <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(28px,5vw,40px)', lineHeight: 1, color: '#4ade80' }}>{stats ? stats.sessionsWeek : '—'}</p>
                   <p className="text-[11px] text-zinc-400 mt-1 uppercase tracking-wider">{t('cl_sum_sessions_week')}</p>
                 </button>
               </div>
 
+              {statsError && <p role="status" className="text-sm text-amber-200">{t('daily_load_error')} <button className="underline" onClick={loadStats}>{t('daily_retry')}</button></p>}
               <div className="grid sm:grid-cols-3 gap-3">
                 {[
                   { s: 'plan' as Section, icon: 'ri-calendar-todo-line', label: t('cl_sum_quick_plan') },
                   { s: 'roster' as Section, icon: 'ri-group-line', label: t(freelance ? 'cl_sum_quick_roster_own' : 'cl_sum_quick_roster') },
                   { s: 'timer' as Section, icon: 'ri-timer-flash-line', label: t('cl_sum_quick_timer') },
                 ].map((c) => (
-                  <button key={c.s} onClick={() => (c.s === 'timer' ? navigate('/mi-esquina/timer') : setSection(c.s))} className="rk-card text-left group flex items-center gap-3.5" style={{ padding: 18, cursor: 'pointer' }}>
+                  <button key={c.s} onClick={() => (c.s === 'timer' ? navigate('/mi-esquina/timer') : (setPlanDate(undefined), setSection(c.s)))} className="rk-card text-left group flex items-center gap-3.5" style={{ padding: 18, cursor: 'pointer' }}>
                     <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-xl bg-red-600/12 border border-red-500/25 text-red-400"><i className={`${c.icon} text-lg`} /></div>
                     <p className="text-sm font-bold text-white flex-1">{c.label}</p>
                     <i className="ri-arrow-right-line text-zinc-600 group-hover:text-red-400 transition-colors" />
@@ -329,7 +334,7 @@ export default function ClubPage() {
             </div>
           )}
 
-          {section === 'plan' && <ClubPlan orgId={orgId} coachId={profile.id} showToast={showToast} />}
+          {section === 'plan' && <ClubPlan initialDate={planDate} orgId={orgId} coachId={profile.id} showToast={showToast} />}
           {section === 'roster' && <ClubRoster orgId={orgId} showToast={showToast} freelance={freelance} />}
           {section === 'mensajes' && (
             <div className="max-w-4xl">

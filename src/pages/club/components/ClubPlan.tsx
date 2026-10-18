@@ -4,6 +4,7 @@ import { supabase, ClubSession, GymRosterEntry } from '@/lib/supabase';
 import { isMissingTable } from '@/lib/dbState';
 
 interface Props {
+  initialDate?: string;
   orgId: string;
   coachId: string;
   showToast: (msg: string, type?: 'success' | 'error') => void;
@@ -41,11 +42,11 @@ function mondayOf(d: Date): Date {
 }
 function addDays(d: Date, n: number): Date { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
 
-export default function ClubPlan({ orgId, coachId, showToast }: Props) {
+export default function ClubPlan({ orgId, coachId, showToast, initialDate }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'en' ? 'en-GB' : 'es-ES';
 
-  const [weekStart, setWeekStart] = useState(() => mondayOf(new Date()));
+  const [weekStart, setWeekStart] = useState(() => mondayOf(initialDate ? new Date(initialDate + 'T12:00:00') : new Date()));
   const [sessions, setSessions] = useState<ClubSession[]>([]);
   const [roster, setRoster] = useState<GymRosterEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -142,7 +143,7 @@ export default function ClubPlan({ orgId, coachId, showToast }: Props) {
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <button onClick={() => setWeekStart(addDays(weekStart, -7))} className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer">
+        <button aria-label={t('daily_prev_week')} onClick={() => setWeekStart(addDays(weekStart, -7))} className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer">
           <i className="ri-arrow-left-s-line text-xl" />
         </button>
         <div className="text-center flex items-center gap-3">
@@ -151,7 +152,7 @@ export default function ClubPlan({ orgId, coachId, showToast }: Props) {
             <button onClick={() => setWeekStart(mondayOf(new Date()))} className="text-[11px] font-bold uppercase tracking-wider text-red-400 bg-red-600/10 border border-red-500/30 px-2.5 py-1 rounded-full cursor-pointer hover:bg-red-600/20 transition-colors">{t('cl_plan_today')}</button>
           )}
         </div>
-        <button onClick={() => setWeekStart(addDays(weekStart, 7))} className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer">
+        <button aria-label={t('daily_next_week')} onClick={() => setWeekStart(addDays(weekStart, 7))} className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer">
           <i className="ri-arrow-right-s-line text-xl" />
         </button>
       </div>
@@ -162,13 +163,13 @@ export default function ClubPlan({ orgId, coachId, showToast }: Props) {
           const items = byDate.get(dISO) || [];
           const isToday = dISO === todayISO();
           return (
-            <div key={dISO} className={`rounded-2xl border transition-colors ${isToday ? 'border-red-500/40 bg-red-600/[0.05]' : 'border-white/10 bg-white/[0.02]'}`}>
+            <div key={dISO} data-selected={dISO === initialDate ? true : undefined} className={`rk-club-day rounded-2xl border transition-colors ${isToday ? 'border-red-500/40 bg-red-600/[0.05]' : 'border-white/10 bg-white/[0.02]'}`}>
               <div className="flex items-center justify-between px-4 py-3">
                 <div className="flex items-baseline gap-2.5">
                   <span className={`text-lg font-bold leading-none ${isToday ? 'text-red-400' : 'text-white'}`} style={{ fontFamily: "'Bebas Neue', sans-serif" }}>{d.getDate()}</span>
                   <span className={`text-xs font-bold uppercase tracking-wider capitalize ${isToday ? 'text-red-400' : 'text-zinc-500'}`}>{d.toLocaleDateString(locale, { weekday: 'long' })}</span>
                 </div>
-                <button onClick={() => setFormDay(formDay === dISO ? null : dISO)} className={`w-8 h-8 flex items-center justify-center rounded-lg border text-sm transition-colors cursor-pointer ${formDay === dISO ? 'bg-red-600 border-red-600 text-white' : 'bg-white/[0.04] border-white/10 text-zinc-400 hover:text-white'}`} title={t('cl_plan_add')}>
+                <button aria-label={t('daily_plan_date', { date: d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) })} aria-expanded={formDay === dISO} onClick={() => setFormDay(formDay === dISO ? null : dISO)} className={`w-11 h-11 flex items-center justify-center rounded-lg border text-sm transition-colors cursor-pointer ${formDay === dISO ? 'bg-red-600 border-red-600 text-white' : 'bg-white/[0.04] border-white/10 text-zinc-400 hover:text-white'}`} title={t('cl_plan_add')}>
                   <i className={formDay === dISO ? 'ri-close-line' : 'ri-add-line'} />
                 </button>
               </div>
