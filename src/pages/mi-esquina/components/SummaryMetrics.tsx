@@ -26,6 +26,7 @@ import { cargarObjetivoDiario, type DailyTarget } from '../lib/objetivoDiario';
 
 interface Props {
   profile: Profile;
+  refreshKey?: number;
   onOpenWeight: () => void;
   onOpenNutrition: () => void;
   onOpenAgenda: () => void;
@@ -42,7 +43,18 @@ function diasHasta(iso: string): number {
   return Math.round((a.getTime() - b.getTime()) / 86400000);
 }
 
-export default function SummaryMetrics({ profile, onOpenWeight, onOpenNutrition, onOpenAgenda }: Props) {
+const Card = ({ onClick, children }: { onClick?: () => void; children: React.ReactNode }) => (
+    <button
+      onClick={onClick}
+      className="w-full text-left cursor-pointer rk-press rk-lift flex flex-col"
+      style={{ background: 'var(--s-2)', border: '1px solid var(--s-3)', borderRadius: 'var(--r-cta)', padding: 16, minHeight: 104 }}
+    >
+      {children}
+    </button>
+  );
+
+
+export default function SummaryMetrics({ profile, refreshKey = 0, onOpenWeight, onOpenNutrition, onOpenAgenda }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'en' ? 'en-GB' : 'es-ES';
   const [weightHistory, setWeightHistory] = useState<WeightPoint[]>([]);
@@ -58,7 +70,7 @@ export default function SummaryMetrics({ profile, onOpenWeight, onOpenNutrition,
     let alive = true;
     cargarObjetivoDiario(profile.id).then((o) => { if (alive) setObjetivo(o); }).catch(() => {});
     return () => { alive = false; };
-  }, [profile.id]);
+  }, [profile.id, refreshKey]);
 
   useEffect(() => {
     let alive = true;
@@ -88,8 +100,9 @@ export default function SummaryMetrics({ profile, onOpenWeight, onOpenNutrition,
         const ref = entries.find((e) => new Date(e.entry_date) <= weekAgo) || entries[1];
         setWeightDelta(ref ? +(Number(entries[0].weight_kg) - Number(ref.weight_kg)).toFixed(1) : null);
       }
+      else { setWeightHistory([]); setWeightCurrent(null); setWeightDelta(null); }
       const tw = (goal as { target_weight_kg?: number } | null)?.target_weight_kg;
-      if (tw != null) setTargetWeight(Number(tw));
+      setTargetWeight(tw != null ? Number(tw) : null);
 
       const ms = (meals || []) as { calories: number | null; protein_g: number | null; carbs_g: number | null; fat_g: number | null }[];
       if (ms.length > 0) {
@@ -102,11 +115,14 @@ export default function SummaryMetrics({ profile, onOpenWeight, onOpenNutrition,
         }), { kcal: 0, prot: 0, carbs: 0, fat: 0, n: 0 }));
       }
 
+      else setComido(null);
+
       // Mismo criterio que "pendiente" en todayTraining: ni el recibo de algo
       // ya hecho (`logged`), ni lo opcional, que se puede hacer pero no toca.
       const filas = ((plan || []) as { plan_date: string; kind: string; payload: Record<string, unknown> | null; completed: boolean; source: string | null }[])
         .filter((r) => r.source !== 'logged' && !r.completed && !(r.payload as { optional?: boolean } | null)?.optional);
       const primera = filas[0];
+      if (!primera) setProximo(null);
       if (primera) {
         const mismoDia = filas.filter((r) => r.plan_date === primera.plan_date);
         if (primera.kind === 'strength') {
@@ -131,17 +147,8 @@ export default function SummaryMetrics({ profile, onOpenWeight, onOpenNutrition,
       }
     })();
     return () => { alive = false; };
-  }, [profile.id, t]);
+  }, [profile.id, t, refreshKey]);
 
-  const Card = ({ onClick, children }: { onClick?: () => void; children: React.ReactNode }) => (
-    <button
-      onClick={onClick}
-      className="w-full text-left cursor-pointer rk-press rk-lift flex flex-col"
-      style={{ background: 'var(--s-2)', border: '1px solid var(--s-3)', borderRadius: 'var(--r-cta)', padding: 16, minHeight: 104 }}
-    >
-      {children}
-    </button>
-  );
 
   const toGo = targetWeight != null && weightCurrent != null ? +(weightCurrent - targetWeight).toFixed(1) : null;
 

@@ -18,6 +18,7 @@ interface Props {
   onLogged?: () => void;
   /** Pestaña con la que abrir (para accesos rápidos del resumen). */
   initialTab?: string;
+  initialDate?: string;
   /** Registrar actividad vive en Progreso › Actividad. */
   onGoActivity: (date?: string, kind?: string) => void;
   /** Registrar fuerza vive en Fuerza › Registrar. */
@@ -39,7 +40,7 @@ const normalizeTab = (id?: string) => (id === 'rutinas' ? 'planificar' : id || '
  * escribes o dictas y se reparte por días). Registrar lo que de verdad se
  * hizo vive en Progreso › Actividad (ver onGoActivity).
  */
-export default function AgendaHub({ profile, showToast, mode, onLogged, initialTab, onGoActivity, onGoStrength, onGoBoxing }: Props) {
+export default function AgendaHub({ profile, showToast, mode, onLogged, initialTab, initialDate, onGoActivity, onGoStrength, onGoBoxing }: Props) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<string>(normalizeTab(initialTab));
   useEffect(() => { if (initialTab) setTab(normalizeTab(initialTab)); }, [initialTab]);
@@ -65,7 +66,7 @@ export default function AgendaHub({ profile, showToast, mode, onLogged, initialT
         // `onLogged` también aquí, no solo en Planificar: marcar un bloque como
         // hecho desde el calendario cambia lo que el Resumen debe enseñar, y
         // antes ese aviso no salía de esta pantalla.
-        <WeeklyAgenda profile={profile} showToast={showToast} mode={mode}
+        <WeeklyAgenda initialDate={initialDate} profile={profile} showToast={showToast} mode={mode}
           onGoActivity={onGoActivity} onGoStrength={onGoStrength} onGoBoxing={onGoBoxing} onLogged={onLogged}
           onGoPlanificar={() => setTab('planificar')} />
       )}

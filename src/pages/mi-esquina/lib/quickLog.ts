@@ -25,10 +25,11 @@ export interface PesoHoy {
 }
 
 export async function leerPeso(profileId: string): Promise<PesoHoy> {
-  const { data } = await supabase.from('weight_entries')
+  const { data, error } = await supabase.from('weight_entries')
     .select('weight_kg, entry_date')
     .eq('fighter_profile_id', profileId)
     .order('entry_date', { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
   const r = data as { weight_kg: number; entry_date: string } | null;
   return { ultimo: r ? Number(r.weight_kg) : null, deHoy: !!r && r.entry_date === hoy() };
 }
@@ -38,8 +39,9 @@ export async function guardarPesoHoy(profileId: string, kg: number): Promise<boo
   if (!Number.isFinite(kg) || kg < 20 || kg > 250) return false;
   const fecha = hoy();
   const ahora = new Date().toISOString();
-  const { data: existente } = await supabase.from('weight_entries')
+  const { data: existente, error: lookupError } = await supabase.from('weight_entries')
     .select('id').eq('fighter_profile_id', profileId).eq('entry_date', fecha).maybeSingle();
+  if (lookupError) return false;
   const id = (existente as { id: string } | null)?.id;
 
   if (id) {
@@ -59,8 +61,9 @@ export async function guardarPesoHoy(profileId: string, kg: number): Promise<boo
 }
 
 export async function leerAgua(profileId: string): Promise<number> {
-  const { data } = await supabase.from('hydration_entries')
+  const { data, error } = await supabase.from('hydration_entries')
     .select('amount_ml').eq('fighter_profile_id', profileId).eq('entry_date', hoy()).maybeSingle();
+  if (error) throw error;
   return Number((data as { amount_ml?: number } | null)?.amount_ml) || 0;
 }
 

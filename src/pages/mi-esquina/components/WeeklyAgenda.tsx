@@ -20,6 +20,7 @@ import {
 } from '../lib/dayPlan';
 
 interface Props {
+  initialDate?: string;
   profile: Profile;
   showToast: (msg: string, type?: 'success' | 'error') => void;
   /** 'hobby' oculta pesaje y combate en los marcadores. */
@@ -151,7 +152,7 @@ const esOpcional = (i: DayPlanItem) => !!(i.payload as { optional?: boolean })?.
  */
 const cuentaComoPrevisto = (i: DayPlanItem) => TICK_KINDS.includes(i.kind) && (!esOpcional(i) || i.completed);
 
-export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoActivity, onGoStrength, onGoBoxing, onGoPlanificar, onLogged }: Props) {
+export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoActivity, onGoStrength, onGoBoxing, onGoPlanificar, onLogged, initialDate }: Props) {
   const { t, i18n } = useTranslation();
   /** Día que se va a vaciar y si es solo ese o de ahí en adelante. */
   const [confirmarVaciar, setConfirmarVaciar] = useState<{ date: string; enAdelante: boolean; tipo: DayPlanKind | null } | null>(null);
@@ -166,7 +167,7 @@ export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoAct
   const [view, setView] = useState<'day' | 'week' | 'month'>('day');
   const [weekStart, setWeekStart] = useState(() => mondayOf(new Date()));
   const [monthCursor, setMonthCursor] = useState(() => { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); return d; });
-  const [dayISO, setDayISO] = useState<string>(todayISO());
+  const [dayISO, setDayISO] = useState<string>(initialDate || todayISO());
 
   const [items, setItems] = useState<DayPlanItem[]>([]);
   const [comp, setComp] = useState<CompEvent[]>([]);

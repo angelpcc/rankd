@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, type Profile } from '@/lib/supabase';
-import { isMissingTable } from '@/lib/dbState';
 import {
   buildAlerts, applyAlertState, dismissAlert, snoozeAlert, pruneAlertState,
   type AlertInput, type AlertKind,
@@ -36,13 +35,14 @@ function mondayISO(): string {
 interface Props {
   profile: Profile;
   mode: 'pro' | 'hobby';
+  refreshKey?: number;
   /** Días desde el último registro; lo calcula ya el Resumen. */
   daysSinceActivity: number | null;
   /** Qué hacer al pulsar la acción de cada tipo de aviso. */
   onAction: (kind: AlertKind) => void;
 }
 
-export default function AlertStack({ profile, mode, daysSinceActivity, onAction }: Props) {
+export default function AlertStack({ profile, mode, daysSinceActivity, onAction, refreshKey = 0 }: Props) {
   const { t } = useTranslation();
   // Cambiar este contador re-evalúa el estado tras descartar/posponer.
   const [tick, setTick] = useState(0);
@@ -76,9 +76,8 @@ export default function AlertStack({ profile, mode, daysSinceActivity, onAction 
       const target = (goalRes.data as { target_weight_kg?: number | null } | null)?.target_weight_kg;
 
       setLoaded({
-        // Sin la migración de day_plan_items no se puede decir "semana vacía":
-        // se asume 1 para no lanzar un aviso falso.
-        weekPlannedCount: isMissingTable(planRes.error) ? 1 : (planRes.count ?? 0),
+        // Una lectura fallida no demuestra que la semana esté vacía.
+        weekPlannedCount: planRes.error ? 1 : (planRes.count ?? 0),
         daysToFight: fight ? dayDelta(fight.event_date) : null,
         daysToWeighIn: weighIn ? dayDelta(weighIn.event_date) : null,
         hasWeightGoal: target != null,
@@ -86,13 +85,13 @@ export default function AlertStack({ profile, mode, daysSinceActivity, onAction 
       });
     })();
     return () => { alive = false; };
-  }, [profile.id, mode]);
+  }, [profile.id, mode, refreshKey]);
 
   const visible = useMemo(() => {
     if (!loaded) return [];
     const all = buildAlerts({ ...loaded, mode, daysSinceActivity });
     pruneAlertState(all.map((a) => a.id));
-    return applyAlertState(all).slice(0, MAX_VISIBLE);
+    return applyAlertState(all).filter(a => a.kind !== 'weight_stalled' && a.kind !== 'week_empty').slice(0, MAX_VISIBLE);
     // `tick` fuerza el recálculo tras descartar o posponer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, mode, daysSinceActivity, tick]);
@@ -100,7 +99,9 @@ export default function AlertStack({ profile, mode, daysSinceActivity, onAction 
   if (visible.length === 0) return null;
 
   return (
-    <div className="rk-stack">
+    <details className="rk-reminders" open={visible.some(a => a.severity === 'urgent')}>
+      <summary>{t('rf_reminders', { count: visible.length })}<i className="ri-arrow-down-s-line" aria-hidden /></summary>
+      <div className="rk-stack">
       {visible.map((a) => {
         const urgent = a.severity === 'urgent';
         return (
@@ -142,6 +143,7 @@ export default function AlertStack({ profile, mode, daysSinceActivity, onAction 
           </div>
         );
       })}
-    </div>
+      </div>
+    </details>
   );
 }

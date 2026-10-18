@@ -1,36 +1,40 @@
-import { useState, useEffect, useRef } from 'react';
+import { SkeletonBox } from '@/components/base/Skeleton';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
 import { isMissingTable } from '@/lib/dbState';
 import { useAuth } from '@/hooks/useAuth';
 import { useSEO } from '@/hooks/useSEO';
-import ShareProgress from '@/pages/mi-esquina/components/ShareProgress';
 import { DocumentExpiryAlert } from '@/pages/mi-esquina/components/DocumentsPanel';
 import TodayCard from '@/pages/mi-esquina/components/TodayCard';
 import SummaryMetrics from '@/pages/mi-esquina/components/SummaryMetrics';
 import SummaryAiLine from '@/pages/mi-esquina/components/SummaryAiLine';
-import WeekStrip from '@/pages/mi-esquina/components/WeekStrip';
+import DailyWeek from '@/pages/mi-esquina/components/DailyWeek';
+import { trainingSummary } from './lib/trainingSummary';
 import FightPrep from '@/pages/mi-esquina/components/FightPrep';
 import ActivationSteps from '@/pages/mi-esquina/components/ActivationSteps';
 import AlertStack from '@/pages/mi-esquina/components/AlertStack';
 import GreetingLine from '@/pages/mi-esquina/components/GreetingLine';
+import RankdLogo from '@/components/base/RankdLogo';
 import CountUp from '@/components/base/CountUp';
-import AgendaHub from '@/pages/mi-esquina/components/AgendaHub';
-import WeightTracker from '@/pages/mi-esquina/components/WeightTracker';
-import FuerzaSection from '@/pages/mi-esquina/components/FuerzaSection';
-import FighterTraining from '@/pages/mi-esquina/components/FighterTraining';
-import AsesorHub from '@/pages/mi-esquina/components/AsesorHub';
-import RingHub from '@/pages/mi-esquina/components/RingHub';
 import { GearReplacementAlert } from '@/pages/mi-esquina/components/GearChecklist';
 import GymLink from '@/pages/mi-esquina/components/GymLink';
-import NutritionHub from '@/pages/mi-esquina/components/NutritionHub';
 import Reveal from '@/components/base/Reveal';
 import AdminJump from '@/components/feature/AdminJump';
 import NotificationBell from '@/components/feature/NotificationBell';
 import SettingsModal from '@/pages/mi-esquina/components/SettingsModal';
 import QuickLogSheet, { type QuickDestino } from '@/pages/mi-esquina/components/QuickLogSheet';
 import { SECTION_COLOR, tinte, type SectionId } from '@/pages/mi-esquina/lib/sectionTheme';
+
+const ShareProgress = lazy(() => import('@/pages/mi-esquina/components/ShareProgress'));
+const AgendaHub = lazy(() => import('@/pages/mi-esquina/components/AgendaHub'));
+const WeightTracker = lazy(() => import('@/pages/mi-esquina/components/WeightTracker'));
+const FuerzaSection = lazy(() => import('@/pages/mi-esquina/components/FuerzaSection'));
+const FighterTraining = lazy(() => import('@/pages/mi-esquina/components/FighterTraining'));
+const AsesorHub = lazy(() => import('@/pages/mi-esquina/components/AsesorHub'));
+const RingHub = lazy(() => import('@/pages/mi-esquina/components/RingHub'));
+const NutritionHub = lazy(() => import('@/pages/mi-esquina/components/NutritionHub'));
 
 // R12-T0: la barra lateral se reorganizó de 17/13 a 11/9 secciones fusionando
 // grupos que se solapaban. 'agenda' = calendario+diario+rutinas,
@@ -123,13 +127,8 @@ export default function MiEsquinaPage() {
   const [showSettings, setShowSettings] = useState(false);
   // Registro rápido (peso, agua, comida, fuerza, cardio…) sin buscar la sección.
   const [registrarAbierto, setRegistrarAbierto] = useState(false);
-  const [stats, setStats] = useState({
-    total: 0, week: 0, weekMin: 0, todayLogged: false, streak: 0, lastWeekMin: 0,
-    last7: [] as { key: string; min: number; today: boolean }[],
-    weekActiveDates: new Set<string>(),
-    /** Días desde el último registro. null = nunca ha registrado nada. */
-    daysSinceActivity: null as number | null,
-  });
+  const [stats, setStats] = useState(() => trainingSummary([], []));
+  const [statsError, setStatsError] = useState(false);
   // Se incrementa al registrar algo, para que el resumen semanal se recalcule
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -148,75 +147,25 @@ export default function MiEsquinaPage() {
   // login (ver bloque `!user || !profile` más abajo). Así el visitante
   // llega desde el menú y ve exactamente lo que va a desbloquear.
 
+  useEffect(() => { setStats(trainingSummary([], [])); }, [profile?.id]);
   useEffect(() => {
     if (!profile?.id) return;
+    let alive = true;
     const load = async () => {
-      // "Sesiones" del Resumen = actividad no-fuerza (activity_sessions) +
-      // días con registro de fuerza (strength_sets). training_sessions ya no
-      // manda aquí, pero si la migración 0043 aún no está se usa como respaldo
-      // para no dejar el Resumen a cero durante la ventana de migración.
-      const [actRes, strRes] = await Promise.all([
-        supabase.from('activity_sessions').select('session_date, duration_min').eq('fighter_profile_id', profile.id),
-        supabase.from('strength_sets').select('session_date').eq('fighter_profile_id', profile.id),
-      ]);
-      const actRows = isMissingTable(actRes.error)
-        ? ((await supabase.from('training_sessions').select('session_date, duration_min').eq('fighter_profile_id', profile.id)).data || [])
-        : (actRes.data || []);
-      const strDates = Array.from(new Set(((strRes.data || []) as { session_date: string }[]).map((s) => s.session_date)));
-      const data: { session_date: string; duration_min: number | null }[] = [
-        ...(actRows as { session_date: string; duration_min: number | null }[]),
-        ...strDates.map((d) => ({ session_date: d, duration_min: null as number | null })),
-      ];
-      const now = new Date();
-      const day = now.getDay() === 0 ? 6 : now.getDay() - 1;
-      const weekStart = new Date(now);
-      weekStart.setDate(now.getDate() - day);
-      weekStart.setHours(0, 0, 0, 0);
-      const lastWeekStart = new Date(weekStart); lastWeekStart.setDate(weekStart.getDate() - 7);
-      const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const week = data.filter((s) => new Date(s.session_date + 'T12:00:00') >= weekStart);
-      const lastWeek = data.filter((s) => { const dt = new Date(s.session_date + 'T12:00:00'); return dt >= lastWeekStart && dt < weekStart; });
-      const days = new Set(data.map((s) => s.session_date));
-      const todayLogged = days.has(iso(now));
-      // Racha de días consecutivos (si hoy no hay, cuenta desde ayer)
-      let streak = 0;
-      const cursor = new Date(now);
-      if (!todayLogged) cursor.setDate(cursor.getDate() - 1);
-      for (;;) { if (days.has(iso(cursor))) { streak++; cursor.setDate(cursor.getDate() - 1); } else break; }
-      // Minutos de cada uno de los últimos 7 días, para la mini gráfica
-      const last7: { key: string; min: number; today: boolean }[] = [];
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
-        const key = iso(d);
-        last7.push({
-          key,
-          min: data.filter((s) => s.session_date === key).reduce((a, s) => a + (s.duration_min || 0), 0),
-          today: i === 0,
-        });
-      }
-
-      const weekActiveDates = new Set(week.map((s) => s.session_date));
-
-      // Días desde el registro más reciente (da igual el tipo).
-      const allDates = [...days].sort();
-      const lastDate = allDates[allDates.length - 1];
-      const daysSinceActivity = lastDate
-        ? Math.max(0, Math.round((new Date(iso(now) + 'T00:00:00').getTime() - new Date(lastDate + 'T00:00:00').getTime()) / 86400000))
-        : null;
-
-      setStats({
-        total: data.length,
-        daysSinceActivity,
-        week: week.length,
-        weekMin: week.reduce((a, s) => a + (s.duration_min || 0), 0),
-        lastWeekMin: lastWeek.reduce((a, s) => a + (s.duration_min || 0), 0),
-        weekActiveDates,
-        todayLogged,
-        streak,
-        last7,
-      });
+      try {
+        const [activity, strength] = await Promise.all([
+          supabase.from('activity_sessions').select('session_date, duration_min').eq('fighter_profile_id', profile.id),
+          supabase.from('strength_sets').select('session_date').eq('fighter_profile_id', profile.id),
+        ]);
+        const act = isMissingTable(activity.error)
+          ? await supabase.from('training_sessions').select('session_date, duration_min').eq('fighter_profile_id', profile.id)
+          : activity;
+        if (act.error || (strength.error && !isMissingTable(strength.error))) throw act.error || strength.error;
+        if (alive) { setStats(trainingSummary(act.data || [], strength.data || [])); setStatsError(false); }
+      } catch { if (alive) setStatsError(true); }
     };
-    load();
+    void load();
+    return () => { alive = false; };
   }, [profile?.id, section, refreshKey]);
 
   // La tira de secciones del móvil es más ancha que la pantalla. Si entras a
@@ -302,9 +251,8 @@ export default function MiEsquinaPage() {
             className="w-9 h-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer">
             <i className="ri-arrow-left-line text-lg"></i>
           </button>
-          <a href="/beta" className="flex items-center cursor-pointer" aria-label="RANKD">
-            <span className="font-unbounded font-black leading-none text-[15px] text-white" style={{ letterSpacing: '-0.04em' }}>RAN</span>
-            <span className="font-unbounded font-black leading-none text-[15px] text-[#E10600]" style={{ letterSpacing: '-0.04em' }}>KD</span>
+          <a href="/beta" className="rk-corner-brand flex items-center cursor-pointer" aria-label="RANKD">
+            <RankdLogo size={24} />
           </a>
           <span aria-hidden className="w-px h-5" style={{ background: 'var(--line-2)' }} />
           <span className="text-[15px] font-semibold text-white tracking-tight">{t('mc_here_root')}</span>
@@ -471,6 +419,7 @@ export default function MiEsquinaPage() {
           style={{ paddingBottom: 'calc(8.5rem + env(safe-area-inset-bottom, 0px))' }}
         >
 
+          <Suspense fallback={<div role="status" aria-label={t('ui_loading')} className="space-y-4"><SkeletonBox height={100} /><SkeletonBox height={240} /></div>}>
           {/* ══════════ RESUMEN ══════════ */}
           {activeSection === 'resumen' && (
             // ── EL RESUMEN COMO PANEL ──
@@ -485,10 +434,10 @@ export default function MiEsquinaPage() {
             // MISMO orden de siempre dentro del HTML y solo la rejilla del
             // escritorio los recoloca. Se tocó el orden del móvil una vez y el
             // usuario lo rechazó.
-            <div className="rk-resumen rk-blocks rk-stagger">
+            <div className="rk-resumen rk-blocks rk-stagger rk-refined-corner">
               {/* Saludo contextual: cambia con la hora y con la racha */}
               <div className="rk-res-saludo">
-                <GreetingLine name={firstName} streak={stats.streak} totalSessions={stats.total} isHobby={isHobby} />
+                <GreetingLine onLog={() => setRegistrarAbierto(true)} onAgenda={() => go('agenda', 'plan', todayISO())} name={firstName} streak={stats.streak} totalSessions={stats.total} isHobby={isHobby} />
               </div>
 
               <div className="rk-res-main rk-blocks">
@@ -496,30 +445,16 @@ export default function MiEsquinaPage() {
               <div className="rk-stack">
                 {!isHobby && <DocumentExpiryAlert profile={profile} onOpen={() => go('ring', 'documentos')} />}
                 <GearReplacementAlert profile={profile} onOpen={() => navigate('/dashboard?tab=material')} />
-                {/* Avisos derivados de datos reales; cada uno se puede posponer
-                    o descartar. No repiten lo que ya dice "Tu siguiente acción". */}
-                <AlertStack
-                  profile={profile}
-                  mode={mode}
-                  daysSinceActivity={stats.daysSinceActivity}
-                  onAction={(kind) => {
-                    if (kind === 'weigh_in_soon' || kind === 'weight_stalled') go('peso');
-                    else if (kind === 'week_empty') go('agenda', 'planificar');
-                    else if (kind === 'fight_soon') go('agenda', 'plan');
-                    else go('actividad', undefined, todayISO());
-                  }}
-                />
               </div>
 
               {/* Tira de semana. Va ARRIBA, como estaba antes: lo primero que
                   se quiere ver al entrar es cómo va la semana, no la acción
                   suelta. Se probó al revés y el usuario lo rechazó. */}
               <Reveal>
-                <div className="rk-card" style={{ padding: 18 }}>
-                  <WeekStrip activeDates={stats.weekActiveDates} done={stats.week} total={4}
-                    onDayClick={() => go('agenda', 'plan')} />
-                  {/* v4: la racha ya va en el saludo y en el menú; aquí se repetía. */}
-                </div>
+                <DailyWeek key={profile.id} profileId={profile.id} refreshKey={refreshKey}
+                  activeDates={stats.weekActiveDates} minutes={stats.weekMin} byDate={stats.byDate}
+                  onOpenDay={(date) => go('agenda', 'plan', date)} />
+                {statsError && <p role="status" className="mt-2 text-sm text-amber-300">{t('daily_load_error')} <button className="underline" onClick={() => setRefreshKey(k => k + 1)}>{t('daily_retry')}</button></p>}
               </Reveal>
 
               {/* HOY / tu siguiente acción — el elemento principal, con su CTA */}
@@ -532,13 +467,26 @@ export default function MiEsquinaPage() {
                   onLogToday={(kind) => go('actividad', undefined, todayISO(), kind)} />
               </Reveal>
 
+              {/* Otros recordatorios no desplazan el trabajo de hoy. */}
+                <AlertStack
+                  profile={profile} refreshKey={refreshKey}
+                  mode={mode}
+                  daysSinceActivity={stats.daysSinceActivity}
+                  onAction={(kind) => {
+                    if (kind === 'weigh_in_soon' || kind === 'weight_stalled') go('peso');
+                    else if (kind === 'week_empty') go('agenda', 'planificar');
+                    else if (kind === 'fight_soon') go('agenda', 'plan');
+                    else go('actividad', undefined, todayISO());
+                  }}
+                />
+
               </div>
 
               {/* ── LATERAL: los números y el plan ── */}
               <div className="rk-res-lado rk-blocks">
               {/* Métricas 2×2 — a la vista, no detrás de un desplegable */}
               <Reveal delay={160}>
-                <SummaryMetrics profile={profile}
+                <SummaryMetrics key={profile.id} profile={profile} refreshKey={refreshKey}
                   onOpenWeight={() => go('peso')}
                   onOpenNutrition={() => go('nutricion')}
                   onOpenAgenda={() => go('agenda', 'plan')} />
@@ -589,7 +537,7 @@ export default function MiEsquinaPage() {
           {/* Agenda: plan + rutinas — solo planificación y visualización */}
           {activeSection === 'agenda' && (
             <AgendaHub profile={profile} showToast={showToast} mode={mode}
-              onLogged={() => setRefreshKey((k) => k + 1)} initialTab={pendingTab}
+              onLogged={() => setRefreshKey((k) => k + 1)} initialTab={pendingTab} initialDate={pendingDate}
               onGoStrength={(date) => go('fuerza', 'registrar', date)}
               // El temporizador es una página propia, fuera de Mi Esquina: se
               // navega de verdad y la sesión viaja en la URL, así el enlace vale
@@ -639,6 +587,7 @@ export default function MiEsquinaPage() {
             <NutritionHub profile={profile} showToast={showToast} isHobby={isHobby}
               onGoWeight={() => go('peso')} initialTab={pendingTab} />
           )}
+          </Suspense>
         </main>
       </div>
     </div>

@@ -21,7 +21,7 @@
 //     pantalla de registro, no a la portada de la sección.
 // ════════════════════════════════════════════════════════════════
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Profile } from '@/lib/supabase';
 import BottomSheet from '@/components/base/BottomSheet';
@@ -54,23 +54,27 @@ export default function QuickLogSheet({ open, onClose, profile, showToast, onGo,
   const [deHoy, setDeHoy] = useState(false);
   const [guardandoPeso, setGuardandoPeso] = useState(false);
   const [agua, setAgua] = useState<number | null>(null);
+  const [readError, setReadError] = useState(false);
+  const [retryRead, setRetryRead] = useState(0);
+  const waterLock = useRef(false);
+  const [savingWater, setSavingWater] = useState(false);
   const [checkin, setCheckin] = useState(false);
 
   // Se lee al abrir: lo de hoy puede haber cambiado desde otra pantalla.
   useEffect(() => {
     if (!open) return;
     let alive = true;
-    setPeso(''); setCheckin(false);
-    leerPeso(profile.id).then((p) => { if (alive) { setUltimo(p.ultimo); setDeHoy(p.deHoy); } }).catch(() => {});
-    leerAgua(profile.id).then((ml) => { if (alive) setAgua(ml); }).catch(() => {});
+    setReadError(false); setPeso(''); setCheckin(false); setAgua(null); setUltimo(null); setDeHoy(false);
+    leerPeso(profile.id).then((p) => { if (alive) { setUltimo(p.ultimo); setDeHoy(p.deHoy); } }).catch(() => { if (alive) setReadError(true); });
+    leerAgua(profile.id).then((ml) => { if (alive) setAgua(ml); }).catch(() => { if (alive) setReadError(true); });
     return () => { alive = false; };
-  }, [open, profile.id]);
+  }, [open, profile.id, retryRead]);
 
   const guardarPeso = async () => {
     const kg = parseFloat(peso.replace(',', '.'));
     if (!kg) return;
     setGuardandoPeso(true);
-    const ok = await guardarPesoHoy(profile.id, kg);
+    const ok = await guardarPesoHoy(profile.id, kg).catch(() => false);
     setGuardandoPeso(false);
     if (!ok) { showToast(t('error_save'), 'error'); return; }
     const d = ultimo != null && !deHoy ? +(kg - ultimo).toFixed(1) : 0;
@@ -82,12 +86,16 @@ export default function QuickLogSheet({ open, onClose, profile, showToast, onGo,
   };
 
   const beber = async (ml: number) => {
+    if (waterLock.current || agua == null) return;
+    waterLock.current = true; setSavingWater(true);
     const antes = agua;
-    setAgua((a) => (a ?? 0) + ml); // al momento; si falla, vuelve
-    const total = await sumarAgua(profile.id, ml);
-    if (total == null) { setAgua(antes); showToast(t('error_save'), 'error'); return; }
-    setAgua(total);
-    onLogged();
+    setAgua(Math.min(10000, agua + ml));
+    try {
+      const total = await sumarAgua(profile.id, ml);
+      if (total == null) throw new Error('water-save');
+      setAgua(total); onLogged();
+    } catch { setAgua(antes); showToast(t('error_save'), 'error'); }
+    finally { waterLock.current = false; setSavingWater(false); }
   };
 
   const ir = (d: QuickDestino) => { onClose(); onGo(d); };
@@ -111,6 +119,7 @@ export default function QuickLogSheet({ open, onClose, profile, showToast, onGo,
     <BottomSheet open={open} onClose={onClose} title={t('mc_ql_title')}>
       <p className="text-xs mb-4 first-letter:uppercase" style={{ color: 'var(--t-3)' }}>{hoyTxt}</p>
 
+      {readError && <p role="status" className="text-sm text-amber-300 mb-4">{t('daily_load_error')} <button className="underline" onClick={() => setRetryRead(n => n + 1)}>{t('daily_retry')}</button></p>}
       {checkin ? (
         <div className="space-y-3">
           <button onClick={() => setCheckin(false)} className="text-xs inline-flex items-center gap-1.5 cursor-pointer hover:text-white" style={{ color: 'var(--t-2)' }}>
@@ -156,8 +165,8 @@ export default function QuickLogSheet({ open, onClose, profile, showToast, onGo,
               </p>
             </div>
             {[250, 500].map((ml) => (
-              <button key={ml} onClick={() => beber(ml)}
-                className="rk-nav-btn rk-press text-sm flex-shrink-0 whitespace-nowrap" style={{ minHeight: 42, padding: '0 0.7rem' }}>
+              <button key={ml} onClick={() => beber(ml)} disabled={savingWater || agua == null} aria-busy={savingWater}
+                className="rk-nav-btn rk-press disabled:opacity-40 text-sm flex-shrink-0 whitespace-nowrap" style={{ minHeight: 42, padding: '0 0.7rem' }}>
                 +{ml} ml
               </button>
             ))}
