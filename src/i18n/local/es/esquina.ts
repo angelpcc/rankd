@@ -598,7 +598,7 @@ export default {
   mc_w_tt_trend: 'Tendencia',
   mc_w_tt_to_goal: 'Al objetivo',
   mc_w_legend_daily: 'Peso del día',
-  mc_w_legend_trend: 'Tendencia ({{n}} días)',
+  mc_w_legend_trend: 'Tendencia (hasta {{n}} registros)',
   // ── Gráfico de fuerza: periodo y métrica ──
   mc_sp_period_label: 'Periodo',
   mc_sp_period_4w: '4 sem',

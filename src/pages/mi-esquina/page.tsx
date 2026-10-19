@@ -1,6 +1,7 @@
 import { SkeletonBox } from '@/components/base/Skeleton';
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { calendarDaysUntil } from '@/lib/opportunityDate';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
 import { isMissingTable } from '@/lib/dbState';
@@ -115,14 +116,17 @@ export default function MiEsquinaPage() {
   const { t, i18n } = useTranslation();
   const i18nLocale = i18n.language === 'en' ? 'en-GB' : 'es-ES';
   const { user, profile, loading: authLoading } = useAuth();
-  const [section, setSection] = useState<Section>('resumen');
-  // Pestaña con la que abrir un hub (Agenda/Progreso/Ring) desde un acceso rápido.
-  const [pendingTab, setPendingTab] = useState<string | undefined>(undefined);
-  // Día concreto para Progreso › Actividad (llega del "+" o de un día del calendario).
-  const [pendingDate, setPendingDate] = useState<string | undefined>(undefined);
-  // Tipo de actividad ya elegido: lo manda quien viene a resolver un bloque
-  // planificado ("hoy toca correr") para no obligar a repetir la selección.
-  const [pendingKind, setPendingKind] = useState<string | undefined>(undefined);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedSection = searchParams.get('section') as Section;
+  const section: Section = requestedSection || 'resumen';
+  const safeParam = (key: string) => {
+    const value = searchParams.get(key);
+    return value && /^[a-z_-]{1,40}$/.test(value) ? value : undefined;
+  };
+  const pendingTab = safeParam('tab');
+  const pendingKind = safeParam('kind');
+  const requestedDate = searchParams.get('date');
+  const pendingDate = requestedDate && calendarDaysUntil(requestedDate) !== null ? requestedDate : undefined;
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   // Registro rápido (peso, agua, comida, fuerza, cardio…) sin buscar la sección.
@@ -221,8 +225,15 @@ export default function MiEsquinaPage() {
   // Navega a una sección y, opcionalmente, abre un hub en una pestaña concreta
   // (y, para Actividad, con un día y un tipo ya puestos).
   const go = (s: Section, tab?: string, date?: string, kind?: string) => {
-    setPendingTab(tab); setPendingDate(date); setPendingKind(kind);
-    setSection(SECTION_ALIAS[s] ?? s);
+    const params = new URLSearchParams(searchParams);
+    for (const key of ['section', 'tab', 'date', 'kind']) params.delete(key);
+    const destination = SECTION_ALIAS[s] ?? s;
+    if (destination !== 'resumen') params.set('section', destination);
+    if (tab) params.set('tab', tab);
+    if (date) params.set('date', date);
+    if (kind) params.set('kind', kind);
+    setSearchParams(params);
+
   };
 
   // Ir a una sección con el color que le toca (lib/sectionTheme.ts).

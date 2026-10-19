@@ -1,3 +1,4 @@
+import ReadFailure from '@/design-system/components/ReadFailure';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, Profile } from '@/lib/supabase';
@@ -88,6 +89,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
 
   const [loading, setLoading] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [weights, setWeights] = useState<WeightEntry[]>([]);
   const [targetWeight, setTargetWeight] = useState<number | null>(null);
   const [waterGoal, setWaterGoal] = useState(2500);
@@ -113,7 +115,8 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
   const [recordedReady, setRecordedReady] = useState(true);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    setLoading(true); setLoadError(false); setUnavailable(false);
+    try {
     const [weightRes0, goalRes] = await Promise.all([
       supabase.from('weight_entries').select('id, weight_kg, entry_date, note, recorded_at')
         .eq('fighter_profile_id', profile.id).order('entry_date', { ascending: false }).limit(400),
@@ -130,13 +133,15 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
         .eq('fighter_profile_id', profile.id).order('entry_date', { ascending: false }).limit(400) as typeof weightRes0;
     }
     if (isMissingTable(weightRes.error)) { setUnavailable(true); setLoading(false); return; }
+    if (weightRes.error || goalRes.error) throw weightRes.error || goalRes.error;
     setWeights((weightRes.data || []) as WeightEntry[]);
     const g = goalRes.data as Record<string, unknown> | null;
     setTargetWeight((g?.target_weight_kg as number | null) ?? null);
     setWaterGoal((g?.daily_water_goal_ml as number | null) || 2500);
     setWeighInDate((g?.weigh_in_date as string | null) ?? null);
     setClassLabel((g?.weight_class_label as string | null) ?? null);
-    setLoading(false);
+    } catch { setLoadError(true); }
+    finally { setLoading(false); }
   }, [profile.id]);
 
   useEffect(() => { load(); }, [load]);
@@ -267,6 +272,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
 
   const rangeStats = useMemo(() => {
     const since = new Date(); since.setDate(since.getDate() - range);
+    since.setHours(0, 0, 0, 0);
     const inRange = weights.filter((w) => new Date(w.entry_date + 'T12:00:00') >= since);
     if (inRange.length < 2) return null;
     const sorted = [...inRange].sort((a, b) => a.entry_date.localeCompare(b.entry_date));
@@ -278,8 +284,8 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
   // para que el tooltip no tenga que volver a buscar nada.
   const chartData = useMemo(() => {
     const since = new Date(); since.setDate(since.getDate() - range);
+    since.setHours(0, 0, 0, 0);
     const inRange = [...weights]
-      .filter((w) => new Date(w.entry_date + 'T12:00:00') >= since)
       .sort((a, b) => a.entry_date.localeCompare(b.entry_date));
     return inRange.map((w, i) => {
       const window = inRange.slice(Math.max(0, i - (TREND_WINDOW - 1)), i + 1);
@@ -293,7 +299,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
         delta: prev === null ? null : +(Number(w.weight_kg) - prev).toFixed(1),
         toGoal: targetWeight === null ? null : +(Number(w.weight_kg) - targetWeight).toFixed(1),
       };
-    });
+    }).filter(w => new Date(w.iso + 'T12:00:00') >= since);
   }, [weights, range, locale, targetWeight]);
 
   /** Media móvil actual — el número que de verdad indica si subes o bajas. */
@@ -302,6 +308,8 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
   if (loading) {
     return <StateBlock variant="loading" />;
   }
+
+  if (loadError) return <ReadFailure descriptionKey="rf_private_read_description" onRetry={() => void load()} />;
 
   if (unavailable) {
     return <StateBlock variant="empty" art="weight"
@@ -419,16 +427,13 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
         </div>
       )}
 
-      {/* Gráfico */}
-      {chartData.length >= 2 ? (
-        <Reveal>
-          <div className="rk-card" style={{ padding: '22px 20px' }}>
-            <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+      {/* Gráfico: los filtros permanecen accesibles aunque el periodo esté vacío. */}
+      <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
               <h3 className="rk-h3" style={{ fontSize: '1rem', color: '#fff' }}>{t('mc_w_evolution')}</h3>
               <div className="flex gap-1" role="group" aria-label={t('mc_w_evolution')}>
                 {RANGES.map((r) => (
                   <button key={r.days} onClick={() => setRange(r.days)} aria-pressed={range === r.days}
-                    style={{ minHeight: 32 }}
+                    style={{ minHeight: 44 }}
                     className={`text-xs font-bold px-2.5 rounded-lg transition-colors cursor-pointer ${range === r.days ? 'bg-[#E10600] text-white' : 'bg-white/[0.04] text-zinc-400 hover:text-white'}`}>
                     {r.label}
                   </button>
@@ -436,6 +441,9 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
               </div>
             </div>
 
+      {chartData.length >= 2 ? (
+        <Reveal>
+          <div className="rk-card" style={{ padding: '22px 20px' }}>
             {/* Leyenda: separar "lo que pesaste hoy" de "hacia dónde vas". */}
             <div className="flex items-center gap-4 mb-3 flex-wrap">
               <span className="flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--t-2)' }}>

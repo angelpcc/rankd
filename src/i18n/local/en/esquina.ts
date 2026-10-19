@@ -598,7 +598,7 @@ export default {
   mc_w_tt_trend: 'Trend',
   mc_w_tt_to_goal: 'To goal',
   mc_w_legend_daily: 'Daily weight',
-  mc_w_legend_trend: 'Trend ({{n}} days)',
+  mc_w_legend_trend: 'Trend (up to {{n}} entries)',
   // ── Strength chart: period and metric ──
   mc_sp_period_label: 'Period',
   mc_sp_period_4w: '4 wk',
