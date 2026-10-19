@@ -1,4 +1,5 @@
-import { StrictMode } from 'react'
+import { shouldReloadChunk } from './lib/reloadPolicy';
+import { StrictMode, Suspense } from 'react'
 import './i18n'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -6,36 +7,27 @@ import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Suspense fallback={<div className="min-h-screen bg-[#09090b] grid place-items-center text-white" role="status" aria-busy="true"><span className="font-bold tracking-widest">RANKD</span></div>}>
+      <App />
+    </Suspense>
   </StrictMode>,
 )
 
-// ── Después de publicar una versión nueva ──
-//
-// Todas las páginas se cargan bajo demanda (lazy). Quien tenía la app abierta
-// —sobre todo instalada en el móvil, que no se cierra nunca— sigue con la
-// versión vieja en memoria, y al tocar un botón que lleva a otra pantalla
-// pide un archivo que ya no existe en el servidor: el botón "no hace nada".
-// Vite avisa con `vite:preloadError`; se recarga UNA vez para coger la
-// versión nueva. La marca evita un bucle si el fallo fuera otro (sin red).
-const RECARGA = 'rankd_recarga_version';
+// Recover a stale deployment once. On a second failure the route boundary
+// remains available; preventDefault must only run when a reload will happen.
+const RELOAD_KEY = 'rankd_chunk_reload_at';
 window.addEventListener('vite:preloadError', (event) => {
-  event.preventDefault();
   try {
-    if (sessionStorage.getItem(RECARGA) === '1') return;
-    sessionStorage.setItem(RECARGA, '1');
-  } catch { /* sin almacenamiento: se recarga igual */ }
-  window.location.reload();
-});
-// Si la carga fue bien, se quita la marca para que la próxima versión nueva
-// también pueda recargar.
-window.addEventListener('load', () => {
-  setTimeout(() => { try { sessionStorage.removeItem(RECARGA); } catch { /* nada */ } }, 10000);
+    const now = Date.now();
+    if (!shouldReloadChunk(navigator.onLine, sessionStorage.getItem(RELOAD_KEY), now)) return;
+    sessionStorage.setItem(RELOAD_KEY, String(now));
+    event.preventDefault();
+    window.location.reload();
+  } catch { /* Storage unavailable: let the error boundary offer manual recovery. */ }
 });
 
-// Registrar service worker (permite instalar RANKD como app en el móvil)
-if ('serviceWorker' in navigator) {
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(() => {});
   });
 }

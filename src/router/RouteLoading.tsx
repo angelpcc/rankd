@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { SkeletonBox } from '../components/base/Skeleton';
 
 /**
@@ -13,9 +14,11 @@ import { SkeletonBox } from '../components/base/Skeleton';
  * Vite, que al tocar las rutas recargaba la página entera.
  */
 export default function RouteLoading() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen bg-[#0B0B0B] px-5 py-8" role="status" aria-busy="true">
-      <div className="max-w-4xl mx-auto space-y-5">
+      <span className="sr-only">{t('ui_loading')}</span>
+      <div aria-hidden="true" className="max-w-4xl mx-auto space-y-5">
         <SkeletonBox height={12} width={110} />
         <SkeletonBox height={34} width="62%" />
         <SkeletonBox height={180} radius={20} style={{ marginTop: 24 }} />

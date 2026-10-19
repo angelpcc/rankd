@@ -6,6 +6,8 @@ import PreviewEntry from '../pages/preview-entry/page';
 import RouteLoading from './RouteLoading';
 
 
+const DesignSystemPage = import.meta.env.DEV ? lazy(() => import('../pages/design-system/page')) : null;
+
 const Home = lazy(() => import('../pages/home/page'));
 const AuthPage = lazy(() => import('../pages/auth/page'));
 const RegistroPage = lazy(() => import('../pages/registro/page'));
@@ -335,5 +337,8 @@ const routes: RouteObject[] = [
     element: <NotFound />,
   },
 ];
+
+// This catalogue is removed from production builds; it contains no live data.
+if (DesignSystemPage) routes.unshift({ path: '/design-system', element: <Suspense fallback={<RouteLoading />}><DesignSystemPage /></Suspense> });
 
 export default routes;

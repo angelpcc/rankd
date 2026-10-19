@@ -1,23 +1,21 @@
-// Service Worker básico de RANKD — permite instalar la web como app
-const CACHE = 'rankd-v2';
-
-self.addEventListener('install', (e) => {
-  self.skipWaiting();
+// Cache only the offline screen. Authenticated pages and API responses stay
+// network-only: an offline fallback must never present another user's data.
+const CACHE = 'rankd-offline-v3';
+const OFFLINE_URL = new URL('offline.html', self.registration.scope).href;
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.add(OFFLINE_URL)).then(() => self.skipWaiting()));
 });
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+self.addEventListener('activate', (event) => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith('rankd-') && key !== CACHE).map(key => caches.delete(key))
+  )).then(() => self.clients.claim()));
 });
-
-// Estrategia: red primero, caché de respaldo (solo para navegación)
-self.addEventListener('fetch', (e) => {
-  if (e.request.mode === 'navigate') {
-    e.respondWith(
-      fetch(e.request).catch(() => caches.match('/index.html'))
-    );
-  }
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET' || event.request.mode !== 'navigate') return;
+  const url = new URL(event.request.url);
+  const scope = new URL(self.registration.scope);
+  if (url.origin !== scope.origin || url.pathname.startsWith(scope.pathname + 'api/')) return;
+  event.respondWith(fetch(event.request).catch(async () =>
+    (await caches.match(OFFLINE_URL)) || new Response('Sin conexión / Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+  ));
 });
