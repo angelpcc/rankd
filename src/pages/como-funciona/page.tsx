@@ -174,7 +174,7 @@ export default function ComoFuncionaPage() {
           {ROLES.map((r) => {
             const isActive = r.id === role;
             return (
-              <button key={r.id} onClick={() => setRole(r.id)}
+              <button key={r.id} aria-pressed={isActive} onClick={() => setRole(r.id)}
                 className={`rounded-2xl border p-4 text-left transition-all cursor-pointer ${isActive ? 'bg-white/[0.06] border-white/25' : 'bg-white/[0.02] border-white/[0.08] hover:border-white/20'}`}
                 style={isActive ? { borderColor: `${r.accent}66`, background: `${r.accent}12` } : undefined}>
                 <i className={`${r.icon} text-xl`} style={{ color: isActive ? r.accent : 'rgba(255,255,255,0.45)' }}></i>

@@ -1,15 +1,16 @@
+import RankdLogo from '@/components/base/RankdLogo';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SupportModal from '@/components/feature/SupportModal';
 
 const NAV = [
-  { label: 'Peleadores', href: '/fighters' },
-  { label: 'Oportunidades', href: '/opportunities' },
-  { label: 'Noticias', href: '/noticias' },
-  { label: 'Mi Esquina', href: '/esquina' },
-  { label: 'Marcas', href: '/brands' },
-  { label: 'Tienda', href: '/tienda' },
+  { label: 'nav_directory', href: '/fighters' },
+  { label: 'nav_opportunities', href: '/opportunities' },
+  { label: 'nav_news', href: '/noticias' },
+  { label: 'nav_my_corner', href: '/esquina' },
+  { label: 'nav_brands', href: '/brands' },
+  { label: 'nav_store', href: '/tienda' },
 ];
 
 const LEGAL: { key: string; href: string }[] = [
@@ -60,11 +61,7 @@ export default function Footer() {
 
           {/* Columna marca */}
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 2, marginBottom: 16 }}>
-              <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 27, letterSpacing: 5, color: '#fff', lineHeight: 1 }}>RAN</span>
-              <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 27, letterSpacing: 5, color: 'var(--rk-red)', lineHeight: 1 }}>KD</span>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--rk-gold)', marginLeft: 5, marginTop: 4 }} />
-            </div>
+            <div className="mb-4"><RankdLogo size={32} /></div>
             <p className="rk-body" style={{ maxWidth: 340, marginBottom: 22, fontSize: '0.95rem' }}>
               {t('footer_description')}
             </p>
@@ -90,13 +87,13 @@ export default function Footer() {
                 <a
                   key={l.href}
                   href={l.href}
-                  onClick={(e) => { e.preventDefault(); navigate(l.href); }}
+                  onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); navigate(l.href); } }}
                   className="rk-body ft-tap"
                   style={{ fontSize: '0.95rem', textDecoration: 'none', cursor: 'pointer', transition: 'color 0.24s ease, padding-left 0.24s var(--ease-out)', width: 'fit-content' }}
                   onMouseEnter={(e) => { const el = e.currentTarget; el.style.color = '#fff'; el.style.paddingLeft = '7px'; }}
                   onMouseLeave={(e) => { const el = e.currentTarget; el.style.color = 'var(--rk-text-2)'; el.style.paddingLeft = '0'; }}
                 >
-                  {l.label}
+                  {t(l.label)}
                 </a>
               ))}
             </nav>
@@ -141,14 +138,14 @@ export default function Footer() {
         {/* ══ PIE ══ */}
         <div className="ft-bottom" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginTop: 40, paddingTop: 22, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '0.8rem', letterSpacing: '0.08em', color: 'var(--rk-text-3)' }}>
-            © {year} RANKD · {t('footer_rights')}
+            © {year} RANKD · {t('rf_rights')}
           </span>
           <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
             {LEGAL.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
-                onClick={(e) => { e.preventDefault(); navigate(l.href); }}
+                onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); navigate(l.href); } }}
                 className="ft-legal"
                 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '0.8rem', letterSpacing: '0.08em', color: 'var(--rk-text-3)', textDecoration: 'none', cursor: 'pointer', transition: 'color 0.24s' }}
                 onMouseEnter={(e) => (e.currentTarget.style.color = '#fff')}

@@ -1,8 +1,10 @@
+import { DirectoryHeader } from '@/design-system';
+import ReadFailure from '@/design-system/components/ReadFailure';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase, Opportunity, Profile } from '@/lib/supabase';
-import { isPastEvent } from '@/lib/opportunityDate';
+import { isPastEvent, calendarDaysUntil } from '@/lib/opportunityDate';
 import { useAuth } from '@/hooks/useAuth';
 import { useSEO } from '@/hooks/useSEO';
 import Navbar from '@/pages/home/components/Navbar';
@@ -15,7 +17,7 @@ import { isSponsorshipType } from './lib/opportunityTypes';
 
 function daysUntil(d?: string | null): number | null {
   if (!d) return null;
-  return Math.ceil((new Date(d + 'T12:00:00').getTime() - Date.now()) / 86400000);
+  return calendarDaysUntil(d);
 }
 
 export default function OpportunitiesPage() {
@@ -29,6 +31,8 @@ export default function OpportunitiesPage() {
   const { user, profile } = useAuth();
   const [opportunities, setOpportunities] = useState<(Opportunity & { publisher?: Profile })[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [selectedOpp, setSelectedOpp] = useState<Opportunity | null>(null);
   const [appliedIds, setAppliedIds] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
@@ -45,17 +49,25 @@ export default function OpportunitiesPage() {
   };
 
   useEffect(() => {
+    let alive = true;
+    setLoading(true); setLoadError(false);
     const load = async () => {
-      const { data } = await supabase
+      try {
+      const { data, error } = await supabase
         .from('opportunities')
         .select('*, publisher:profiles(id, full_name, avatar_url, user_type, location)')
         .eq('status', 'open')
         .order('created_at', { ascending: false });
+      if (error) throw error;
+      if (!alive) return;
       setOpportunities((data as (Opportunity & { publisher?: Profile })[]) || []);
       setLoading(false);
+      } catch { if (alive) { setLoadError(true); setOpportunities([]); } }
+      finally { if (alive) setLoading(false); }
     };
-    load();
-  }, []);
+    void load();
+    return () => { alive = false; };
+  }, [retry]);
 
   useEffect(() => {
     if (!user) return;
@@ -135,24 +147,8 @@ export default function OpportunitiesPage() {
     <div className="min-h-screen bg-[#070707]">
       <Navbar />
 
-      {/* ── Cabecera ──
-          v4: más compacta, y los contadores por tipo pasan a ser FILTROS. Antes
-          eran números sueltos ("0 Combate · 0 Sparring") que solo informaban;
-          ahora tocas "Patrocinio" y la lista se queda en patrocinios. Van
-          sincronizados con el desplegable de tipo de más abajo (mismo estado). */}
-      <div className="relative pt-24 sm:pt-28 pb-8 sm:pb-10 px-4 overflow-hidden" style={{ borderBottom: '1px solid var(--line)' }}>
-        <img src="/images/correr-2.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.14, objectPosition: 'center 30%' }} />
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(9,9,11,0.7) 0%, rgba(9,9,11,0.92) 70%, #09090B 100%)' }} />
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(700px 300px at 0% 0%, rgba(225,6,0,0.14), transparent 70%)' }} />
-
-        <div className="relative max-w-6xl mx-auto">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="min-w-0">
-              <p className="rk-head-eyebrow" style={{ color: 'var(--accent)' }}><span aria-hidden className="rk-head-dash" />{t('opp_eyebrow')}</p>
-              <h1 className="rk-head-title" style={{ fontSize: 'clamp(32px, 4.4vw, 52px)' }}>{t('opp_page_title')}</h1>
-              <p className="rk-head-sub">{t('opp_page_desc')}</p>
-            </div>
-            <div className="flex items-center gap-3 flex-shrink-0">
+      <DirectoryHeader eyebrow={t('opp_eyebrow')} title={t('opp_page_title')} description={t('opp_page_desc')} image="/images/correr-2.webp">
+          <div className="flex items-center gap-3 flex-wrap">
               {profile && profile.user_type !== 'fighter' && (
                 <button onClick={() => navigate('/dashboard')} className="rk-btn rk-btn-primary">
                   <i className="ri-add-line"></i> {t('opp_page_publish')}
@@ -165,30 +161,27 @@ export default function OpportunitiesPage() {
                   <span className="sm:hidden">{t('opp_page_join_short')}</span>
                 </button>
               )}
-            </div>
           </div>
-
           {/* Tipos: cada uno es un filtro. Solo los que tienen algo, y "Todas". */}
-          <div role="tablist" className="flex gap-2 mt-7 overflow-x-auto rk-noscroll-x -mx-4 px-4 sm:mx-0 sm:px-0">
-            {[{ id: '', label: t('opp_type_all'), n: opportunities.length },
+          <div role="group" aria-label={t('opp_type_all')} className="flex gap-2 mt-7 overflow-x-auto rk-noscroll-x -mx-4 px-4 sm:mx-0 sm:px-0">
+            {[{ id: '', label: t('opp_type_all'), n: loading || loadError ? null : opportunities.length },
               ...(['combate', 'sparring', 'contrato', 'patrocinio', 'campamento', 'entrenamiento', 'scouting'] as const)
                 .map((tt) => ({ id: tt, label: typeLabels[tt], n: opportunities.filter((o) => o.type === tt).length }))
                 .filter((x) => x.n > 0)].map((x) => {
               const on = filterType === x.id;
               return (
-                <button key={x.id || 'todas'} role="tab" aria-selected={on} onClick={() => setFilterType(x.id)}
+                <button key={x.id || 'todas'} aria-pressed={on} onClick={() => setFilterType(x.id)}
                   className="rk-press flex-shrink-0 inline-flex items-center gap-2 rounded-xl px-3.5 cursor-pointer transition-colors"
                   style={{ minHeight: 42, background: on ? 'rgba(225,6,0,0.14)' : 'rgba(255,255,255,0.04)', border: `1px solid ${on ? 'rgba(225,6,0,0.45)' : 'var(--line-2)'}`, color: on ? '#fff' : 'var(--t-2)' }}>
                   <span className="text-sm font-semibold first-letter:uppercase">{x.label}</span>
-                  <span className="text-xs font-bold rounded-md px-1.5 py-0.5" style={{ background: on ? 'rgba(225,6,0,0.3)' : 'rgba(255,255,255,0.07)', color: on ? '#fff' : 'var(--t-3)' }}>{x.n}</span>
+                  <span className="text-xs font-bold rounded-md px-1.5 py-0.5" style={{ background: on ? 'rgba(225,6,0,0.3)' : 'rgba(255,255,255,0.07)', color: on ? '#fff' : 'var(--t-3)' }}>{x.n ?? '—'}</span>
                 </button>
               );
             })}
           </div>
-        </div>
-      </div>
+      </DirectoryHeader>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-4 md:px-6 py-6 sm:py-8">
+      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-4 md:px-6 py-6 sm:py-8">
         {/* Search + Filters */}
         <div className="mb-6">
           <div className="relative mb-4">
@@ -196,7 +189,7 @@ export default function OpportunitiesPage() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={t('opp_page_search_placeholder')}
+              placeholder={t('opp_page_search_placeholder')} aria-label={t('opp_page_search_placeholder')}
               className="w-full bg-white/[0.03] border border-white/10 text-white text-sm rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:border-red-400"
             />
           </div>
@@ -211,7 +204,7 @@ export default function OpportunitiesPage() {
         {/* Results count */}
         <div className="flex items-center justify-between mb-5">
           <p className="text-sm text-zinc-300 font-medium">
-            {loading ? t('opp_page_loading') : `${filtered.length} ${filtered.length !== 1 ? t('opp_page_count_plural') : t('opp_page_count')}`}
+            {loading ? t('opp_page_loading') : loadError ? t('rf_read_error') : `${filtered.length} ${filtered.length !== 1 ? t('opp_page_count_plural') : t('opp_page_count')}`}
           </p>
           {hasFilters && (
             <button
@@ -236,7 +229,7 @@ export default function OpportunitiesPage() {
               </div>
             ))}
           </div>
-        ) : filtered.length === 0 ? (
+        ) : loadError ? <ReadFailure onRetry={() => setRetry(n => n + 1)} /> : filtered.length === 0 ? (
           <div className="text-center py-20 rk-card" style={{ transform: 'none' }}>
             <div className="w-16 h-16 flex items-center justify-center mx-auto mb-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
               <i className={`text-3xl text-zinc-500 ${hasFilters ? 'ri-search-eye-line' : 'ri-megaphone-line'}`}></i>
@@ -336,7 +329,7 @@ export default function OpportunitiesPage() {
             );
           })()
         )}
-      </div>
+      </main>
 
       {selectedOpp && (
         <ApplyModal

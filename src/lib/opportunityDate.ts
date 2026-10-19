@@ -30,3 +30,13 @@ export function validateEventDate(eventDate: string): string | null {
   if (eventDate.slice(0, 10) < todayISO()) return 'op_date_err_past';
   return null;
 }
+
+/** Calendar dates are not rolling 24-hour windows; noon and DST must not change the label. */
+export function calendarDaysUntil(value?: string | null, now = new Date()): number | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split('-').map(Number);
+  const stamp = Date.UTC(year, month - 1, day);
+  const parsed = new Date(stamp);
+  if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) return null;
+  return Math.round((stamp - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+}

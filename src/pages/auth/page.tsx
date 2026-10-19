@@ -1,3 +1,5 @@
+import RankdLogo from '@/components/base/RankdLogo';
+import { Button, Input } from '@/design-system';
 import { useState, useEffect } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { useNavigate } from 'react-router-dom';
@@ -67,14 +69,7 @@ async function detectCountryByIP(): Promise<string> {
   }
 }
 
-function RankdLogo() {
-  return (
-    <div className="flex items-center gap-0">
-      <span className="font-unbounded font-black tracking-tighter leading-none" style={{ fontSize: '28px', color: '#FFFFFF', letterSpacing: '-0.04em' }}>RAN</span>
-      <span className="font-unbounded font-black tracking-tighter leading-none" style={{ fontSize: '28px', color: '#E10600', letterSpacing: '-0.04em' }}>KD</span>
-    </div>
-  );
-}
+
 
 // ── Las 3 puertas de entrada ── (etiquetas por clave i18n, prefijo auth_)
 const MAIN_TYPES = [
@@ -487,23 +482,20 @@ export default function AuthPage() {
                 <p className="text-white/55 text-sm font-inter">{t('auth_login_subtitle')}</p>
               </div>
               {googleBlock}
+              <Input type="email" label={t('label_email')} value={email} onChange={e => setEmail(e.target.value)} required autoComplete="username" inputMode="email" />
               <div>
-                <label className="block text-xs text-white/60 mb-2 font-inter uppercase tracking-wide font-semibold">{t('label_email')}</label>
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="tu@email.com" className="w-full bg-white/[0.04] border border-white/[0.08] text-white text-sm rounded-xl px-4 py-3.5 focus:outline-none focus:border-[#E10600] placeholder-white/20 font-inter transition-colors" />
-              </div>
-              <div>
-                <label className="block text-xs text-white/60 mb-2 font-inter uppercase tracking-wide font-semibold">{t('label_password')}</label>
+                <label htmlFor="login-password" className="block mb-1.5 text-xs font-semibold text-[var(--rk-text-quiet)]">{t('label_password')}</label>
                 <div className="relative">
-                  <input type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} required placeholder="••••••••" className="w-full bg-white/[0.04] border border-white/[0.08] text-white text-sm rounded-xl px-4 py-3.5 pr-11 focus:outline-none focus:border-[#E10600] placeholder-white/20 font-inter transition-colors" />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/80 cursor-pointer transition-colors">
-                    <i className={showPassword ? 'ri-eye-off-line' : 'ri-eye-line'}></i>
+                  <Input id="login-password" aria-label={t('label_password')} type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" className="pr-14" />
+                  <button type="button" aria-label={t(showPassword ? 'ui_hide_password' : 'ui_show_password')} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)} className="absolute right-0 top-0 h-11 w-11 grid place-items-center text-zinc-400 rk-ds-focus-ring">
+                    <i className={showPassword ? 'ri-eye-off-line' : 'ri-eye-line'} aria-hidden="true" />
                   </button>
                 </div>
               </div>
-              {error && <p className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 font-inter">{error}</p>}
-              <button type="submit" disabled={loading} className="w-full bg-[#E10600] hover:bg-red-700 text-white font-semibold py-3.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60 font-inter mt-2">
+              {error && <p role="alert" className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 font-inter">{error}</p>}
+              <Button type="submit" fullWidth loading={loading}>
                 {loading ? t('auth_login_loading') : t('auth_login_btn')}
-              </button>
+              </Button>
               <p className="text-center pt-1">
                 <button type="button" onClick={() => { setMode('forgot'); setError(''); setSuccess(''); }}
                   className="text-white/50 hover:text-white/80 text-sm cursor-pointer font-inter transition-colors">

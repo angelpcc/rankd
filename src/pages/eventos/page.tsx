@@ -1,3 +1,6 @@
+import { calendarDaysUntil } from '@/lib/opportunityDate';
+import ReadFailure from '@/design-system/components/ReadFailure';
+import { DirectoryHeader } from '@/design-system';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -18,8 +21,8 @@ type TimeFilter = 'upcoming' | 'past' | 'all';
 function dateBadge(d: string | null, locale: string): { label: string; badgeKey: string; cls: string; days: number } | null {
   if (!d) return null;
   const date = new Date(d + 'T12:00:00');
-  const now = new Date();
-  const diffDays = Math.ceil((date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  const diffDays = calendarDaysUntil(d);
+  if (diffDays === null) return null;
   const label = date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
   if (diffDays < 0) return { label, badgeKey: 'evp_badge_finished', cls: 'text-zinc-500 bg-white/[0.04] border-white/10', days: diffDays };
   if (diffDays === 0) return { label, badgeKey: 'evp_badge_today', cls: 'text-red-400 bg-red-500/12 border-red-500/30', days: diffDays };
@@ -73,6 +76,8 @@ export default function EventosPage() {
   const { profile } = useAuth();
   const [events, setEvents] = useState<EventWithOrg[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [filter, setFilter] = useState<TimeFilter>('upcoming');
   const [query, setQuery] = useState('');
   const [city, setCity] = useState('all');
@@ -80,11 +85,16 @@ export default function EventosPage() {
   const canPublish = profile?.user_type === 'promoter' || profile?.user_type === 'gym';
 
   useEffect(() => {
+    let alive = true;
+    setLoading(true); setLoadError(false);
     const load = async () => {
-      const { data: evsRaw } = await supabase
+      try {
+      const { data: evsRaw, error } = await supabase
         .from('organization_events')
         .select('*')
         .order('event_date', { ascending: true });
+      if (error) throw error;
+      if (!alive) return;
 
       // Los borradores no salen en la cartelera pública. Se filtra en cliente
       // para no romper si la columna `status` aún no existe (degradación).
@@ -93,23 +103,28 @@ export default function EventosPage() {
       if (evs.length === 0) { setEvents([]); setLoading(false); return; }
 
       const orgIds = Array.from(new Set(evs.map((e) => e.org_profile_id).filter(Boolean)));
-      const [{ data: profiles }, { data: tickets }] = await Promise.all([
+      const [{ data: profiles, error: profilesError }, { data: tickets, error: ticketsError }] = await Promise.all([
         supabase.from('profiles').select('id, full_name, avatar_url, user_type, verified').in('id', orgIds),
         // Solo para marcar qué eventos tienen entradas: no hace falta traerlas enteras.
         supabase.from('event_tickets').select('event_id').eq('is_active', true),
       ]);
+      if (!alive) return;
+      if (profilesError) throw profilesError;
       const pmap = new Map((profiles || []).map((p) => [p.id, p]));
       const withTickets = new Set((tickets || []).map((t) => t.event_id));
 
       setEvents(evs.map((e) => ({
         ...e,
         org: pmap.get(e.org_profile_id) || null,
-        hasTickets: withTickets.has(e.id),
+        hasTickets: ticketsError ? undefined : withTickets.has(e.id),
       })));
       setLoading(false);
+      } catch { if (alive) { setLoadError(true); setEvents([]); } }
+      finally { if (alive) setLoading(false); }
     };
-    load();
-  }, []);
+    void load();
+    return () => { alive = false; };
+  }, [retry]);
 
   const { upcoming, past } = useMemo(() => {
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -157,27 +172,7 @@ export default function EventosPage() {
     <div className="min-h-screen bg-[#070707]">
       <Navbar />
 
-      {/* Hero */}
-      <div className="relative overflow-hidden rk-grid-bg" style={{ background: '#050505', paddingTop: 'calc(60px + env(safe-area-inset-top,0px))' }}>
-        {/* Foto de fondo (Unsplash, licencia libre, uso comercial) + oscurecido para legibilidad */}
-        <img src="/images/evento.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.2 }} />
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(5,5,5,0.82) 0%, rgba(5,5,5,0.58) 45%, rgba(5,5,5,0.96) 100%)' }} />
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 74% 40%, rgba(225,6,0,0.16) 0%, transparent 56%)' }} />
-        <div className="rk-topline" />
-        <span aria-hidden="true" className="pointer-events-none select-none absolute -right-6 bottom-0 hidden md:block" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(120px,16vw,240px)', lineHeight: 0.7, color: 'transparent', WebkitTextStroke: '1px rgba(255,255,255,0.04)' }}>FIGHT</span>
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-14 md:py-20">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="rk-index">{t('evp_index')}</span>
-            <span style={{ flex: '0 0 34px', height: 1, background: 'rgba(255,255,255,0.16)' }} />
-            <span className="rk-eyebrow">{t('evp_eyebrow')}</span>
-          </div>
-          <h1 className="rk-head-title" style={{ fontSize: 'clamp(32px, 4.4vw, 52px)', maxWidth: 'none' }}>
-            {t('evp_title')} <span style={{ color: 'var(--accent)' }}>{t('evp_title_2')}</span>
-          </h1>
-          <div style={{ height: 14 }} />
-          <p className="rk-body max-w-xl" style={{ margin: 0 }}>
-            {t('evp_hero_sub')}
-          </p>
+      <DirectoryHeader eyebrow={t('evp_eyebrow')} title={t('evp_title')} highlight={t('evp_title_2')} description={t('evp_hero_sub')} image="/images/evento.webp">
           {!loading && events.length > 0 && (
             <div className="flex items-center gap-x-5 gap-y-2 mt-6 flex-wrap text-xs" style={{ fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: 1 }}>
               <span className="text-zinc-400"><span className="text-white font-bold">{upcoming.length}</span> {t('evp_stat_upcoming')}</span>
@@ -191,17 +186,16 @@ export default function EventosPage() {
               )}
             </div>
           )}
-        </div>
-      </div>
+      </DirectoryHeader>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-8">
+      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-8">
         {/* Filtros + búsqueda */}
         <div className="flex flex-col lg:flex-row gap-3 mb-6">
           <div className="flex gap-2 overflow-x-auto rk-noscroll">
             {([['upcoming', t('evp_filter_upcoming'), upcoming.length], ['past', t('evp_filter_past'), past.length], ['all', t('evp_filter_all'), events.length]] as const).map(([val, label, count]) => (
-              <button key={val} onClick={() => setFilter(val)}
+              <button key={val} aria-pressed={filter === val} onClick={() => setFilter(val)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all cursor-pointer border ${filter === val ? 'bg-red-600 border-red-600 text-white' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/25'}`}>
-                {label}<span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${filter === val ? 'bg-white/20' : 'bg-white/[0.06] text-zinc-500'}`}>{count}</span>
+                {label}<span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${filter === val ? 'bg-white/20' : 'bg-white/[0.06] text-zinc-500'}`}>{loading || loadError ? '—' : count}</span>
               </button>
             ))}
           </div>
@@ -231,7 +225,7 @@ export default function EventosPage() {
 
         {loading ? (
           <Skeletons />
-        ) : shown.length === 0 ? (
+        ) : loadError ? <ReadFailure onRetry={() => setRetry(n => n + 1)} /> : shown.length === 0 ? (
           <div className="rk-card text-center" style={{ padding: '64px 24px', transform: 'none' }}>
             <div className="w-20 h-20 mx-auto mb-5 flex items-center justify-center rounded-2xl bg-red-600/10 border border-red-500/25 anim-float">
               <i className={`text-4xl text-red-400 ${isFiltering ? 'ri-search-eye-line' : 'ri-calendar-event-line'}`}></i>
@@ -362,7 +356,7 @@ export default function EventosPage() {
             )}
           </>
         )}
-      </div>
+      </main>
 
       <style>{`
         .rk-skeleton {

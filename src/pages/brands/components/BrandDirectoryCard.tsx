@@ -66,6 +66,7 @@ export default function BrandDirectoryCard({ brand, rating, seekingSponsor }: Pr
 
   const hasProducts = brand.products.length > 0;
   const hasServices = brand.services.length > 0;
+  const cover = brand.products.find(p => p.image_url)?.image_url || brand.services.find(s => s.image_url)?.image_url;
   const orgId = brand.user_id || '';
 
   // Impresión del escaparate: se cuenta una vez cuando la tarjeta entra en
@@ -82,9 +83,13 @@ export default function BrandDirectoryCard({ brand, rating, seekingSponsor }: Pr
   }, [orgId]);
 
   return (
-    <article ref={cardRef} className="group bg-white/[0.03] border border-white/[0.08] rounded-2xl overflow-hidden hover:border-red-500/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
+    <article ref={cardRef} className="rk-brand-card group bg-white/[0.03] border border-white/[0.08] rounded-2xl overflow-hidden hover:border-red-500/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
       {/* Brand header (clic → perfil público de la marca) */}
-      <div onClick={() => orgId && navigate(`/marca/${orgId}`)} className={`relative p-5 flex items-center gap-4 cursor-pointer ${cfg.headerBg}`}>
+      <div className="rk-brand-cover" aria-hidden="true">
+        {cover ? <img src={cover} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} /> : <i className={cfg.badge.icon} />}
+        <span>{brand.category || t(cfg.badge.labelKey)}</span>
+      </div>
+      <button type="button" disabled={!orgId} onClick={() => orgId && navigate(`/marca/${orgId}`)} className={`rk-brand-identity relative p-5 flex items-center gap-4 cursor-pointer w-full text-left ${cfg.headerBg}`}>
         {/* Logo */}
         <div className="w-12 h-12 flex-shrink-0 rounded-xl overflow-hidden bg-white/10 flex items-center justify-center border border-white/10">
           {brand.logo_url ? (
@@ -96,7 +101,7 @@ export default function BrandDirectoryCard({ brand, rating, seekingSponsor }: Pr
 
         {/* Info */}
         <div className="flex-1 min-w-0">
-          <h3 className="tracking-tight font-bold text-white text-sm leading-tight truncate">{brand.name}</h3>
+          <h3 className="tracking-tight font-bold text-white text-lg leading-tight truncate">{brand.name}</h3>
           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
             {brand.category && <span className="text-xs text-white/45 font-inter truncate">{brand.category}</span>}
             {rating && rating.n > 0 && <span className="text-[11px] text-[#C9A84C] flex items-center gap-0.5 flex-shrink-0"><i className="ri-star-fill"></i>{rating.avg.toFixed(1)}</span>}
@@ -113,11 +118,11 @@ export default function BrandDirectoryCard({ brand, rating, seekingSponsor }: Pr
           <i className={cfg.badge.icon}></i>
           {t(cfg.badge.labelKey)}
         </div>
-      </div>
+      </button>
 
       {/* Description */}
       <div className="px-5 pt-4 pb-3">
-        <p className="text-gray-500 text-xs font-inter leading-relaxed line-clamp-2">
+        <p className="text-zinc-400 text-sm font-inter leading-relaxed line-clamp-2">
           {brand.description}
         </p>
       </div>
@@ -137,20 +142,20 @@ export default function BrandDirectoryCard({ brand, rating, seekingSponsor }: Pr
                   const inner = (
                     <>
                       {product.image_url ? (
-                        <img src={product.image_url} alt={product.name} className="w-full h-full object-cover object-top" />
+                        <img loading="lazy" src={product.image_url} alt={product.name} className="w-full h-full object-cover object-top" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <i className="ri-image-line text-gray-300 text-xl"></i>
                         </div>
                       )}
-                      <div className="absolute inset-0 bg-black/0 group-hover/prod:bg-black/50 transition-colors flex items-end">
-                        <div className="w-full p-1.5 translate-y-full group-hover/prod:translate-y-0 transition-transform duration-200">
-                          <p className="text-white text-[10px] font-semibold leading-tight truncate">{product.name}</p>
-                          {product.price && <p className="text-yellow-400 text-[10px] font-bold">{product.price}</p>}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent transition-colors flex items-end">
+                        <div className="w-full p-1.5 translate-y-0 transition-transform duration-200">
+                          <p className="text-white text-[11px] font-semibold leading-tight line-clamp-2">{product.name}</p>
+                          {product.price && <p className="text-yellow-400 text-[11px] font-bold">{product.price}</p>}
                         </div>
                       </div>
                       {product.external_link && (
-                        <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-md bg-black/55 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover/prod:opacity-100 transition-opacity">
+                        <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-md bg-black/55 backdrop-blur-sm flex items-center justify-center opacity-100 transition-opacity">
                           <i className="ri-shopping-cart-line text-white text-[11px]"></i>
                         </span>
                       )}
@@ -196,7 +201,7 @@ export default function BrandDirectoryCard({ brand, rating, seekingSponsor }: Pr
                 <div key={service.id} className="flex items-start gap-2.5 bg-white/[0.04] rounded-xl p-2.5 border border-white/[0.08]">
                   {service.image_url ? (
                     <div className="w-9 h-9 flex-shrink-0 rounded-lg overflow-hidden">
-                      <img src={service.image_url} alt={service.title} className="w-full h-full object-cover object-top" />
+                      <img loading="lazy" src={service.image_url} alt={service.title} className="w-full h-full object-cover object-top" />
                     </div>
                   ) : (
                     <div className="w-9 h-9 flex-shrink-0 rounded-lg bg-amber-500/12 border border-amber-500/30 flex items-center justify-center">

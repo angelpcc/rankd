@@ -1,3 +1,5 @@
+import ReadFailure from '@/design-system/components/ReadFailure';
+import { DirectoryHeader } from '@/design-system';
 import { useState, useMemo, useEffect } from 'react';
 import EmptyArt from '@/components/base/EmptyArt';
 import { SkeletonList } from '@/components/base/Skeleton';
@@ -45,7 +47,7 @@ export default function BrandsPage() {
   });
 
   const { t } = useTranslation();
-  const { brands, loading } = useBrands();
+  const { brands, loading, error, refetch } = useBrands();
   const [ratings, setRatings] = useState<Map<string, { avg: number; n: number }>>(new Map());
 
   useEffect(() => {
@@ -142,33 +144,9 @@ export default function BrandsPage() {
     <div className="min-h-screen bg-[#070707]">
       <Navbar />
 
-      {/* ── HERO ── */}
-      <section className="relative pt-24 pb-16 bg-[#0B0B0B] overflow-hidden rk-grid-bg">
-        {/* Foto de fondo (Unsplash, licencia libre, uso comercial) + oscurecido para legibilidad */}
-        <img src="/images/marca.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.16, objectPosition: 'center 40%' }} />
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(11,11,11,0.85) 0%, rgba(11,11,11,0.62) 45%, rgba(11,11,11,0.97) 100%)' }} />
-        <div className="absolute inset-0">
-          <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 74% 45%, rgba(225,6,0,0.16) 0%, transparent 55%)' }} />
-          <div className="absolute top-0 right-0 w-1/2 h-full" style={{ background: 'radial-gradient(ellipse at 100% 0%, rgba(201,168,76,0.07) 0%, transparent 60%)' }} />
-          <div className="absolute inset-0" style={{ maskImage: 'linear-gradient(to bottom, black, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, black, transparent)' }} />
-        </div>
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: 'linear-gradient(90deg, #E10600 0%, rgba(225,6,0,0.4) 50%, transparent 100%)' }} />
-
-        <div className="relative max-w-7xl mx-auto px-6 md:px-10">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-8 h-[2px] bg-[#E10600]"></div>
-            <span className="text-[#E10600] text-xs font-bold tracking-[0.25em] uppercase font-inter">{isHobby ? t('br_shop_eyebrow') : t('fd_directory')}</span>
-          </div>
-          <h1 className="rk-head-title mb-3" style={{ fontSize: 'clamp(32px, 4.4vw, 52px)', maxWidth: 'none' }}>
-            {isHobby ? t('br_shop_title') : t('brands_page_title')}
-          </h1>
-          <p className="text-white/70 text-sm md:text-base max-w-xl font-inter leading-relaxed mb-8">
-            {isHobby
-              ? t('br_shop_desc')
-              : t('brands_page_desc')}
-          </p>
-
-          {/* Stats row */}
+      <DirectoryHeader eyebrow={isHobby ? t('br_shop_eyebrow') : t('fd_directory')} title={isHobby ? t('br_shop_title') : t('brands_page_title')}
+        description={isHobby ? t('br_shop_desc') : t('brands_page_desc')} image="/images/brands-editorial.webp">
+        {!loading && !error && <>          {/* Stats row */}
           <div className="flex flex-wrap items-center gap-6">
             {[
               { icon: 'ri-store-2-line', value: brands.length, label: t('brands_stat_registered') },
@@ -185,14 +163,13 @@ export default function BrandsPage() {
                 </div>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
+          </div></>}
+      </DirectoryHeader>
 
       {/* ── TYPE TABS + SEARCH BAR ── */}
-      <div className="sticky top-0 z-30 bg-zinc-950/95 backdrop-blur border-b border-white/10">
+      <div className="sm:sticky top-[calc(64px+env(safe-area-inset-top,0px))] z-30 bg-zinc-950/95 backdrop-blur border-b border-white/10">
         <div className="max-w-7xl mx-auto px-6 md:px-10 pt-3">
-          <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 w-fit flex-wrap">
+          <div className="flex items-center gap-1 bg-[var(--rk-surface-sunken)] border border-white/10 rounded-xl p-1 w-fit flex-wrap">
             {([
               { value: 'all' as TypeFilter, label: t('brands_filter_all'), icon: 'ri-apps-line', count: brands.length },
               { value: 'product' as TypeFilter, label: t('brands_filter_products'), icon: 'ri-shopping-bag-line', count: productBrands },
@@ -201,8 +178,9 @@ export default function BrandsPage() {
             ]).map((opt) => (
               <button
                 key={opt.value}
+                aria-pressed={typeFilter === opt.value}
                 onClick={() => handleTypeChange(opt.value)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap font-inter ${typeFilter === opt.value ? 'bg-white text-[#0B0B0B] shadow-sm' : 'text-zinc-400 hover:text-white'}`}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap font-inter ${typeFilter === opt.value ? 'bg-[var(--rk-surface-feature)] text-white shadow-sm' : 'text-zinc-400 hover:text-white'}`}
               >
                 <i className={opt.icon}></i>
                 {opt.label}
@@ -215,23 +193,25 @@ export default function BrandsPage() {
         </div>
 
         <div className="max-w-7xl mx-auto px-6 md:px-10 py-3">
-          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-            <div className="relative flex-1">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] sm:flex gap-3 items-stretch sm:items-center">
+            <div className="relative col-span-2 sm:flex-1">
               <i className="ri-search-line absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
               <input
+                aria-label={typeFilter === 'service' ? t('brands_search_services') : t('brands_search_products')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={typeFilter === 'service' ? t('brands_search_services') : t('brands_search_products')}
                 className="w-full bg-white/[0.04] border border-white/10 text-white text-sm rounded-xl pl-9 pr-4 py-2.5 focus:outline-none focus:border-[#E10600] transition-colors font-inter"
               />
               {search && (
-                <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer">
+                <button aria-label={t('brands_clear_search')} onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer">
                   <i className="ri-close-line text-sm"></i>
                 </button>
               )}
             </div>
 
             <select
+              aria-label={t('daily_sort_brands')}
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               className="bg-white/[0.04] border border-white/10 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#E10600] cursor-pointer font-inter min-w-[160px]"
@@ -319,7 +299,8 @@ export default function BrandsPage() {
           <SkeletonList rows={6} />
         )}
 
-        {!loading && brands.length === 0 && (
+        {!loading && error && <ReadFailure onRetry={refetch} />}
+        {!loading && !error && brands.length === 0 && (
           <div className="flex flex-col items-center justify-center py-32 px-6 text-center">
             <div className="mb-6"><EmptyArt kind="people" size={120} /></div>
             <h2 className="tracking-tight font-bold text-white text-xl mb-3">

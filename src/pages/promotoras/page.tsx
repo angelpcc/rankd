@@ -1,3 +1,5 @@
+import ReadFailure from '@/design-system/components/ReadFailure';
+import { DirectoryHeader } from '@/design-system';
 import { useState, useEffect, useMemo } from 'react';
 import EmptyArt from '@/components/base/EmptyArt';
 import { SkeletonList } from '@/components/base/Skeleton';
@@ -44,6 +46,8 @@ export default function PromotorasPage() {
   const navigate = useNavigate();
   const [rows, setRows] = useState<OrgRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [location, setLocation] = useState('');
@@ -52,21 +56,28 @@ export default function PromotorasPage() {
   const [sortBy, setSortBy] = useState<'events' | 'name' | 'recent'>('events');
 
   useEffect(() => {
+    let alive = true;
+    setLoading(true); setLoadError(false);
     const load = async () => {
-      const { data: orgs } = await supabase
+      try {
+      const { data: orgs, error } = await supabase
         .from('organizations')
         .select('*')
         .eq('is_public', true)
         .order('created_at', { ascending: false });
+      if (error) throw error;
+      if (!alive) return;
 
       if (!orgs || orgs.length === 0) { setRows([]); setLoading(false); return; }
 
       const ids = orgs.map((o) => o.profile_id).filter(Boolean);
-      const [{ data: profiles }, { data: events }, { data: ratings }] = await Promise.all([
+      const [{ data: profiles, error: profilesError }, { data: events, error: eventsError }, { data: ratings }] = await Promise.all([
         supabase.from('profiles').select('*').in('id', ids),
         supabase.from('organization_events').select('org_profile_id, event_date').in('org_profile_id', ids),
         supabase.from('org_rating_summary').select('org_profile_id, avg_rating, review_count').in('org_profile_id', ids),
       ]);
+      if (!alive) return;
+      if (profilesError || eventsError) throw profilesError || eventsError;
       const pmap = new Map((profiles || []).map((p) => [p.id, p]));
       const rmap = new Map((ratings || []).map((r) => [r.org_profile_id, { avg: Number(r.avg_rating) || 0, n: r.review_count || 0 }]));
       const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -80,9 +91,12 @@ export default function PromotorasPage() {
         .filter((o) => o.org_type !== 'brand') // las marcas tienen su propio directorio
         .map((o) => ({ org: o, profile: pmap.get(o.profile_id) || null, upcomingEvents: evCount.get(o.profile_id) || 0, rating: rmap.get(o.profile_id) })));
       setLoading(false);
+      } catch { if (alive) { setLoadError(true); setRows([]); } }
+      finally { if (alive) setLoading(false); }
     };
-    load();
-  }, []);
+    void load();
+    return () => { alive = false; };
+  }, [retry]);
 
   const locations = useMemo(() => {
     const s = new Set<string>();
@@ -125,30 +139,9 @@ export default function PromotorasPage() {
       <Navbar />
 
       {/* Hero */}
-      <div className="relative overflow-hidden rk-grid-bg" style={{ background: '#050505', paddingTop: 'calc(60px + env(safe-area-inset-top,0px))' }}>
-        {/* Foto de fondo (Unsplash, licencia libre, uso comercial) + oscurecido para legibilidad */}
-        <img src="/images/evento.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.19, objectPosition: 'center 55%' }} />
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(5,5,5,0.83) 0%, rgba(5,5,5,0.6) 45%, rgba(5,5,5,0.96) 100%)' }} />
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 74% 42%, rgba(225,6,0,0.15) 0%, transparent 56%)' }} />
-        <div className="rk-topline" />
-        <span aria-hidden="true" className="pointer-events-none select-none absolute -right-6 bottom-0 hidden md:block" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(110px,15vw,220px)', lineHeight: 0.7, color: 'transparent', WebkitTextStroke: '1px rgba(255,255,255,0.04)' }}>CLUBS</span>
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-14 md:py-20">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="rk-index">{t('prm_index')}</span>
-            <span style={{ flex: '0 0 30px', height: 1, background: 'rgba(255,255,255,0.16)' }} />
-            <span className="rk-eyebrow">{t('prm_eyebrow')}</span>
-          </div>
-          <h1 className="rk-head-title" style={{ fontSize: 'clamp(32px, 4.4vw, 52px)', maxWidth: 'none' }}>
-            {t('prm_title')} <span style={{ color: 'var(--accent)' }}>{t('prm_title_2')}</span>
-          </h1>
-          <div style={{ height: 14 }} />
-          <p className="rk-body max-w-xl" style={{ margin: 0 }}>
-            {t('prm_hero_sub')}
-          </p>
-        </div>
-      </div>
+      <DirectoryHeader eyebrow={t('prm_eyebrow')} title={t('prm_title')} highlight={t('prm_title_2')} description={t('prm_hero_sub')} image="/images/evento.webp" />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-8">
+      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-8">
         {/* Explorar por tipo */}
         {!loading && rows.length > 0 && (
           <>
@@ -162,7 +155,7 @@ export default function PromotorasPage() {
                 const count = typeCounts[tile.value] || 0;
                 const active = typeFilter === tile.value;
                 return (
-                  <button key={tile.value} onClick={() => setTypeFilter(active ? 'all' : tile.value)}
+                  <button key={tile.value} aria-pressed={active} onClick={() => setTypeFilter(active ? 'all' : tile.value)}
                     className={`group relative rounded-2xl border p-3.5 text-left transition-all cursor-pointer overflow-hidden ${active ? 'border-red-500/50 bg-red-600/[0.1]' : 'border-white/[0.08] bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.04]'}`}>
                     <div className="absolute -right-2 -top-3 opacity-[0.06] group-hover:opacity-10 transition-opacity" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 58, lineHeight: 1 }}>{count}</div>
                     <i className={`${tile.icon} text-xl ${active ? 'text-red-400' : 'text-zinc-400 group-hover:text-white'} transition-colors`}></i>
@@ -181,14 +174,14 @@ export default function PromotorasPage() {
             <i className="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"></i>
             <input value={search} onChange={(e) => setSearch(e.target.value)}
               className="w-full bg-white/[0.04] border border-white/10 text-white text-sm rounded-xl pl-11 pr-4 py-2.5 focus:outline-none focus:border-red-500"
-              placeholder={t('prm_search_ph')} />
+              placeholder={t('prm_search_ph')} aria-label={t('prm_search_ph')} />
           </div>
-          <select value={location} onChange={(e) => setLocation(e.target.value)}
+          <select aria-label={t('prm_all_locations')} value={location} onChange={(e) => setLocation(e.target.value)}
             className="bg-white/[0.04] border border-white/10 text-zinc-200 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-500 cursor-pointer sm:min-w-[180px]">
             <option value="">{t('prm_all_locations')}</option>
             {locations.map((l) => <option key={l} value={l}>{l}</option>)}
           </select>
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+          <select aria-label={t('rf_sort')} value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
             className="bg-white/[0.04] border border-white/10 text-zinc-200 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-500 cursor-pointer sm:min-w-[170px]">
             <option value="events">{t('prm_sort_events')}</option>
             <option value="name">{t('prm_sort_name')}</option>
@@ -198,11 +191,11 @@ export default function PromotorasPage() {
 
         {/* Atajos */}
         <div className="flex flex-wrap gap-2 mb-6">
-          <button onClick={() => setOnlyWithEvents((v) => !v)}
+          <button aria-pressed={onlyWithEvents} onClick={() => setOnlyWithEvents((v) => !v)}
             className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${onlyWithEvents ? 'bg-red-600/15 border-red-500/35 text-red-300' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/25'}`}>
             <i className="ri-calendar-event-line"></i>{t('prm_with_events')}
           </button>
-          <button onClick={() => setOnlyVerified((v) => !v)}
+          <button aria-pressed={onlyVerified} onClick={() => setOnlyVerified((v) => !v)}
             className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${onlyVerified ? 'bg-green-500/15 border-green-500/35 text-green-300' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/25'}`}>
             <i className="ri-verified-badge-line"></i>{t('prm_only_verified')}
           </button>
@@ -211,13 +204,13 @@ export default function PromotorasPage() {
               <i className="ri-close-line"></i>{t('prm_clear')}
             </button>
           )}
-          <span className="ml-auto self-center text-xs text-zinc-500">{loading ? t('prm_loading') : t('prm_count', { shown: filtered.length, total: rows.length })}</span>
+          <span className="ml-auto self-center text-xs text-zinc-500">{loading ? t('prm_loading') : loadError ? t('rf_read_error') : t('prm_count', { shown: filtered.length, total: rows.length })}</span>
         </div>
 
         {/* Resultados */}
         {loading ? (
           <SkeletonList rows={5} />
-        ) : rows.length === 0 ? (
+        ) : loadError ? <ReadFailure onRetry={() => setRetry(n => n + 1)} /> : rows.length === 0 ? (
           <div className="rk-card text-center" style={{ padding: '64px 24px' }}>
             <div className="flex justify-center mb-5"><EmptyArt kind="people" size={112} /></div>
             <h2 className="rk-h3 text-white">{t('prm_empty_title')}</h2>
@@ -280,7 +273,7 @@ export default function PromotorasPage() {
             })}
           </div>
         )}
-      </div>
+      </main>
 
       <Footer />
     </div>

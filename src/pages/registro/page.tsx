@@ -1,26 +1,10 @@
+import RankdLogo from '@/components/base/RankdLogo';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
 
-function RankdLogo() {
-  return (
-    <div className="flex items-center gap-0">
-      <span
-        className="font-unbounded font-black tracking-tighter leading-none"
-        style={{ fontSize: '26px', color: '#FFFFFF', letterSpacing: '-0.04em' }}
-      >
-        RAN
-      </span>
-      <span
-        className="font-unbounded font-black tracking-tighter leading-none"
-        style={{ fontSize: '26px', color: '#E10600', letterSpacing: '-0.04em' }}
-      >
-        KD
-      </span>
-    </div>
-  );
-}
+
 
 export default function RegistroPage() {
   const navigate = useNavigate();

@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Profile, Fighter } from '@/lib/supabase';
 import VerifiedBadge from '@/components/base/VerifiedBadge';
@@ -27,7 +27,6 @@ interface Props {
 }
 
 export default function FighterCard({ profile, fighter }: Props) {
-  const navigate = useNavigate();
   const { t } = useTranslation();
   const initials = (profile.full_name || 'F').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
   const disciplineColor = disciplineColors[fighter.discipline || ''] || disciplineColors.other;
@@ -39,8 +38,7 @@ export default function FighterCard({ profile, fighter }: Props) {
   // ganaría la última regla, perdiendo la elevación. Solo se suma `.rk-press`,
   // el hundido al pulsar, que es lo que faltaba en móvil.
   return (
-    <article
-      onClick={() => navigate(`/fighter/${fighter.id}`)}
+    <Link to={`/fighter/${fighter.id}`}
       className="group bg-[#0c0c0c] border border-white/[0.08] rounded-2xl overflow-hidden hover:border-red-500/40 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-red-600/15 transition-all duration-300 cursor-pointer rk-press"
     >
       {/* ── FOTO GRANDE tipo ficha de peleador ── */}
@@ -186,6 +184,6 @@ export default function FighterCard({ profile, fighter }: Props) {
           </span>
         </div>
       </div>
-    </article>
+    </Link>
   );
 }
