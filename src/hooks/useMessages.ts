@@ -35,18 +35,28 @@ export function useMessages(currentUserId: string) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [sending, setSending] = useState(false);
+  const [conversationsError, setConversationsError] = useState(false);
+  const [messagesError, setMessagesError] = useState(false);
+  const conversationRequest = useRef(0);
+  const messageRequest = useRef(0);
+  const activeRef = useRef<string | null>(null);
+  const sendingRef = useRef(false);
   const realtimeRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
   const loadConversations = useCallback(async () => {
     if (!currentUserId) return;
-    setLoadingConvos(true);
+    const request = ++conversationRequest.current;
+    setLoadingConvos(true); setConversationsError(false);
+    try {
 
-    const { data: convos } = await supabase
+    const { data: convos, error: convosError } = await supabase
       .from('conversations')
       .select('*')
       .or(`participant_1.eq.${currentUserId},participant_2.eq.${currentUserId}`)
       .order('last_message_at', { ascending: false });
 
+    if (convosError) throw convosError;
+    if (request !== conversationRequest.current) return;
     if (!convos || convos.length === 0) {
       setConversations([]);
       setLoadingConvos(false);
@@ -57,21 +67,24 @@ export function useMessages(currentUserId: string) {
       c.participant_1 === currentUserId ? c.participant_2 : c.participant_1
     );
 
-    const { data: profiles } = await supabase
+    const { data: profiles, error: profilesError } = await supabase
       .from('profiles')
       .select('id, full_name, avatar_url, user_type')
       .in('id', otherIds);
 
+    if (profilesError) throw profilesError;
     const profileMap = new Map((profiles || []).map((p) => [p.id, p]));
 
     // Contar mensajes no leídos por conversación (enviados por el otro)
     const convoIds = convos.map((c) => c.id);
-    const { data: unreadRows } = await supabase
+    const { data: unreadRows, error: unreadError } = await supabase
       .from('messages')
       .select('conversation_id')
       .in('conversation_id', convoIds)
       .neq('sender_id', currentUserId)
       .is('read_at', null);
+    if (unreadError) throw unreadError;
+    if (request !== conversationRequest.current) return;
     const unreadMap = new Map<string, number>();
     (unreadRows || []).forEach((m) => {
       unreadMap.set(m.conversation_id, (unreadMap.get(m.conversation_id) || 0) + 1);
@@ -88,40 +101,41 @@ export function useMessages(currentUserId: string) {
     });
 
     setConversations(enriched);
-    setLoadingConvos(false);
+    } catch { if (request === conversationRequest.current) setConversationsError(true); }
+    finally { if (request === conversationRequest.current) setLoadingConvos(false); }
   }, [currentUserId]);
 
   const loadMessages = useCallback(async (convoId: string) => {
-    setLoadingMessages(true);
-    const { data } = await supabase
-      .from('messages')
-      .select('*')
-      .eq('conversation_id', convoId)
-      .order('created_at', { ascending: true });
-
-    setMessages(data || []);
-    setLoadingMessages(false);
-
-    // Mark messages as read
-    await supabase
-      .from('messages')
-      .update({ read_at: new Date().toISOString() })
-      .eq('conversation_id', convoId)
-      .neq('sender_id', currentUserId)
-      .is('read_at', null);
+    const request = ++messageRequest.current;
+    setLoadingMessages(true); setMessagesError(false);
+    try {
+      const { data, error } = await supabase.from('messages').select('*')
+        .eq('conversation_id', convoId).order('created_at', { ascending: true });
+      if (error) throw error;
+      if (request !== messageRequest.current || activeRef.current !== convoId) return;
+      setMessages(data || []);
+      const { error: readError } = await supabase.from('messages')
+        .update({ read_at: new Date().toISOString() }).eq('conversation_id', convoId)
+        .neq('sender_id', currentUserId).is('read_at', null);
+      if (!readError && request === messageRequest.current) {
+        setConversations(prev => prev.map(c => c.id === convoId ? { ...c, unread_count: 0 } : c));
+      }
+    } catch { if (request === messageRequest.current) setMessagesError(true); }
+    finally { if (request === messageRequest.current) setLoadingMessages(false); }
   }, [currentUserId]);
 
   const selectConversation = useCallback((convoId: string) => {
-    setActiveConvoId(convoId);
-    loadMessages(convoId);
-    // Reset del contador local de no leídos
-    setConversations((prev) => prev.map((c) => c.id === convoId ? { ...c, unread_count: 0 } : c));
+    activeRef.current = convoId;
+    setActiveConvoId(convoId); setMessages([]);
+    void loadMessages(convoId);
   }, [loadMessages]);
 
   const sendMessage = useCallback(async (content: string) => {
-    if (!activeConvoId || !content.trim() || sending) return false;
+    if (!activeConvoId || !content.trim() || sendingRef.current) return false;
+    sendingRef.current = true;
     setSending(true);
 
+    try {
     const trimmed = content.trim();
     const { error } = await supabase.from('messages').insert({
       conversation_id: activeConvoId,
@@ -144,14 +158,15 @@ export function useMessages(currentUserId: string) {
       );
     }
 
-    setSending(false);
     return !error;
-  }, [activeConvoId, currentUserId, sending]);
+    } catch { return false; }
+    finally { sendingRef.current = false; setSending(false); }
+  }, [activeConvoId, currentUserId]);
 
   // Create or get conversation between two users
   const getOrCreateConversation = useCallback(async (otherUserId: string): Promise<string | null> => {
     // Check if conversation already exists (either direction)
-    const { data: existing } = await supabase
+    const { data: existing, error: existingError } = await supabase
       .from('conversations')
       .select('id')
       .or(
@@ -159,6 +174,7 @@ export function useMessages(currentUserId: string) {
       )
       .maybeSingle();
 
+    if (existingError) return null;
     if (existing) return existing.id;
 
     // Create new conversation
@@ -187,6 +203,7 @@ export function useMessages(currentUserId: string) {
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${activeConvoId}` },
         (payload) => {
+          if (activeRef.current !== activeConvoId) return;
           const newMsg = payload.new as Message;
           setMessages((prev) => {
             if (prev.find((m) => m.id === newMsg.id)) return prev;
@@ -207,13 +224,20 @@ export function useMessages(currentUserId: string) {
     return () => { supabase.removeChannel(channel); };
   }, [activeConvoId]);
 
+  const invalidateRequests = useCallback(() => {
+    conversationRequest.current += 1;
+    messageRequest.current += 1;
+    activeRef.current = null;
+  }, []);
   useEffect(() => {
-    loadConversations();
-  }, [loadConversations]);
+    void loadConversations();
+    return invalidateRequests;
+  }, [loadConversations, invalidateRequests]);
 
   return {
     conversations,
     loadingConvos,
+    conversationsError, messagesError, loadMessages,
     activeConvoId,
     messages,
     loadingMessages,

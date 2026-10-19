@@ -1,3 +1,5 @@
+import WorkspaceIntro from '@/design-system/components/WorkspaceIntro';
+import ReadFailure from '@/design-system/components/ReadFailure';
 import { useState, useEffect, useCallback } from 'react';
 import { SkeletonDashboard } from '@/components/base/Skeleton';
 import { useTranslation } from 'react-i18next';
@@ -53,6 +55,7 @@ export default function OrgDashboard({ profile }: Props) {
   const [ticketsByEvent, setTicketsByEvent] = useState<Record<string, number>>({});
   const [ticketsSold, setTicketsSold] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [isPublic, setIsPublic] = useState(false);
@@ -103,11 +106,14 @@ export default function OrgDashboard({ profile }: Props) {
   };
 
   const loadData = useCallback(async () => {
-    const [{ data: orgData }, { data: opps }] = await Promise.all([
+    setLoading(true); setLoadError(false);
+    try {
+    const [{ data: orgData, error: orgError }, { data: opps, error: oppsError }] = await Promise.all([
       supabase.from('organizations').select('*').eq('profile_id', profile.id).maybeSingle(),
       supabase.from('opportunities').select('*').eq('profile_id', profile.id).order('created_at', { ascending: false }),
     ]);
 
+    if (orgError || oppsError) throw orgError || oppsError;
     if (orgData) {
       setOrg(orgData);
       setOrgName(orgData.org_name || '');
@@ -121,31 +127,36 @@ export default function OrgDashboard({ profile }: Props) {
     const oppList = opps || [];
     setOpportunities(oppList);
 
+    setTotalApplicants(0);
+    setTicketsSold(0); setTicketsByEvent({});
     if (oppList.length > 0) {
       const ids = oppList.map((o) => o.id);
-      const { count } = await supabase
+      const { count, error: countError } = await supabase
         .from('applications')
         .select('id', { count: 'exact', head: true })
         .in('opportunity_id', ids);
+      if (countError) throw countError;
       setTotalApplicants(count || 0);
     }
 
     // Eventos reales de la promotora + reservas de entradas.
     // (Antes el panel mostraba un nº de eventos tecleado a mano en el perfil,
     //  mientras la plataforma ya sabe los que tiene de verdad.)
-    const { data: evs } = await supabase
+    const { data: evs, error: eventsError } = await supabase
       .from('organization_events')
       .select('id, title, event_date, location, image_url')
       .eq('org_profile_id', profile.id)
       .order('event_date', { ascending: true });
+    if (eventsError) throw eventsError;
     const evList = evs || [];
     setEvents(evList);
 
     if (evList.length > 0) {
-      const { data: orders } = await supabase
+      const { data: orders, error: ordersError } = await supabase
         .from('ticket_orders')
         .select('event_id, quantity')
         .in('event_id', evList.map((e) => e.id));
+      if (ordersError) throw ordersError;
       if (orders) {
         const byEvent: Record<string, number> = {};
         let total = 0;
@@ -155,7 +166,8 @@ export default function OrgDashboard({ profile }: Props) {
       }
     }
 
-    setLoading(false);
+    } catch { setLoadError(true); }
+    finally { setLoading(false); }
   }, [profile.id]);
 
   useEffect(() => {
@@ -244,6 +256,11 @@ export default function OrgDashboard({ profile }: Props) {
   const typeIcon = orgTypeIcons[profile.user_type] || 'ri-building-line';
   const typeBg = orgTypeBg[profile.user_type] || 'bg-zinc-700 border-zinc-600 text-zinc-300';
   const openOpps = opportunities.filter((o) => o.status === 'open');
+
+  if (loadError) return <div className="min-h-screen bg-[#070707]">
+    <DashboardNav profile={profile} />
+    <main className="max-w-3xl mx-auto px-4 pt-28 pb-10"><ReadFailure descriptionKey="rf_private_read_description" onRetry={() => void loadData()} /></main>
+  </div>;
 
   if (loading) {
     return (
@@ -370,36 +387,16 @@ export default function OrgDashboard({ profile }: Props) {
           {/* ── OVERVIEW TAB ── */}
           {activeTab === 'overview' && (
             <div className="space-y-6 max-w-4xl xl:max-w-[1120px]">
-              {/* Hero cinematográfico: identidad de la organización de un vistazo */}
-              <div className="rk-card relative overflow-hidden anim-fade-up" style={{ padding: 0, transform: 'none' }}>
-                {/* Foto de fondo (Unsplash, licencia libre, uso comercial) + oscurecido para legibilidad */}
-                <img src="/images/evento.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.14, objectPosition: 'center 45%' }} />
-                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(10,10,11,0.9) 0%, rgba(10,10,11,0.7) 55%, rgba(10,10,11,0.92) 100%)' }} />
-                <div className="rk-glow-red" style={{ width: 340, height: 340, top: -160, right: -80, borderRadius: '50%' }} />
-                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(225,6,0,0.10) 0%, transparent 42%)' }} />
-                <div className="relative flex items-center gap-4 sm:gap-5 p-5 sm:p-7">
-                  <div className={`w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center rounded-2xl border-2 flex-shrink-0 ${typeBg}`} style={{ fontSize: 40 }}>
-                    <i className={typeIcon}></i>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="rk-eyebrow">{typeLabel}</p>
-                    <h1 className="rk-h2 truncate" style={{ fontSize: 'clamp(1.7rem,5vw,2.6rem)', color: '#fff', margin: '2px 0 0', lineHeight: 0.95 }}>
-                      {(orgName || profile.full_name || typeLabel).toUpperCase()}
-                    </h1>
-                    <div className="flex items-center gap-2 mt-2.5 flex-wrap">
-                      <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border ${isPublic ? 'text-green-400 bg-green-500/10 border-green-500/25' : 'text-amber-400 bg-amber-500/10 border-amber-500/25'}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${isPublic ? 'bg-green-400 animate-pulse' : 'bg-amber-400'}`} />
-                        {isPublic ? t('dash_org_visible_short') : t('dash_org_hidden_short')}
-                      </span>
-                      {org?.verified && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C9A84C] bg-[#C9A84C]/12 border border-[#C9A84C]/30 px-2.5 py-1 rounded-full">
-                          <i className="ri-verified-badge-line"></i> {t('dash_org_verified')}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <WorkspaceIntro
+                eyebrow={typeLabel}
+                title={orgName || profile.full_name || typeLabel}
+                description={t(profile.user_type === 'manager' ? 'rf_manager_workspace' : profile.user_type === 'gym' ? 'rf_gym_workspace' : 'rf_org_workspace')}
+                actions={<>
+                  <button className="rk-btn rk-btn-primary" onClick={() => setActiveTab(profile.user_type === 'manager' ? 'fighters' : 'events')}><i className={profile.user_type === 'manager' ? 'ri-team-line' : 'ri-calendar-line'} aria-hidden />{t(profile.user_type === 'manager' ? 'rf_find_fighters' : 'rf_manage_events')}</button>
+                  <button className="rk-btn rk-btn-secondary" onClick={() => setActiveTab('opportunities')}><i className="ri-megaphone-line" aria-hidden />{t('rf_manage_opportunities')}</button>
+                </>}
+                aside={<div className="text-center"><div className="rk-workspace-mark" aria-hidden><i className={typeIcon} /></div>{org?.verified && <p className="text-xs text-amber-200 mt-3">{t('dash_org_verified')}</p>}</div>}
+              />
 
               {/* Visibility banner */}
               {org && !isPublic && (

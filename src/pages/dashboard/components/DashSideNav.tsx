@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 // Barra lateral agrupada en acordeón (R15-B1). En vez de una lista larga de
 // opciones sueltas, las secciones se agrupan por categorías que se despliegan:
@@ -34,6 +34,7 @@ export default function DashSideNav({ topItem, groups, activeId, onSelect, accen
   // Por defecto se abre solo el grupo que contiene la sección activa.
   const activeGroup = groups.find((g) => g.items.some((i) => i.id === activeId))?.key;
   const [open, setOpen] = useState<string | null>(activeGroup ?? null);
+  useEffect(() => { setOpen(activeGroup ?? null); }, [activeGroup]);
   const c = HEX[accent];
 
   const badge = (n: number, on: boolean) => (

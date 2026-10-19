@@ -38,6 +38,7 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'en' ? 'en-GB' : 'es-ES';
   const [input, setInput] = useState('');
+  const [sendError, setSendError] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const other = conversation.other_user;
@@ -50,8 +51,10 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
   const handleSend = async () => {
     if (!input.trim() || sending) return;
     const text = input;
-    setInput('');
-    await onSend(text);
+    setSendError(false);
+    const sent = await onSend(text);
+    if (sent) setInput(current => current === text ? '' : current);
+    else setSendError(true);
     inputRef.current?.focus();
   };
 
@@ -64,6 +67,7 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
 
   return (
     <div className="flex flex-col h-full">
+      {sendError && <p role="alert" className="text-sm text-amber-200 p-4 border-b border-white/10">{t('rf_send_failed')}</p>}
       {/* Header */}
       <div className="flex items-center gap-3 px-5 py-4 border-b border-zinc-800 flex-shrink-0">
         <div className="relative flex-shrink-0">
@@ -145,6 +149,7 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
       <div className="flex-shrink-0 px-4 py-3 border-t border-zinc-800">
         <div className="flex items-end gap-3 bg-zinc-800 rounded-2xl px-4 py-2.5">
           <textarea
+            aria-label={t('rf_message_text')}
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -155,6 +160,7 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
             style={{ minHeight: '24px' }}
           />
           <button
+            aria-label={t('rf_send_message')}
             onClick={handleSend}
             disabled={!input.trim() || sending}
             className={`flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-xl transition-all cursor-pointer ${

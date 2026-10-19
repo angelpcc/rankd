@@ -1,3 +1,4 @@
+import ReadFailure from '@/design-system/components/ReadFailure';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMessages } from '@/hooks/useMessages';
@@ -11,6 +12,7 @@ interface Props {
 export default function MessagesPanel({ currentUserId }: Props) {
   const { t } = useTranslation();
   const {
+    conversationsError, messagesError, loadConversations, loadMessages,
     conversations,
     loadingConvos,
     activeConvoId,
@@ -37,18 +39,18 @@ export default function MessagesPanel({ currentUserId }: Props) {
         {/* Inbox header */}
         <div className="px-5 py-4 border-b border-zinc-800 flex-shrink-0">
           <h2 className="text-base font-bold text-white">{t('msg_title')}</h2>
-          <p className="text-xs text-zinc-500 mt-0.5">{t('msg_conversations', { count: conversations.length })}</p>
+          <p className="text-xs text-zinc-500 mt-0.5">{!loadingConvos && !conversationsError && t('msg_conversations', { count: conversations.length })}</p>
         </div>
 
         {/* Conversation list */}
         <div className="flex-1 overflow-y-auto">
-          <MessagesInbox
+          {conversationsError ? <ReadFailure descriptionKey="rf_private_read_description" onRetry={() => void loadConversations()} /> : <MessagesInbox
             conversations={conversations}
             activeConvoId={activeConvoId}
             loading={loadingConvos}
             onSelect={handleSelect}
             currentUserId={currentUserId}
-          />
+          />}
         </div>
       </div>
 
@@ -66,14 +68,15 @@ export default function MessagesPanel({ currentUserId }: Props) {
                 {t('msg_back')}
               </button>
             </div>
-            <ChatWindow
+            {messagesError ? <ReadFailure descriptionKey="rf_private_read_description" onRetry={() => activeConvoId && void loadMessages(activeConvoId)} /> : <ChatWindow
+              key={activeConvo.id}
               conversation={activeConvo}
               messages={messages}
               loading={loadingMessages}
               sending={sending}
               currentUserId={currentUserId}
               onSend={sendMessage}
-            />
+            />}
           </>
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-center px-8">

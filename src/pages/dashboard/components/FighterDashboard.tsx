@@ -377,7 +377,7 @@ export default function FighterDashboard({ profile }: Props) {
                   datos de un vistazo (disciplina, categoría, récord) sobre un
                   fondo cinematográfico con brillo rojo. Card primaria: 1 por
                   pantalla; el resto del overview queda como .rk-card. */}
-              <div className="card-primary relative overflow-hidden anim-fade-up" style={{ padding: 0 }}>
+              <div className="rk-dashboard-hero relative overflow-hidden" style={{ padding: 0 }}>
                 {/* Fondo diseñado del sistema (sin foto): degradado + glow rojo */}
                 <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(10,10,11,0.9) 0%, rgba(10,10,11,0.7) 55%, rgba(10,10,11,0.92) 100%)' }} />
                 <div className="rk-glow-red" style={{ width: 340, height: 340, top: -160, right: -80, borderRadius: '50%' }} />
@@ -391,7 +391,7 @@ export default function FighterDashboard({ profile }: Props) {
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="rk-eyebrow">{isHobby ? 'TU PANEL' : 'TU CARRERA'}</p>
+                    <p className="rk-eyebrow">{isHobby ? t('ui_your_panel') : t('ui_your_career')}</p>
                     <h1 className="rk-h2 truncate" style={{ fontSize: 'clamp(1.7rem,5vw,2.6rem)', color: '#fff', margin: '2px 0 0', lineHeight: 0.95 }}>
                       {(fullName || profile.full_name || 'Peleador').toUpperCase()}
                     </h1>

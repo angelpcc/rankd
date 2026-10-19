@@ -1,3 +1,5 @@
+import WorkspaceIntro from '@/design-system/components/WorkspaceIntro';
+import ReadFailure from '@/design-system/components/ReadFailure';
 import { useState, useEffect, useCallback } from 'react';
 import { SkeletonDashboard } from '@/components/base/Skeleton';
 import { useTranslation } from 'react-i18next';
@@ -55,6 +57,7 @@ export default function BrandDashboard({ profile }: Props) {
   }, [profile.id, activeTab]);
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [brandId, setBrandId] = useState<string | null>(null);
@@ -87,11 +90,14 @@ export default function BrandDashboard({ profile }: Props) {
   };
 
   const loadData = useCallback(async () => {
-    const [{ data: orgData }, { data: opps }, { data: brandData }] = await Promise.all([
+    setLoading(true); setLoadError(false);
+    try {
+    const [{ data: orgData, error: orgError }, { data: opps, error: oppsError }, { data: brandData, error: brandError }] = await Promise.all([
       supabase.from('organizations').select('*').eq('profile_id', profile.id).maybeSingle(),
       supabase.from('opportunities').select('*').eq('profile_id', profile.id).order('created_at', { ascending: false }),
       supabase.from('brands').select('id, type, status, is_public').eq('user_id', profile.id).maybeSingle(),
     ]);
+    if (orgError || oppsError || brandError) throw orgError || oppsError || brandError;
     if (orgData) {
       setBrandName(orgData.org_name || '');
       setDescription(orgData.description || '');
@@ -111,7 +117,8 @@ export default function BrandDashboard({ profile }: Props) {
       setIsPublic(brandData.is_public ?? false);
     }
     setMyOpps(opps || []);
-    setLoading(false);
+    } catch { setLoadError(true); }
+    finally { setLoading(false); }
   }, [profile.id]);
 
   useEffect(() => { loadData(); }, [loadData]);
@@ -217,6 +224,11 @@ export default function BrandDashboard({ profile }: Props) {
       setSaving(false);
     }
   };
+
+  if (loadError) return <div className="min-h-screen bg-[#070707]">
+    <DashboardNav profile={profile} />
+    <main className="max-w-3xl mx-auto px-4 pt-28 pb-10"><ReadFailure descriptionKey="rf_private_read_description" onRetry={() => void loadData()} /></main>
+  </div>;
 
   if (loading) {
     return (
@@ -332,31 +344,16 @@ export default function BrandDashboard({ profile }: Props) {
           {/* ── OVERVIEW ── */}
           {activeTab === 'overview' && (
             <div className="space-y-6 max-w-5xl xl:max-w-[1120px]">
-              {/* Hero cinematográfico con acento oro (identidad de marca) */}
-              <div className="rk-card relative overflow-hidden anim-fade-up" style={{ padding: 0, transform: 'none' }}>
-                {/* Foto de fondo (Unsplash, licencia libre, uso comercial) + oscurecido para legibilidad */}
-                <img src="/images/marca.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.12, objectPosition: 'center 45%' }} />
-                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(10,10,11,0.9) 0%, rgba(10,10,11,0.72) 55%, rgba(10,10,11,0.92) 100%)' }} />
-                <div className="rk-glow-red" style={{ width: 340, height: 340, top: -160, right: -80, borderRadius: '50%', background: 'radial-gradient(circle, rgba(201,168,76,0.16) 0%, transparent 68%)' }} />
-                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(201,168,76,0.10) 0%, transparent 42%)' }} />
-                <div className="relative flex items-center gap-4 sm:gap-5 p-5 sm:p-7">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center rounded-2xl bg-[#C9A84C]/12 border-2 border-[#C9A84C]/35 text-[#C9A84C] flex-shrink-0" style={{ fontSize: 40 }}>
-                    <i className="ri-store-2-line"></i>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="rk-eyebrow">{t('dash_brand_label')}</p>
-                    <h1 className="rk-h2 truncate" style={{ fontSize: 'clamp(1.7rem,5vw,2.6rem)', color: '#fff', margin: '2px 0 0', lineHeight: 0.95 }}>
-                      {(brandName || profile.full_name || t('dash_brand_tab_profile')).toUpperCase()}
-                    </h1>
-                    <div className="flex items-center gap-2 mt-2.5 flex-wrap">
-                      <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border ${isPublic ? 'text-green-400 bg-green-500/10 border-green-500/25' : 'text-amber-400 bg-amber-500/10 border-amber-500/25'}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${isPublic ? 'bg-green-400 animate-pulse' : 'bg-amber-400'}`} />
-                        {isPublic ? t('dash_brand_active') : t('dash_brand_hidden_status')}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <WorkspaceIntro
+                eyebrow={t('dash_brand_label')}
+                title={brandName || profile.full_name || t('dash_brand_tab_profile')}
+                description={t('rf_brand_workspace')}
+                actions={<>
+                  <button className="rk-btn rk-btn-primary" onClick={() => setActiveTab('talent')}><i className="ri-search-line" aria-hidden />{t('dash_brand_search_athletes')}</button>
+                  <button className="rk-btn rk-btn-secondary" onClick={() => setActiveTab(brandType === 'service' ? 'services' : 'products')}><i className="ri-store-2-line" aria-hidden />{t('rf_manage_catalog')}</button>
+                </>}
+                aside={<div className="rk-workspace-mark" aria-hidden><i className="ri-store-2-line" /></div>}
+              />
 
               {/* Visibility banner */}
               {!isPublic && (

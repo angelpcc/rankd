@@ -1,3 +1,4 @@
+import RankdLogo from '@/components/base/RankdLogo';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -7,34 +8,15 @@ import LanguageSelector from '@/components/feature/LanguageSelector';
 import NotificationBell from '@/components/feature/NotificationBell';
 import AdminJump from '@/components/feature/AdminJump';
 
-function RankdLogo() {
-  return (
-    <div className="flex items-center gap-0">
-      <span
-        className="font-unbounded font-black tracking-tighter leading-none"
-        style={{ fontSize: '18px', color: '#FFFFFF', letterSpacing: '-0.04em' }}
-      >
-        RAN
-      </span>
-      <span
-        className="font-unbounded font-black tracking-tighter leading-none"
-        style={{ fontSize: '18px', color: '#E10600', letterSpacing: '-0.04em' }}
-      >
-        KD
-      </span>
-    </div>
-  );
-}
-
 interface Props { profile: Profile; }
 
 const roleConfig: Record<string, { label: string; icon: string; badge: string; dashRoute: string }> = {
-  fighter:  { label: 'Peleador',          icon: 'ri-boxing-line',          badge: 'bg-red-600/20 text-red-400 border-red-500/30',           dashRoute: '/dashboard/fighter' },
-  promoter: { label: 'Promotora',         icon: 'ri-trophy-line',          badge: 'bg-zinc-700 text-zinc-300 border-zinc-600',              dashRoute: '/dashboard/org' },
-  gym:      { label: 'Gimnasio',          icon: 'ri-building-4-line',      badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30', dashRoute: '/dashboard/org' },
-  manager:  { label: 'Manager',           icon: 'ri-user-star-line',       badge: 'bg-zinc-700 text-zinc-300 border-zinc-600',              dashRoute: '/dashboard/org' },
-  brand:    { label: 'Marca',             icon: 'ri-store-2-line',         badge: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',  dashRoute: '/dashboard/brand' },
-  organizer:{ label: 'Organizador',       icon: 'ri-calendar-event-line',  badge: 'bg-zinc-700 text-zinc-300 border-zinc-600',              dashRoute: '/dashboard/org' },
+  fighter:  { label: 'msg_type_fighter',          icon: 'ri-boxing-line',          badge: 'bg-red-600/20 text-red-400 border-red-500/30',           dashRoute: '/dashboard/fighter' },
+  promoter: { label: 'msg_type_promoter',         icon: 'ri-trophy-line',          badge: 'bg-zinc-700 text-zinc-300 border-zinc-600',              dashRoute: '/dashboard/org' },
+  gym:      { label: 'msg_type_gym',          icon: 'ri-building-4-line',      badge: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30', dashRoute: '/dashboard/org' },
+  manager:  { label: 'msg_type_manager',           icon: 'ri-user-star-line',       badge: 'bg-zinc-700 text-zinc-300 border-zinc-600',              dashRoute: '/dashboard/org' },
+  brand:    { label: 'msg_type_brand',             icon: 'ri-store-2-line',         badge: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',  dashRoute: '/dashboard/brand' },
+  organizer:{ label: 'dash_org_type_organizer',       icon: 'ri-calendar-event-line',  badge: 'bg-zinc-700 text-zinc-300 border-zinc-600',              dashRoute: '/dashboard/org' },
 };
 
 export default function DashboardNav({ profile }: Props) {
@@ -58,13 +40,13 @@ export default function DashboardNav({ profile }: Props) {
         {/* Left: Logo + Dashboard link */}
         <div className="flex items-center gap-4">
           <Link to={role.dashRoute} className="flex items-center cursor-pointer">
-            <RankdLogo />
+            <RankdLogo size={24} />
           </Link>
 
           {/* Role badge — desktop */}
           <span className={`hidden sm:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border font-medium ${role.badge}`}>
             <i className={`${role.icon} text-xs`}></i>
-            {role.label}
+            {t(role.label)}
           </span>
         </div>
 
@@ -129,7 +111,7 @@ export default function DashboardNav({ profile }: Props) {
                     <p className="text-sm font-semibold text-white truncate">{profile.full_name || 'Usuario'}</p>
                     <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border mt-1 ${role.badge}`}>
                       <i className={`${role.icon} text-xs`}></i>
-                      {role.label}
+                      {t(role.label)}
                     </span>
                   </div>
 

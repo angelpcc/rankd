@@ -91,7 +91,7 @@ export default function VideoStudio() {
           className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
           {generating
             ? <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Generando...</>
-            : <><i className="ri-movie-2-line"></i> 🎬 Generar vídeo</>}
+            : <><i className="ri-movie-2-line"></i> Crear guion de vídeo</>}
         </button>
         {available === false && (
           <p className="text-[11px] text-[#C9A84C] flex items-center gap-1.5"><i className="ri-time-line"></i>IA disponible pronto: falta la clave de Anthropic en el servidor.</p>
@@ -99,7 +99,7 @@ export default function VideoStudio() {
       </div>
 
       <div>
-        <p className="text-[11px] font-bold tracking-widest uppercase text-zinc-500 mb-3">Biblioteca de vídeos</p>
+        <p className="text-[11px] font-bold tracking-widest uppercase text-zinc-500 mb-3">Biblioteca de guiones</p>
         <ContentLibrary<GeneratedVideoScript> type="video" refreshKey={refreshKey} onOpen={setEditing} accent={ACCENT}
           subtypeLabel={(s) => PLATFORMS.find((p) => p.value === s)?.label || s || ''} />
       </div>

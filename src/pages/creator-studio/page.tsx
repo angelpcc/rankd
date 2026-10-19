@@ -66,7 +66,7 @@ export default function CreatorStudioPage() {
               <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
                 FÁBRICA DE <span className="rk-red-glow">CONTENIDO</span>
               </h1>
-              <p className="text-zinc-400 text-sm mt-2">Genera vídeos, publicaciones y mensajes con IA, con el contexto de marca de RANKD siempre aplicado.</p>
+              <p className="text-zinc-400 text-sm mt-2">Prepara guiones de vídeo, publicaciones y mensajes con IA, con el contexto de marca de RANKD siempre aplicado.</p>
             </div>
             <div className="grid sm:grid-cols-3 gap-4">
               {TABS.map((t) => (

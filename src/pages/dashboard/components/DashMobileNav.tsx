@@ -1,3 +1,4 @@
+import BottomSheet from '@/components/base/BottomSheet';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -70,17 +71,7 @@ export default function DashMobileNav({ tabs, activeId, onSelect, accent = 'red'
   return (
     <>
       {/* Hoja de secciones */}
-      {sheetOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setSheetOpen(false)} />
-          <div className="relative bg-zinc-950 border-t border-white/10 rounded-t-3xl px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] anim-fade-up max-h-[75vh] overflow-y-auto">
-            <div className="w-10 h-1 rounded-full bg-zinc-700 mx-auto mb-4" />
-            <div className="flex items-center justify-between mb-3 px-1">
-              <p className="text-xs font-bold tracking-[0.18em] uppercase text-zinc-500">{t('dash_more_title')}</p>
-              <button onClick={() => setSheetOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white cursor-pointer">
-                <i className="ri-close-line text-xl" />
-              </button>
-            </div>
+      <BottomSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title={t('dash_more_title')}>
             <div className="grid grid-cols-3 gap-2">
               {tabs.map((tab) => (
                 <button
@@ -98,15 +89,15 @@ export default function DashMobileNav({ tabs, activeId, onSelect, accent = 'red'
                 </button>
               ))}
             </div>
-          </div>
-        </div>
-      )}
+      </BottomSheet>
 
       {/* Barra inferior */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-zinc-950/95 backdrop-blur border-t border-white/10 flex rk-safe-bottom">
         {inline.map(slot)}
         {needsMore && (
           <button
+            aria-expanded={sheetOpen}
+            aria-haspopup="dialog"
             onClick={() => setSheetOpen(true)}
             style={{ minHeight: 52, background: overflowActive ? activeBg : 'transparent' }}
             className={`rk-press rk-nav-tab flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-2 px-1 mx-0.5 my-1 rounded-xl text-[10px] cursor-pointer relative ${overflowActive ? `${activeText} font-bold` : 'text-zinc-500 font-medium'}`}
