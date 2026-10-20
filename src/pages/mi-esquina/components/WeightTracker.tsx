@@ -1,3 +1,4 @@
+import { calendarDaysUntil } from '@/lib/opportunityDate';
 import ReadFailure from '@/design-system/components/ReadFailure';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -257,7 +258,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
 
   const daysToWeighIn = useMemo(() => {
     if (!weighInDate) return null;
-    return Math.round((new Date(weighInDate + 'T12:00:00').getTime() - new Date().setHours(12, 0, 0, 0)) / 86400000); // mediodía contra mediodía: con la medianoche sobraba medio día y el redondeo sumaba uno
+    return calendarDaysUntil(weighInDate);
   }, [weighInDate]);
 
   /** Ritmo semanal necesario para llegar al peso el día del pesaje. */
@@ -459,7 +460,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
 
             <div style={{ height: 240 }}>
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="wtgrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#E10600" stopOpacity={0.3} />
@@ -468,7 +469,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
                   </defs>
                   <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.06)" />
                   <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }} minTickGap={24} />
-                  <YAxis domain={['dataMin - 1', 'dataMax + 1']} tickLine={false} axisLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }} width={38} />
+                  <YAxis domain={['dataMin - 1', 'dataMax + 1']} tickLine={false} axisLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }} width={44} />
                   {/* Guía vertical roja en el punto activo, en vez del cursor gris. */}
                   <Tooltip content={<WeightTooltip />} cursor={{ stroke: '#E10600', strokeWidth: 1, strokeDasharray: '3 3' }} />
                   {targetWeight !== null && (
@@ -521,10 +522,10 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
         <div className="rk-card" style={{ padding: 14, background: 'var(--s-2)' }}>
           <p className="text-[10px] text-zinc-500 uppercase tracking-wider">{weighInDate ? t('mc_fp_weigh_in') : t('mc_w_records')}</p>
           <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, lineHeight: 1, marginTop: 4, color: daysToWeighIn !== null ? '#E10600' : '#fff' }}>
-            {weighInDate ? (daysToWeighIn !== null ? daysToWeighIn : t('mc_w_no_data')) : weights.length}
+            {weighInDate ? (daysToWeighIn !== null ? Math.abs(daysToWeighIn) : t('mc_w_no_data')) : weights.length}
           </p>
           <p className="text-[10px] text-zinc-600 mt-0.5">
-            {weighInDate ? t('mc_w_to_weigh_days') : t('mc_w_weigh_ins')}
+            {weighInDate ? t(daysToWeighIn !== null && daysToWeighIn < 0 ? 'mc_w_since_weigh_days' : 'mc_w_to_weigh_days') : t('mc_w_weigh_ins')}
           </p>
         </div>
       </div>

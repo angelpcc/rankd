@@ -1003,6 +1003,7 @@ export default {
   mc_w_to_goal: 'to goal',
   mc_w_no_data: 'No data',
   mc_w_to_weigh_days: 'days to weigh-in',
+  mc_w_since_weigh_days: 'days since weigh-in',
 
   // ── Weight cut planner (competition only) ──
   mc_wc_eyebrow: 'Until weigh-in',

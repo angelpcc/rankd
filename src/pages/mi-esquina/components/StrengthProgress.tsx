@@ -455,10 +455,10 @@ export default function StrengthProgress({ profile }: Props) {
               <p className="text-[11px] text-zinc-500 mb-2">{metricCaption}</p>
               <div style={{ height: 220 }}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={exProg.series} margin={{ top: 8, right: 10, left: -16, bottom: 0 }}>
+                  <LineChart data={exProg.series} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
                     <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.06)" />
                     <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }} minTickGap={20} />
-                    <YAxis domain={yDomain} tickLine={false} axisLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }} width={38} />
+                    <YAxis domain={yDomain} tickLine={false} axisLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }} width={44} />
                     <Tooltip content={<ExTooltip />} cursor={{ stroke: RED, strokeWidth: 1, strokeDasharray: '3 3' }} />
                     {/* Se traza de izquierda a derecha al entrar, no aparece hecha */}
                     <Line type="monotone" dataKey="v" stroke={RED} strokeWidth={2.5}
@@ -521,7 +521,7 @@ export default function StrengthProgress({ profile }: Props) {
               </div>
               <div style={{ height: 200 }}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={groupWeekly.weeks} margin={{ top: 8, right: 4, left: -22, bottom: 0 }}>
+                  <BarChart data={groupWeekly.weeks} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
                     <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.06)" />
                     <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 10 }} interval="preserveStartEnd" minTickGap={8} />
                     <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }} width={28} />

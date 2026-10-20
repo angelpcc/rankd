@@ -1003,6 +1003,7 @@ export default {
   mc_w_to_goal: 'para el objetivo',
   mc_w_no_data: 'Sin datos',
   mc_w_to_weigh_days: 'días para el pesaje',
+  mc_w_since_weigh_days: 'días desde el pesaje',
 
   // ── Planificador de corte de peso (solo competición) ──
   mc_wc_eyebrow: 'Hasta el pesaje',
