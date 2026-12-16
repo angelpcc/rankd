@@ -1,10 +1,13 @@
 export default {
   // Hero
-  hero_eyebrow: 'El ecosistema del combate',
-  hero_headline_1: 'El ecosistema del',
-  hero_headline_2: 'boxeo y el combate',
-  hero_headline_3: 'en un solo sitio',
-  hero_subtext: 'Entrenamientos, oportunidades, eventos, patrocinadores y actualidad. Todo el boxeo, el MMA y los deportes de contacto, reunidos en RANKD.',
+  hero_eyebrow: 'Deportes de combate',
+  hero_headline_1: 'Tu sitio',
+  hero_headline_2: 'en el',
+  hero_headline_3: 'ring',
+  hero_subtext: 'Entrena con Mi Esquina, crea tu perfil y encuentra tu próximo combate en RANKD.',
+  hero_photo_alt: 'Boxeador a contraluz junto a las cuerdas del ring',
+  hero_grappling: 'Grappling',
+  hero_k1: 'K-1',
   hero_indicator_active: 'Plataforma activa',
   hero_indicator_disciplines: 'Boxeo · MMA · Kickboxing · Muay Thai',
   hero_indicator_location: 'Madrid, España',

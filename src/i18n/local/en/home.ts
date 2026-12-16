@@ -1,10 +1,13 @@
 export default {
   // Hero
-  hero_eyebrow: 'The combat sports ecosystem',
-  hero_headline_1: 'The home of',
-  hero_headline_2: 'boxing & combat',
-  hero_headline_3: 'all in one place',
-  hero_subtext: 'Training, opportunities, events, sponsors and news. All of boxing, MMA and combat sports, together on RANKD.',
+  hero_eyebrow: 'Combat sports',
+  hero_headline_1: 'Your place',
+  hero_headline_2: 'in the',
+  hero_headline_3: 'ring',
+  hero_subtext: 'Train with My Corner, build your profile and find your next fight on RANKD.',
+  hero_photo_alt: 'A boxer silhouetted against the light by the ring ropes',
+  hero_grappling: 'Grappling',
+  hero_k1: 'K-1',
   hero_indicator_active: 'Platform active',
   hero_free_no_fees: 'Free · No fees',
   hero_card_fighter_desc: 'Build your profile and get found',

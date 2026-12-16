@@ -1,0 +1,183 @@
+.rk-home { background: var(--rs-ink); }
+.rk-home > nav {
+  background: var(--rs-ink) !important;
+  border-bottom: 1px solid var(--rs-rule) !important;
+}
+.rk-home > nav .rk-btn { box-shadow: none; }
+.rk-poster { overflow: hidden; padding-top: calc(60px + env(safe-area-inset-top, 0px)); }
+.rk-poster-stage {
+  display: grid;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(590px, 71svh, 820px);
+}
+.rk-poster-photo {
+  isolation: isolate;
+  overflow: clip;
+  position: absolute;
+  z-index: -1;
+  inset: 0 -7% 0 auto;
+  width: 75%;
+  max-width: 1540px;
+  opacity: 0;
+  transition: opacity 380ms ease-out;
+}
+.rk-poster.is-ready .rk-poster-photo { opacity: 1; }
+.rk-poster-photo img {
+  width: 100%;
+  height: 110%;
+  object-fit: cover;
+  object-position: center top;
+}
+.rk-poster-photo .rs-stripes { left: 44%; width: 24%; }
+.rk-poster-stage::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--rs-ink) 32%, transparent 64%),
+    linear-gradient(0deg, var(--rs-ink) 2%, color-mix(in srgb, var(--rs-ink) 89%, transparent) 20%, transparent 42%);
+}
+.rk-poster-stage { overflow: clip; }
+.rk-poster-body { padding-block: 58px 38px; }
+.rk-poster-body .rs-title {
+  margin: 24px 0 16px -0.02em;
+  font-size: clamp(90px, 10.1vw, 165px);
+  line-height: .86;
+}
+.rk-poster-body .rs-title em { color: var(--rs-red); }
+.rk-poster-body > p {
+  max-width: min(440px, 47%);
+  font-size: clamp(16px,1.3vw,19px);
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: var(--rs-body);
+}
+.rk-poster-cta { display: flex; align-items: center; gap: 30px; margin-top: 28px; }
+.rk-poster-cta button { min-height: 52px; font-size: 15px; }
+.rk-poster-note {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 13px/1.5 var(--font-ui);
+  color: var(--rs-muted);
+  margin-top: 14px;
+}
+.rk-poster-note i { font-size: 16px; }
+.rk-poster-sports {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-block: 1px solid var(--rs-rule);
+  padding-block: 17px;
+  gap: 16px;
+}
+.rk-poster-sports li {
+  font: 700 clamp(16px,1.38vw,22px)/1.1 var(--rs-label);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--rs-body);
+  white-space: nowrap;
+}
+.rk-poster-sports li + li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: auto;
+  gap: 16px;
+}
+.rk-poster-sports li + li::before {
+  content: '';
+  height: 12px;
+  width: 3px;
+  background: var(--rs-red);
+  margin-inline: auto;
+  transform: skewX(-20deg);
+}
+.rk-poster-paths {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0, 1fr));
+  padding-block: 28px;
+}
+.rk-poster-paths button {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px,1.4vw,24px);
+  padding: 8px clamp(16px,2.1vw,36px);
+  font-size: 13px;
+  color: var(--rs-muted);
+  text-align: left;
+  transition: background-color 200ms;
+}
+.rk-poster-paths button + button { border-left: 1px solid var(--rs-rule); }
+.rk-poster-paths button:first-child { padding-left: 0; }
+.rk-poster-paths button:last-child { padding-right: 0; }
+.rk-poster-paths button > span:first-child { font: 400 26px/1 var(--rs-display); color: var(--rs-highlight); }
+.rk-poster-paths strong { display: block; color: var(--rs-white); font: 400 28px/1.2 var(--rs-display); letter-spacing: .02em; }
+.rk-poster-paths i { margin-left: auto; font-size: 21px; transition: transform 180ms, color 180ms; }
+.rk-poster-paths button:is(:hover, :focus-visible) i { transform: translate(3px,-3px); color: var(--rs-white); }
+.rk-poster-paths button:active { background: var(--rs-panel); }
+.rk-home .rk-head-title { font: 400 clamp(38px, 4vw, 64px)/1 var(--rs-display); letter-spacing: 0; }
+.rk-home .rk-head-sub, .rk-home .rk-head-action { color: var(--rs-body); }
+.rk-home .rk-head-title span { color: var(--rs-highlight) !important; }
+.rk-home .rk-viewport-section { scroll-margin-top: 60px; }
+.rk-home .rk-viewport-section > :is(.rk-glow-red, .rk-grid-bg) { display: none; }
+.rk-home .rk-viewport-section .rk-card { border-radius: var(--rs-radius) !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .rk-poster-body > * { animation: rs-enter 300ms var(--rs-ease) backwards; }
+  .rk-poster-body > h1 { animation-delay: 40ms; }
+  .rk-poster-body > p { animation-delay: 70ms; }
+  .rk-poster-cta, .rk-poster-note { animation-delay: 100ms; }
+}
+@media (min-width: 1850px) {
+  .rk-poster-photo { right: calc(50% - 1150px); mask-image: linear-gradient(90deg, transparent, black 44% 80%, transparent); }
+}
+@media (max-width: 900px) {
+  .rk-poster-stage { min-height: 540px; }
+  .rk-poster-photo { width: 80%; right: -14%; }
+  .rk-poster-cta { gap: 18px; }
+  .rk-poster-cta button { font-size: 14px; gap: 6px; }
+  .rk-poster-cta .rs-action { padding-inline: 16px; }
+  .rk-poster-paths button { gap: 10px; }
+  .rk-poster-paths button > span:first-child { font-size: 21px; }
+  .rk-poster-paths strong { font-size: 24px; }
+}
+@media (max-width: 740px) {
+  .rk-poster-stage { min-height: auto; }
+  .rk-poster-photo {
+    width: 100%;
+    height: clamp(310px, 80vw, 440px);
+    inset: 0 0 auto;
+    /* En pantallas táctiles el recorte permanece estable al hacer scroll. */
+    transform: none !important;
+  }
+  .rk-poster-photo img { height: 100%; object-position: 34% top; }
+  .rk-poster-photo .rs-stripes { width: 35%; left: 50%; }
+  .rk-poster-stage::after {
+    height: clamp(310px, 80vw, 440px);
+    background: linear-gradient(0deg, var(--rs-ink) 4%, color-mix(in srgb, var(--rs-ink) 80%, transparent) 26%, transparent 56%),
+                linear-gradient(45deg, var(--rs-ink) 1%, transparent 58%);
+  }
+  .rk-poster-body { padding-block: clamp(218px, 57vw, 318px) 25px; }
+  .rk-poster-body .rs-title { font-size: clamp(70px,20.5vw,110px); margin-block: 16px 12px; }
+  .rk-poster-body > p { font-size: 15px; max-width: 440px; line-height: 1.5; }
+  .rk-poster-cta { margin-top: 20px; gap: 16px; flex-wrap: wrap; }
+  .rk-poster-cta button { font-size: 13px; min-height: 47px; }
+  .rk-poster-cta .rs-action { padding-inline: 14px; }
+  .rk-poster-note { margin-top: 10px; font-size: 12px; }
+  .rk-poster-sports { flex-wrap: wrap; gap: 10px 0; padding-block: 14px; }
+  .rk-poster-sports li { font-size: 15px; letter-spacing: .07em; }
+  .rk-poster-sports li + li { gap: 8px; }
+  .rk-poster-sports li + li::before { width: 2px; height: 9px; }
+  .rk-poster-paths { grid-template-columns: 1fr; padding-block: 8px 0; }
+  .rk-poster-paths button { padding: 17px 0; gap: 18px; }
+  .rk-poster-paths button + button { border-left: 0; border-top: 1px solid var(--rs-rule); }
+}
+@media (max-width: 480px) {
+  .rk-poster-sports { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px 8px; }
+  .rk-poster-sports li, .rk-poster-sports li + li { display: block; text-align: center; position: relative; }
+  .rk-poster-sports li + li::before { position: absolute; left: -5px; top: 4px; }
+  .rk-poster-sports li:nth-child(4)::before { display: none; }
+}
