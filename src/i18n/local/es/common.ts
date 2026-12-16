@@ -198,6 +198,7 @@ export default {
   error_password_short: 'La contraseña debe tener al menos 6 caracteres.',
   error_email_not_confirmed: 'Debes confirmar tu email antes de iniciar sesión. Revisa tu bandeja de entrada.',
   error_wrong_credentials: 'Email o contraseña incorrectos.',
+  error_server_unreachable: 'No podemos conectar con RANKD ahora mismo. Revisa tu conexión e inténtalo en unos minutos.',
   error_select_account_type: 'Selecciona un tipo de cuenta.',
   error_fill_name_email: 'Completa tu nombre y email para continuar.',
   error_save: 'Error al guardar. Inténtalo de nuevo.',

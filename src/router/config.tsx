@@ -8,6 +8,7 @@ import RouteLoading from './RouteLoading';
 
 const Home = lazy(() => import('../pages/home/page'));
 const AuthPage = lazy(() => import('../pages/auth/page'));
+const AppEntryPage = lazy(() => import('../pages/app-entry/page'));
 const RegistroPage = lazy(() => import('../pages/registro/page'));
 const DashboardPage = lazy(() => import('../pages/dashboard/page'));
 const FighterPublicPage = lazy(() => import('../pages/fighter/page'));
@@ -63,6 +64,16 @@ const routes: RouteObject[] = [
   {
     path: '/vista-previa-rk28',
     element: <PreviewEntry />,
+  },
+  // Lo que abre el icono de la app instalada (start_url del manifest): lleva
+  // a tu espacio o al login, nunca a "Próximamente".
+  {
+    path: '/app',
+    element: (
+      <Suspense fallback={<RouteLoading />}>
+        <AppEntryPage />
+      </Suspense>
+    ),
   },
   {
     path: '/auth',

@@ -16,6 +16,17 @@ va cerrado tras `PublicGate` (`src/components/feature/PublicGate.tsx`).
 Para volver a cerrar la web en tu navegador: borra la clave `rk_preview_ok`
 del `localStorage` (DevTools → Application → Local Storage).
 
+**Iniciar sesión también deja la marca** en ese dispositivo, así que quien ha
+entrado una vez con su cuenta no vuelve a ver "Próximamente" aunque la cierre.
+
+**App instalada en el móvil:** el icono abre `/app`, que lleva a tu espacio
+si tienes sesión o al login si no. Nunca a "Próximamente".
+
+**Si el login falla para todas las cuentas:** mira antes que nada si el
+proyecto de Supabase está pausado por inactividad (panel de Supabase →
+"Restore project"). Pasó el 2026-12-16: el plan gratuito duerme los proyectos
+sin uso y entonces nadie puede entrar.
+
 ## Cuentas demo (una por tipo de cuenta real)
 
 Tipos reales hoy (comprobado en `src/pages/auth/page.tsx` → `MAIN_TYPES` /
@@ -75,6 +86,8 @@ DOM real ya autenticado).
 - [ ] Borrar las 8 cuentas demo (`supabase` → Auth → Users, buscar `@rankd.test`)
       y sus filas en `profiles` / `fighters` / `organizations` / `brands`.
 - [ ] Borrar `scripts/seed-demo-accounts.mjs` y este `ACCESO_DEMO.md`.
+- [ ] Decidir si el icono de la app (`start_url: /app` en
+      `public/manifest.webmanifest`) sigue abriendo tu espacio o la Home.
 - [ ] Quitar `PublicGate` del router y la ruta `/vista-previa-rk28`
       (`src/router/config.tsx`), borrar `src/components/feature/PublicGate.tsx`
       y `src/pages/preview-entry/`. Decidir si `ComingSoonPage` se conserva.

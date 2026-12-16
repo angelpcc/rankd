@@ -2,7 +2,7 @@
   "name": "RANKD — Plataforma de deportes de combate",
   "short_name": "RANKD",
   "description": "Conecta peleadores, promotoras y marcas del deporte de contacto",
-  "start_url": "/beta",
+  "start_url": "/app",
   "scope": "/",
   "id": "/beta",
   "display": "standalone",
