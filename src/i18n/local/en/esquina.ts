@@ -1003,6 +1003,10 @@ export default {
   mc_w_to_goal: 'to goal',
   mc_w_no_data: 'No data',
   mc_w_to_weigh_days: 'days to weigh-in',
+  mc_w_weigh_past: 'Past',
+  mc_w_weigh_past_hint: 'set the next date',
+  mc_w_weigh_today: 'Today',
+  mc_w_weigh_today_hint: 'is weigh-in day',
 
   // ── Weight cut planner (competition only) ──
   mc_wc_eyebrow: 'Until weigh-in',
@@ -1347,9 +1351,9 @@ export default {
   mc_sup_today_title: "Today's supplements",
   mc_ng_log_title: 'Your diet, day by day',
   mc_ng_log_head: 'Nutrition',
-  mc_ng_log_head_2: 'coach',
+  mc_ng_log_head_2: 'advisor',
   mc_ng_log_sub: 'Log what you eat and ask the advisor to plan or adjust your diet around your goal.',
-  mc_ng_coach_title: 'Nutrition coach',
+  mc_ng_coach_title: 'Nutrition advisor',
   mc_ng_coach_intro_pro: 'Tell me your goal or ask me for a meal plan. I can adjust it if you tell me what to drop or reinforce.',
   mc_ng_coach_intro_hobby: 'Tell me what you want to achieve and I will suggest realistic meals, no impossible diets.',
   mc_ng_sug_pro_1: 'Plan today for me',
@@ -1791,7 +1795,7 @@ export default {
   // ── AI Coach ──
   mc_coach_eyebrow: 'Your smart corner',
   mc_coach_training_title: 'Training',
-  mc_coach_training_title_2: 'coach',
+  mc_coach_training_title_2: 'advisor',
   mc_coach_sub_pro: 'Plan with an assistant that knows your record, your division, your fight date and how you have felt this week.',
   mc_coach_sub_hobby: 'Plan with an assistant that knows your level and your goal. No jargon: it explains the why behind everything.',
   mc_coach_intro_pro: 'Tell me your goal and I will build you a plan. I have your fight date, your weight and this week\'s check-ins.',

@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import EmptyArt from '@/components/base/EmptyArt';
+import StateBlock from '@/components/base/StateBlock';
 import { SkeletonList } from '@/components/base/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
@@ -45,7 +46,7 @@ export default function BrandsPage() {
   });
 
   const { t } = useTranslation();
-  const { brands, loading } = useBrands();
+  const { brands, loading, error: loadError, refetch } = useBrands();
   const [ratings, setRatings] = useState<Map<string, { avg: number; n: number }>>(new Map());
 
   useEffect(() => {
@@ -319,7 +320,11 @@ export default function BrandsPage() {
           <SkeletonList rows={6} />
         )}
 
-        {!loading && brands.length === 0 && (
+        {!loading && loadError && (
+          <StateBlock variant="error" action={{ label: t('btn_retry'), onClick: refetch }} />
+        )}
+
+        {!loading && !loadError && brands.length === 0 && (
           <div className="flex flex-col items-center justify-center py-32 px-6 text-center">
             <div className="mb-6"><EmptyArt kind="people" size={120} /></div>
             <h2 className="tracking-tight font-bold text-white text-xl mb-3">

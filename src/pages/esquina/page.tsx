@@ -13,7 +13,7 @@ export default function EsquinaPage() {
 
   useSEO({
     title: 'Mi Esquina — Tu diario de entrenamiento | RANKD',
-    description: 'Registra tus entrenamientos, mantén tu racha, consulta a tu Coach IA y lleva tu preparación al siguiente nivel. Gratis en RANKD.',
+    description: 'Registra tus entrenamientos, mantén tu racha, consulta a tu Asesor y lleva tu preparación al siguiente nivel. Gratis en RANKD.',
   });
 
   const goCta = () => navigate(user ? '/mi-esquina' : '/auth');

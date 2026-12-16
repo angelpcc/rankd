@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import EmptyArt from '@/components/base/EmptyArt';
+import StateBlock from '@/components/base/StateBlock';
 import { SkeletonList } from '@/components/base/Skeleton';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -137,6 +138,10 @@ export default function FightersDirectoryPage() {
   const { profile: userProfile } = useAuth();
   const [data, setData] = useState<FighterWithProfile[]>([]);
   const [loading, setLoading] = useState(true);
+  // Fallo de red ≠ directorio vacío: si no se pudo cargar, se dice y se deja
+  // reintentar, en vez de un "todavía no hay peleadores" que no es verdad.
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [filters, setFilters] = useState<Filters>(defaultFilters);
   const [sortBy, setSortBy] = useState('recent');
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -166,20 +171,24 @@ export default function FightersDirectoryPage() {
 
   useEffect(() => {
     const load = async () => {
-      const { data: fighters } = await supabase
+      setLoading(true);
+      setLoadError(false);
+      const { data: fighters, error: fErr } = await supabase
         .from('fighters')
         .select('*')
         .eq('is_public', true)
         .order('created_at', { ascending: false });
 
+      if (fErr) { setLoadError(true); setLoading(false); return; }
       if (!fighters || fighters.length === 0) { setLoading(false); return; }
 
       const profileIds = fighters.map((f) => f.profile_id);
-      const { data: profiles } = await supabase
+      const { data: profiles, error: pErr } = await supabase
         .from('profiles')
         .select('*')
         .in('id', profileIds);
 
+      if (pErr) { setLoadError(true); setLoading(false); return; }
       if (!profiles) { setLoading(false); return; }
 
       const profileMap = new Map(profiles.map((p) => [p.id, p]));
@@ -191,7 +200,7 @@ export default function FightersDirectoryPage() {
       setLoading(false);
     };
     load();
-  }, []);
+  }, [reloadKey]);
 
   const locations = useMemo(() => {
     const locs = new Set<string>();
@@ -546,6 +555,8 @@ export default function FightersDirectoryPage() {
 
               {loading ? (
                 <SkeletonList rows={6} />
+              ) : loadError ? (
+                <StateBlock variant="error" action={{ label: t('btn_retry'), onClick: () => setReloadKey((k) => k + 1) }} />
               ) : data.length === 0 ? (
                 <div className="text-center py-24 rk-card">
                   <div className="flex justify-center mb-5"><EmptyArt kind="people" size={112} /></div>

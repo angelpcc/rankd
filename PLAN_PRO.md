@@ -21,11 +21,11 @@ Auditoría del 16-12-2026, hecha con las 8 cuentas demo a 375 px de ancho
 | R1 | **Nadie podía entrar.** Supabase había pausado el proyecto por falta de uso. | Supabase (servidor) | — | — | ✅ lo reactivaste tú |
 | R2 | El login decía "Email o contraseña incorrectos" aunque el problema fuera que el servidor no respondía. | `/auth` | S | Bajo | ✅ Fase 1 |
 | R3 | La app instalada en el móvil se quedaba en "Próximamente" sin salida al cerrarse la sesión. | Icono de la app, `PublicGate` | S | Bajo | ✅ Fase 1 |
-| R4 | **Que no vuelva a dormirse.** Si nadie usa la app en unos días, Supabase la pausa otra vez y vuelve R1. Solución: un aviso automático diario de Vercel a la base de datos. | `vercel.json` + `api/` | S | Bajo | ⏳ |
-| R5 | En el panel del competidor, la tarjeta principal tiene un hueco vacío de unos 340 px. Un brillo decorativo ocupa sitio en vez de quedarse detrás. | `/dashboard/fighter` → Inicio | S | Bajo | ⏳ |
-| R6 | En Peso pone "-77 días para el pesaje", en rojo, cuando la fecha del pesaje ya pasó. | Mi Esquina → Peso | S | Bajo | ⏳ |
-| R7 | **Aparece "IA" en textos que ve el usuario.** Por ejemplo "Coach IA" en la portada y en la página pública de Mi Esquina, "Pedir a la IA" en el temporizador y "Falta la clave de IA" en el Asesor. | Portada, `/esquina`, temporizador, Asesor, importar plan, panel admin y Creator Studio | S | Bajo | ⏳ |
-| R8 | Si falla la conexión, los directorios públicos dicen "no hay peleadores/eventos/marcas" como si estuvieran vacíos, en vez de "no se ha podido cargar · Reintentar". | `/fighters`, `/eventos`, `/brands`, `/promotoras` | M | Bajo | ⏳ |
+| R4 | **Que no vuelva a dormirse.** Si nadie usa la app en unos días, Supabase la pausa otra vez y vuelve R1. Solución: un aviso automático diario de Vercel a la base de datos. | `vercel.json` + `api/` | S | Bajo | ✅ Lote 1 (probado en local; Vercel lo activa al publicar en main) |
+| R5 | En el panel del competidor, la tarjeta principal tiene un hueco vacío de unos 340 px. Un brillo decorativo ocupa sitio en vez de quedarse detrás. | `/dashboard/fighter` → Inicio | S | Bajo | ✅ Lote 1 |
+| R6 | En Peso pone "-77 días para el pesaje", en rojo, cuando la fecha del pesaje ya pasó. | Mi Esquina → Peso | S | Bajo | ✅ Lote 1 |
+| R7 | **Aparece "IA" en textos que ve el usuario.** Por ejemplo "Coach IA" en la portada y en la página pública de Mi Esquina, "Pedir a la IA" en el temporizador y "Falta la clave de IA" en el Asesor. | Portada, `/esquina`, temporizador, Asesor, importar plan, panel admin y Creator Studio | S | Bajo | ✅ Lote 1 |
+| R8 | Si falla la conexión, los directorios públicos dicen "no hay peleadores/eventos/marcas" como si estuvieran vacíos, en vez de "no se ha podido cargar · Reintentar". | `/fighters`, `/eventos`, `/brands`, `/promotoras` | M | Bajo | ✅ Lote 1 |
 | R9 | **Faltan 6 migraciones en la base de datos.** Sin ellas, varias funciones no guardan: la marca del material (0034), la hora del pesaje (0035), las fotos del plan del entrenador (0037), los alimentos habituales (0039), los días y el músculo de las rutinas (0040) y el objetivo de calorías diario (0059). | Supabase | S | Bajo | 👤 ver lista al final |
 
 ## 🟡 Amarillo
@@ -46,6 +46,7 @@ Auditoría del 16-12-2026, hecha con las 8 cuentas demo a 375 px de ancho
 | A12 | **Lentitud en la primera carga.** El archivo principal pesa 887 KB porque lleva todos los textos en español **y** en inglés. Cargar solo el idioma activo lo aligera mucho. | Carga inicial | M | Medio | ⏳ |
 | A13 | Los datos demo llevan 99 días parados: los paneles demo dicen "Llevas 99 días sin registrar nada". La promotora no tiene ni un evento y el entrenador por su cuenta se llama "Prueba Entrenador". | Cuentas demo | S | Bajo | 👤 volver a ejecutar `node scripts/seed-demo-accounts.mjs` |
 | A14 | La **Tienda** aparece en el menú principal con "En preparación". | `/tienda` | — | — | 👤 decide: ¿la dejamos o la quitamos del menú hasta que tenga productos? |
+| A16 | El directorio de peleadores filtra solo por el país de tu conexión. Si no hay peleadores de ese país, el visitante ve "Sin resultados" (comprobado desde una conexión alemana). | `/fighters` | S | Bajo | ⏳ |
 | A15 | Decimales mezclados: "66.2 kg" junto a "63,5 kg". | Mi Esquina → Peso | S | Bajo | ⏳ |
 
 ## 🟢 Verde
@@ -72,8 +73,8 @@ Auditoría del 16-12-2026, hecha con las 8 cuentas demo a 375 px de ancho
 
 1. **Lote 1 · rojos:** R4, R5, R6, R7, R8
 2. **Lote 2 · amarillos de texto:** A1, A2, A3, A4, A5
-3. **Lote 3 · amarillos de pantalla:** A6, A7, A8, A9, A10
-4. **Lote 4:** A11, A15, V2, V5
+3. **Lote 3 · amarillos de pantalla:** A6, A7, A8, A9, A16
+4. **Lote 4:** A10, A11, A15, V2, V5
 5. **Lote 5 · rendimiento:** A12 (lo dejo para el final porque es el de más riesgo)
 
 ## Migraciones pendientes (las aplicas tú en Supabase → SQL Editor)

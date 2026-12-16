@@ -38,7 +38,7 @@ export default {
 
   mc_bx_err_gen: 'I could not build the session. Try again.',
   mc_bx_err_auth: 'You need to sign in for this.',
-  mc_bx_no_ai: 'The AI key is missing, so I cannot build the session yet. The Ring timer still works: you can set the rounds by hand.',
+  mc_bx_no_ai: 'The Advisor that builds your session will be available soon. The Ring timer still works: you can set the rounds by hand.',
   mc_bx_saved_local: 'Saved on this device. It will sync when you are back online.',
   mc_bx_local_only: 'These workouts live only on this device: migration 0057 has not been applied.',
 

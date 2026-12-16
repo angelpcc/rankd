@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import EmptyArt from '@/components/base/EmptyArt';
+import StateBlock from '@/components/base/StateBlock';
 import { SkeletonList } from '@/components/base/Skeleton';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -44,6 +45,9 @@ export default function PromotorasPage() {
   const navigate = useNavigate();
   const [rows, setRows] = useState<OrgRow[]>([]);
   const [loading, setLoading] = useState(true);
+  // Fallo de red ≠ directorio vacío (ver directorio de peleadores).
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [location, setLocation] = useState('');
@@ -53,11 +57,14 @@ export default function PromotorasPage() {
 
   useEffect(() => {
     const load = async () => {
-      const { data: orgs } = await supabase
+      setLoading(true);
+      setLoadError(false);
+      const { data: orgs, error: orgErr } = await supabase
         .from('organizations')
         .select('*')
         .eq('is_public', true)
         .order('created_at', { ascending: false });
+      if (orgErr) { setLoadError(true); setLoading(false); return; }
 
       if (!orgs || orgs.length === 0) { setRows([]); setLoading(false); return; }
 
@@ -82,7 +89,7 @@ export default function PromotorasPage() {
       setLoading(false);
     };
     load();
-  }, []);
+  }, [reloadKey]);
 
   const locations = useMemo(() => {
     const s = new Set<string>();
@@ -217,6 +224,8 @@ export default function PromotorasPage() {
         {/* Resultados */}
         {loading ? (
           <SkeletonList rows={5} />
+        ) : loadError ? (
+          <StateBlock variant="error" action={{ label: t('btn_retry'), onClick: () => setReloadKey((k) => k + 1) }} />
         ) : rows.length === 0 ? (
           <div className="rk-card text-center" style={{ padding: '64px 24px' }}>
             <div className="flex justify-center mb-5"><EmptyArt kind="people" size={112} /></div>

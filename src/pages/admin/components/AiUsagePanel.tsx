@@ -111,7 +111,7 @@ export default function AiUsagePanel({ showToast }: Props) {
     setSaving(false);
     if (error) { showToast('No se pudo guardar el tope', false); return; }
     setLimits(value);
-    showToast('Tope de IA actualizado ✓');
+    showToast('Tope del Asesor actualizado ✓');
   };
 
   const setUserOverride = async (userId: string, value: number | null) => {
@@ -182,7 +182,7 @@ export default function AiUsagePanel({ showToast }: Props) {
         <h3 className="rk-h3" style={{ fontSize: '1.2rem', color: '#fff' }}>CONTROL DE GASTO SIN ACTIVAR</h3>
         <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
           Ejecuta la migración <code className="text-yellow-300 font-mono text-xs">0012_ai_limits.sql</code> en Supabase.
-          Hasta entonces la IA no responde a nadie: es a propósito, para que no haya consumo sin contabilizar.
+          Hasta entonces el Asesor no responde a nadie: es a propósito, para que no haya consumo sin contabilizar.
         </p>
       </div>
     );
@@ -192,7 +192,7 @@ export default function AiUsagePanel({ showToast }: Props) {
     <div className="space-y-6 max-w-4xl">
       <div>
         <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
-          CONSUMO DE <span className="rk-red-glow">IA</span>
+          CONSUMO DEL <span className="rk-red-glow">ASESOR</span>
         </h1>
         <p className="text-zinc-400 text-sm mt-2">Gasto del mes en curso y tope por usuario. Ajústalo sin tocar código.</p>
       </div>
@@ -314,7 +314,7 @@ export default function AiUsagePanel({ showToast }: Props) {
         {stats.top.length === 0 ? (
           <div className="rk-card text-center" style={{ padding: '32px 20px', transform: 'none' }}>
             <i className="ri-sparkling-2-line text-3xl text-zinc-700"></i>
-            <p className="text-sm text-zinc-400 mt-3">Todavía no hay consumo de IA este mes.</p>
+            <p className="text-sm text-zinc-400 mt-3">Todavía no hay consumo del Asesor este mes.</p>
           </div>
         ) : (
           <div className="space-y-2">

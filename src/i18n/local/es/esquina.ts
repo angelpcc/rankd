@@ -1003,6 +1003,10 @@ export default {
   mc_w_to_goal: 'para el objetivo',
   mc_w_no_data: 'Sin datos',
   mc_w_to_weigh_days: 'días para el pesaje',
+  mc_w_weigh_past: 'Ya pasó',
+  mc_w_weigh_past_hint: 'pon la fecha del próximo',
+  mc_w_weigh_today: 'Hoy',
+  mc_w_weigh_today_hint: 'es el día del pesaje',
 
   // ── Planificador de corte de peso (solo competición) ──
   mc_wc_eyebrow: 'Hasta el pesaje',
@@ -1346,10 +1350,10 @@ export default {
   mc_sup_reminder_hint: 'Lo verás en tu agenda como recordatorio de esa franja.',
   mc_sup_today_title: 'Suplementos de hoy',
   mc_ng_log_title: 'Tu dieta, a diario',
-  mc_ng_log_head: 'Coach de',
+  mc_ng_log_head: 'Asesor de',
   mc_ng_log_head_2: 'nutrición',
   mc_ng_log_sub: 'Apunta lo que comes y pide al asesor que te planifique o ajuste la dieta según tu objetivo.',
-  mc_ng_coach_title: 'Coach de nutrición',
+  mc_ng_coach_title: 'Asesor de nutrición',
   mc_ng_coach_intro_pro: 'Cuéntame tu objetivo o pídeme un plan de comidas. Puedo ajustarlo si me dices qué quitar o reforzar.',
   mc_ng_coach_intro_hobby: 'Cuéntame qué quieres conseguir y te planteo comidas realistas, sin dietas imposibles.',
   mc_ng_sug_pro_1: 'Planifícame el día de hoy',
@@ -1794,7 +1798,7 @@ export default {
 
   // ── Coach IA ──
   mc_coach_eyebrow: 'Tu esquina inteligente',
-  mc_coach_training_title: 'Coach de',
+  mc_coach_training_title: 'Asesor de',
   mc_coach_training_title_2: 'entrenamiento',
   mc_coach_sub_pro: 'Planifica con un asistente que conoce tu récord, tu categoría, la fecha de tu combate y cómo te has sentido esta semana.',
   mc_coach_sub_hobby: 'Planifica con un asistente que conoce tu nivel y tu objetivo. Sin tecnicismos: te explica el porqué de cada cosa.',

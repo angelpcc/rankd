@@ -5,7 +5,7 @@
 export interface PromptTemplate { id: string; name: string; prompt: string }
 
 export const VIDEO_TEMPLATES: PromptTemplate[] = [
-  { id: 'mi-esquina', name: 'Promocionar Mi Esquina', prompt: 'Un vídeo corto mostrando cómo Mi Esquina funciona como entrenador personal 24/7: registrar un entreno, ver el progreso de peso y fuerza, y hablar con el Coach IA.' },
+  { id: 'mi-esquina', name: 'Promocionar Mi Esquina', prompt: 'Un vídeo corto mostrando cómo Mi Esquina funciona como entrenador personal 24/7: registrar un entreno, ver el progreso de peso y fuerza, y hablar con el Asesor.' },
   { id: 'oportunidad', name: 'Destacar oportunidad', prompt: 'Un vídeo anunciando que hay nuevas oportunidades de combate y colaboración publicadas por promotoras y marcas, con llamada a explorar el directorio.' },
   { id: 'transformacion', name: 'Transformación', prompt: 'Un vídeo mostrando la evolución de un peleador en RANKD: de sus primeros registros de peso y fuerza hasta su progreso actual.' },
   { id: 'dia-gym', name: 'Día en el gym', prompt: 'Un vídeo estilo "día en el gimnasio" mostrando cómo un peleador usa RANKD durante su sesión: temporizador, combos y registro de entreno.' },
@@ -13,7 +13,7 @@ export const VIDEO_TEMPLATES: PromptTemplate[] = [
 ];
 
 export const PUBLICATION_TEMPLATES: PromptTemplate[] = [
-  { id: 'esquina-showcase', name: 'Mi Esquina Showcase', prompt: 'Una publicación mostrando todo lo que ofrece Mi Esquina: diario de entrenos, peso, fuerza, nutrición y Coach IA en un solo sitio.' },
+  { id: 'esquina-showcase', name: 'Mi Esquina Showcase', prompt: 'Una publicación mostrando todo lo que ofrece Mi Esquina: diario de entrenos, peso, fuerza, nutrición y un Asesor personal en un solo sitio.' },
   { id: 'oportunidades-alert', name: 'Oportunidades Alert', prompt: 'Una publicación anunciando que hay nuevas oportunidades activas: combates, castings y colaboraciones con fecha límite.' },
   { id: 'fighter-feature', name: 'Fighter Feature', prompt: 'Una publicación destacando a un peleador de la plataforma: su disciplina, categoría y récord.' },
   { id: 'motivational', name: 'Motivacional', prompt: 'Una publicación motivadora sobre disciplina y constancia en el entrenamiento, con la voz de RANKD.' },

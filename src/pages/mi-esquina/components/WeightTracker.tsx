@@ -512,11 +512,20 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
 
         <div className="rk-card" style={{ padding: 14, background: 'var(--s-2)' }}>
           <p className="text-[10px] text-zinc-500 uppercase tracking-wider">{weighInDate ? t('mc_fp_weigh_in') : t('mc_w_records')}</p>
-          <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, lineHeight: 1, marginTop: 4, color: daysToWeighIn !== null ? '#E10600' : '#fff' }}>
-            {weighInDate ? (daysToWeighIn !== null ? daysToWeighIn : t('mc_w_no_data')) : weights.length}
+          {/* Con el pesaje ya pasado no se cuenta hacia atrás ("-77 días"): se
+              dice que pasó y se pide la fecha del siguiente. */}
+          <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, lineHeight: 1, marginTop: 4, color: daysToWeighIn !== null && daysToWeighIn >= 0 ? '#E10600' : '#fff' }}>
+            {!weighInDate ? weights.length
+              : daysToWeighIn === null ? t('mc_w_no_data')
+              : daysToWeighIn < 0 ? t('mc_w_weigh_past')
+              : daysToWeighIn === 0 ? t('mc_w_weigh_today')
+              : daysToWeighIn}
           </p>
           <p className="text-[10px] text-zinc-600 mt-0.5">
-            {weighInDate ? t('mc_w_to_weigh_days') : t('mc_w_weigh_ins')}
+            {!weighInDate ? t('mc_w_weigh_ins')
+              : daysToWeighIn !== null && daysToWeighIn < 0 ? t('mc_w_weigh_past_hint')
+              : daysToWeighIn === 0 ? t('mc_w_weigh_today_hint')
+              : t('mc_w_to_weigh_days')}
           </p>
         </div>
       </div>

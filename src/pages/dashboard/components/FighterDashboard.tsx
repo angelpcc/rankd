@@ -378,10 +378,13 @@ export default function FighterDashboard({ profile }: Props) {
                   fondo cinematográfico con brillo rojo. Card primaria: 1 por
                   pantalla; el resto del overview queda como .rk-card. */}
               <div className="card-primary relative overflow-hidden anim-fade-up" style={{ padding: 0 }}>
-                {/* Fondo diseñado del sistema (sin foto): degradado + glow rojo */}
-                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(10,10,11,0.9) 0%, rgba(10,10,11,0.7) 55%, rgba(10,10,11,0.92) 100%)' }} />
-                <div className="rk-glow-red" style={{ width: 340, height: 340, top: -160, right: -80, borderRadius: '50%' }} />
-                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(225,6,0,0.10) 0%, transparent 42%)' }} />
+                {/* Fondo diseñado del sistema (sin foto): degradado + glow rojo.
+                    `position: absolute` va en línea a propósito: la regla global
+                    `.card-primary > *` los vuelve `relative`, y entonces el
+                    brillo de 340 px ocupaba sitio y abría un hueco enorme. */}
+                <div className="inset-0 pointer-events-none" style={{ position: 'absolute', zIndex: 0, background: 'linear-gradient(115deg, rgba(10,10,11,0.9) 0%, rgba(10,10,11,0.7) 55%, rgba(10,10,11,0.92) 100%)' }} />
+                <div className="rk-glow-red" style={{ position: 'absolute', zIndex: 0, width: 340, height: 340, top: -160, right: -80, borderRadius: '50%' }} />
+                <div className="inset-0 pointer-events-none" style={{ position: 'absolute', zIndex: 0, background: 'linear-gradient(115deg, rgba(225,6,0,0.10) 0%, transparent 42%)' }} />
                 <div className="relative flex items-center gap-4 sm:gap-5 p-5 sm:p-7">
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="" className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover object-top border-2 border-red-500/40 flex-shrink-0" style={{ boxShadow: '0 10px 40px rgba(225,6,0,0.28)' }} />

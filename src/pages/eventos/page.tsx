@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import Navbar from '@/pages/home/components/Navbar';
 import Footer from '@/pages/home/components/Footer';
 import Reveal from '@/components/base/Reveal';
+import StateBlock from '@/components/base/StateBlock';
 
 interface EventWithOrg extends OrgEvent {
   org?: Pick<Profile, 'id' | 'full_name' | 'avatar_url' | 'user_type' | 'verified'> | null;
@@ -73,6 +74,9 @@ export default function EventosPage() {
   const { profile } = useAuth();
   const [events, setEvents] = useState<EventWithOrg[]>([]);
   const [loading, setLoading] = useState(true);
+  // Fallo de red ≠ cartelera vacía (ver directorio de peleadores).
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [filter, setFilter] = useState<TimeFilter>('upcoming');
   const [query, setQuery] = useState('');
   const [city, setCity] = useState('all');
@@ -81,10 +85,13 @@ export default function EventosPage() {
 
   useEffect(() => {
     const load = async () => {
-      const { data: evsRaw } = await supabase
+      setLoading(true);
+      setLoadError(false);
+      const { data: evsRaw, error: evErr } = await supabase
         .from('organization_events')
         .select('*')
         .order('event_date', { ascending: true });
+      if (evErr) { setLoadError(true); setLoading(false); return; }
 
       // Los borradores no salen en la cartelera pública. Se filtra en cliente
       // para no romper si la columna `status` aún no existe (degradación).
@@ -109,7 +116,7 @@ export default function EventosPage() {
       setLoading(false);
     };
     load();
-  }, []);
+  }, [reloadKey]);
 
   const { upcoming, past } = useMemo(() => {
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -231,6 +238,8 @@ export default function EventosPage() {
 
         {loading ? (
           <Skeletons />
+        ) : loadError ? (
+          <StateBlock variant="error" action={{ label: t('btn_retry'), onClick: () => setReloadKey((k) => k + 1) }} />
         ) : shown.length === 0 ? (
           <div className="rk-card text-center" style={{ padding: '64px 24px', transform: 'none' }}>
             <div className="w-20 h-20 mx-auto mb-5 flex items-center justify-center rounded-2xl bg-red-600/10 border border-red-500/25 anim-float">

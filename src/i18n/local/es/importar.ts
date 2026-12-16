@@ -42,7 +42,7 @@ export default {
 
   // Se dice a propósito: sin clave de IA la pantalla NO está a medias, lee el
   // texto igual con el lector del navegador. Si no se dijera, parecería rota.
-  mc_imp_no_ai: 'Sin IA configurada: se lee el texto igualmente.',
+  mc_imp_no_ai: 'La lectura automatizada llegará pronto: el texto se lee igualmente.',
 
   // Foto del documento. Solo con IA: leer una imagen no lo puede hacer el
   // navegador, así que el botón no se enseña si no hay clave configurada.
