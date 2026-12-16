@@ -15,11 +15,7 @@ function iso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/**
- * Tira de 7 días de la semana en curso (L→D). Hoy va en círculo punteado rojo;
- * los días pasados con actividad llevan un punto rojo debajo. Debajo, una línea
- * con el progreso de la semana en segmentos. Solo presentación.
- */
+/** Semana actual. El color marca hoy y el visto indica actividad registrada. */
 export default function WeekStrip({ activeDates, done, total, onDayClick }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'en' ? 'en-GB' : 'es-ES';
@@ -37,57 +33,35 @@ export default function WeekStrip({ activeDates, done, total, onDayClick }: Prop
   const todayISO = iso(new Date());
 
   return (
-    <div>
-      <div className="flex items-start justify-between gap-1">
+    <div className="rs-week">
+      <div className="rs-week-days">
         {days.map((d) => {
           const dISO = iso(d);
           const isToday = dISO === todayISO;
           const isPast = dISO < todayISO;
           const active = activeDates.has(dISO);
-          const numColor = isToday
-            ? 'var(--accent)'
-            : active
-              ? 'var(--t-1)'
-              : isPast
-                ? 'var(--t-3)'
-                : 'var(--t-2)';
           return (
             <button
               key={dISO}
               onClick={onDayClick ? () => onDayClick(dISO) : undefined}
-              className={`flex flex-col items-center gap-1.5 flex-1 min-w-0 ${onDayClick ? 'cursor-pointer' : 'cursor-default'}`}
+              aria-current={isToday ? 'date' : undefined}
+              aria-label={d.toLocaleDateString(locale, { dateStyle: 'full' })}
+              data-past={isPast}
+              data-active={active}
             >
-              <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--t-3)' }}>
-                {d.toLocaleDateString(locale, { weekday: 'narrow' })}
-              </span>
-              <span
-                className="flex items-center justify-center"
-                style={{
-                  fontFamily: "'Bebas Neue', sans-serif",
-                  fontSize: 18,
-                  lineHeight: 1,
-                  width: 30,
-                  height: 30,
-                  borderRadius: '50%',
-                  color: numColor,
-                  // Hoy entrenado pasa de discontinuo a continuo: el día ya
-                  // está hecho, y antes se quedaba igual que si no.
-                  border: isToday ? `2px ${active ? 'solid' : 'dashed'} var(--accent)` : '2px solid transparent',
-                }}
-              >
-                {d.getDate()}
-              </span>
-              <span style={{ width: 4, height: 4, borderRadius: '50%', background: (isPast || isToday) && active ? 'var(--accent)' : 'transparent' }} />
+              <span>{d.toLocaleDateString(locale, { weekday: 'short' }).replace('.', '')}</span>
+              <strong>{d.getDate()}</strong>
+              {(isPast || isToday) && active && <i aria-hidden className="ri-check-line" />}
             </button>
           );
         })}
       </div>
 
-      <div className="mt-3">
-        <p className="mb-1.5" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 13, color: 'var(--t-2)' }}>
+      <div className="rs-week-progress">
+        <p>
           {t('mc_week_completed', { done, total })}
         </p>
-        <SegmentedProgress total={total} done={done} />
+        <SegmentedProgress total={total} done={done} height={5} />
       </div>
     </div>
   );

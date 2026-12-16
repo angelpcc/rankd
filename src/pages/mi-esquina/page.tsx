@@ -1,3 +1,5 @@
+import '@/design-system/ringside.css';
+import './resumen.css';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -289,7 +291,7 @@ export default function MiEsquinaPage() {
   const inicial = (firstName || '?').trim().charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-screen text-white rk-screen-bg">
+    <div className={`min-h-screen text-white rk-screen-bg${activeSection === 'resumen' ? ' ringside rs-corner' : ''}`}>
       {/* ── Barra superior ──
           v4: el logo y "Mi Esquina" a la izquierda, las acciones a la derecha.
           Antes "Mi Esquina" iba centrado en mayúsculas y competía con el logo de
@@ -473,27 +475,31 @@ export default function MiEsquinaPage() {
 
           {/* ══════════ RESUMEN ══════════ */}
           {activeSection === 'resumen' && (
-            // ── EL RESUMEN COMO PANEL ──
-            //
-            // En el ordenador era UNA columna de 768 px dentro de un hueco de
-            // ~1.160: media pantalla vacía, y todo lo importante apilado hacia
-            // abajo. Ahora a partir de 1280 px se parte en dos: lo de HOY a la
-            // izquierda (lo que se mira primero) y los números y el plan a la
-            // derecha, pegados arriba mientras bajas.
-            //
-            // En el móvil NO cambia nada, y a propósito: los bloques van en el
-            // MISMO orden de siempre dentro del HTML y solo la rejilla del
-            // escritorio los recoloca. Se tocó el orden del móvil una vez y el
-            // usuario lo rechazó.
-            <div className="rk-resumen rk-blocks rk-stagger">
+            <div className="rk-resumen">
               {/* Saludo contextual: cambia con la hora y con la racha */}
               <div className="rk-res-saludo">
                 <GreetingLine name={firstName} streak={stats.streak} totalSessions={stats.total} isHobby={isHobby} />
               </div>
 
-              <div className="rk-res-main rk-blocks">
+              <div className="rk-res-main">
+              {/* Semana y acción de hoy antes de los recordatorios. */}
+              <Reveal>
+                <WeekStrip activeDates={stats.weekActiveDates} done={stats.week} total={4}
+                  onDayClick={() => go('agenda', 'plan')} />
+              </Reveal>
+
+              {/* HOY / tu siguiente acción — el elemento principal, con su CTA */}
+              <Reveal delay={80}>
+                <TodayCard profile={profile} mode={mode} refreshKey={refreshKey}
+                  onStart={() => go('agenda', 'plan')}
+                  onCreatePlan={() => go('asesor', 'plan')}
+                  onLogWeight={() => go('peso')}
+                  onGoStrength={() => go('fuerza', 'registrar')}
+                  onLogToday={(kind) => go('actividad', undefined, todayISO(), kind)} />
+              </Reveal>
+
               {/* Alertas condicionales (se ocultan solas si no aplican) */}
-              <div className="rk-stack">
+              <div className="rk-stack rs-reminders">
                 {!isHobby && <DocumentExpiryAlert profile={profile} onOpen={() => go('ring', 'documentos')} />}
                 <GearReplacementAlert profile={profile} onOpen={() => navigate('/dashboard?tab=material')} />
                 {/* Avisos derivados de datos reales; cada uno se puede posponer
@@ -511,33 +517,12 @@ export default function MiEsquinaPage() {
                 />
               </div>
 
-              {/* Tira de semana. Va ARRIBA, como estaba antes: lo primero que
-                  se quiere ver al entrar es cómo va la semana, no la acción
-                  suelta. Se probó al revés y el usuario lo rechazó. */}
-              <Reveal>
-                <div className="rk-card" style={{ padding: 18 }}>
-                  <WeekStrip activeDates={stats.weekActiveDates} done={stats.week} total={4}
-                    onDayClick={() => go('agenda', 'plan')} />
-                  {/* v4: la racha ya va en el saludo y en el menú; aquí se repetía. */}
-                </div>
-              </Reveal>
-
-              {/* HOY / tu siguiente acción — el elemento principal, con su CTA */}
-              <Reveal delay={80}>
-                <TodayCard profile={profile} mode={mode} refreshKey={refreshKey}
-                  onStart={() => go('agenda', 'plan')}
-                  onCreatePlan={() => go('asesor', 'plan')}
-                  onLogWeight={() => go('peso')}
-                  onGoStrength={() => go('fuerza', 'registrar')}
-                  onLogToday={(kind) => go('actividad', undefined, todayISO(), kind)} />
-              </Reveal>
-
               </div>
 
               {/* ── LATERAL: los números y el plan ── */}
               <div className="rk-res-lado rk-blocks">
-              {/* Métricas 2×2 — a la vista, no detrás de un desplegable */}
-              <Reveal delay={160}>
+              {/* Métricas — a la vista, no detrás de un desplegable */}
+              <Reveal delay={80}>
                 <SummaryMetrics profile={profile}
                   onOpenWeight={() => go('peso')}
                   onOpenNutrition={() => go('nutricion')}
@@ -545,7 +530,7 @@ export default function MiEsquinaPage() {
               </Reveal>
 
               {/* Plan activo */}
-              <Reveal delay={200}>
+              <Reveal delay={100}>
                 <SummaryAiLine profile={profile} onOpen={() => go('asesor', 'plan')} />
               </Reveal>
 
@@ -554,7 +539,7 @@ export default function MiEsquinaPage() {
 
               {/* Próxima pelea (PRO; el componente devuelve null si no hay combate) */}
               {!isHobby && (
-                <Reveal delay={240}>
+                <Reveal delay={120}>
                   <FightPrep profile={profile} onOpenCalendar={() => go('agenda', 'plan')} />
                 </Reveal>
               )}
