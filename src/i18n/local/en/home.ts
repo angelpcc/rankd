@@ -1,4 +1,8 @@
 export default {
+  photo_saco: 'Athlete training on a heavy bag in a sunlit gym',
+  photo_vendas: 'Close-up of a hand being wrapped before training',
+  photo_barra: 'Gloved hand gripping a barbell',
+
   // Hero
   hero_eyebrow: 'Combat sports',
   hero_headline_1: 'Your place',

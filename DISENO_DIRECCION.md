@@ -55,3 +55,18 @@ El toque hunde el control, el foco por teclado dibuja un contorno visible y el p
 | Legal, privacidad y página ausente | Columna corta de lectura, títulos escalonados y salida clara a la navegación. |
 
 Las funciones de guardado de borradores, recomendaciones, nuevos ejercicios y avisos automáticos requieren trabajo de datos por separado. Esta propuesta respeta las rutas, las reglas de acceso y el origen de los datos. Antes de extender el estilo, comparar las seis vistas con la versión anterior y aprobar la dirección. Después, repetir capturas, compilación y comprobación de tipos por bloque.
+
+## Fotografía de entrenamiento
+
+Se sirven desde `public/images` en WebP de 480 y 1200 píxeles de ancho. Las tres fotografías se distribuyen bajo la [licencia de Unsplash](https://unsplash.com/license).
+
+- [Saco, de i yunmai](https://unsplash.com/photos/man-kicking-the-heavy-bag-Jus9GbnqhYQ)
+- [Vendas, de Daniel Lloyd Blunk-Fernández](https://unsplash.com/photos/person-with-white-bandage-on-hand-mRWfY_CgDBw)
+- [Barra, de Victor Freitas](https://unsplash.com/photos/man-holding-black-barbell-hOuJYX2K5DA)
+
+### Referencias de interacción
+
+- [Runna](https://support.runna.com/en/articles/10137793-how-to-use-your-training-calendar) para alternar las vistas sin perder la fecha elegida.
+- [Hevy](https://www.hevyapp.com/features/muscle-group-workout-chart/) para leer el trabajo por zonas de un vistazo.
+- [MacroFactor](https://help.macrofactorapp.com/en/articles/215-how-to-log-food-in-macrofactor) para acercar el registro al resumen de hoy.
+- [WHOOP](https://www.whoop.com/us/en/thelocker/whoop-unveils-the-new-whoop-coach-powered-by-openai/) para organizar las preguntas del asesor alrededor del entrenamiento.

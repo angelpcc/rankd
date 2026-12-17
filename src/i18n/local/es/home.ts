@@ -1,4 +1,8 @@
 export default {
+  photo_saco: 'Deportista entrenando con el saco a contraluz',
+  photo_vendas: 'Detalle del vendaje de una mano antes de entrenar',
+  photo_barra: 'Mano enguantada agarrando la barra de pesas',
+
   // Hero
   hero_eyebrow: 'Deportes de combate',
   hero_headline_1: 'Tu sitio',
