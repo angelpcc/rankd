@@ -1,14 +1,18 @@
 import { StrictMode } from 'react'
-import './i18n'
+import { i18nReady } from './i18n'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// Con el español no espera nada (va incluido). Con el inglés espera a su
+// archivo de textos, para no pintar la primera pantalla en el idioma equivocado.
+i18nReady.then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+})
 
 // ── Después de publicar una versión nueva ──
 //

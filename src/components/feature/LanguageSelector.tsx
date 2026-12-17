@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { loadLanguage } from '@/i18n';
 
 interface Props {
   scrolled?: boolean;
@@ -9,8 +10,10 @@ export default function LanguageSelector({ scrolled = false, dark = false }: Pro
   const { i18n } = useTranslation();
   const currentLang = i18n.language?.startsWith('es') ? 'es' : 'en';
 
-  const toggle = () => {
+  const toggle = async () => {
     const next = currentLang === 'es' ? 'en' : 'es';
+    // El inglés no va en el archivo principal: se descarga antes de cambiar.
+    await loadLanguage(next).catch(() => { /* sin red: i18next tira del español */ });
     i18n.changeLanguage(next);
   };
 
