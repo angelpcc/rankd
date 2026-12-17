@@ -42,6 +42,12 @@ export default function Benefits() {
               <a key={b.t} href={b.href} onClick={(e) => { e.preventDefault(); navigate(b.href); }}
                 className={`reveal reveal-delay-${Math.min(i + 1, 4)} rk-card group ben-card ${i === 0 ? 'ben-feature' : ''}`}
                 style={{ display: 'flex', flexDirection: 'column', padding: '26px 24px', borderRadius: 18, textDecoration: 'none', cursor: 'pointer', height: '100%', position: 'relative', overflow: 'hidden' }}>
+                {i === 0 && (
+                  <span className="rk-home-training">
+                    <img loading="lazy" src="/images/correr-2.webp" alt={t('ben_corner_alt')} width={542} height={900} />
+                    <span className="rs-stripes" aria-hidden />
+                  </span>
+                )}
                 <span style={{ position: 'absolute', top: 0, left: 0, width: '38%', height: 3, background: b.accent }} />
                 <div style={{ width: 48, height: 48, borderRadius: 13, background: `${b.accent}16`, border: `1px solid ${b.accent}3a`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 18 }}>
                   <i className={b.icon} style={{ color: b.accent, fontSize: 23 }} />

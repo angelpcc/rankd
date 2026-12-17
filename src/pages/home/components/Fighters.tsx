@@ -8,8 +8,10 @@ import SectionHead from '@/components/base/SectionHead';
 
 interface FighterWithProfile { fighter: Fighter; profile: Profile; }
 
-const disciplineLabels: Record<string, string> = { boxing: 'Boxeo', mma: 'MMA', kickboxing: 'Kickboxing', muay_thai: 'Muay Thai', wrestling: 'Wrestling', bjj: 'BJJ', other: 'Otro' };
-const disciplineColors: Record<string, string> = { boxing: '#E10600', mma: '#f97316', kickboxing: '#C9A84C', muay_thai: '#ef4444', wrestling: '#8b5cf6', bjj: '#3b82f6', other: '#6b7280' };
+const disciplineLabels: Record<string, string> = {
+  boxing: 'disc_boxing', mma: 'disc_mma', kickboxing: 'disc_kickboxing', muay_thai: 'disc_muay_thai',
+  wrestling: 'disc_wrestling', bjj: 'disc_bjj', other: 'disc_other',
+};
 
 export default function Fighters() {
   const [active, setActive] = useState('Todos');
@@ -40,10 +42,10 @@ export default function Fighters() {
   }, []);
 
   const disciplines = [
-    { key: 'Todos', label: 'Todos' },
-    { key: 'boxing', label: 'Boxeo' },
-    { key: 'mma', label: 'MMA' },
-    { key: 'kickboxing', label: 'Kickboxing' },
+    { key: 'Todos', label: t('fighters_filter_all') },
+    { key: 'boxing', label: t('disc_boxing') },
+    { key: 'mma', label: t('disc_mma') },
+    { key: 'kickboxing', label: t('disc_kickboxing') },
   ];
   // v4: cuatro, en una fila. Seis en dos filas de tres eran 1.300 px de fichas
   // en la portada; el directorio completo está a un clic.
@@ -52,8 +54,9 @@ export default function Fighters() {
   if (loading) {
     return (
       <section id="fighters" style={{ padding: 'var(--sp-section) 0', background: 'var(--rk-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ width: 32, height: 32, border: '2px solid #E10600', borderTop: '2px solid transparent', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-        <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+        <div className="rs-wrap rk-home-loading" role="status" aria-label={t('fighters_dir_loading')}>
+          <span /><span /><span /><span />
+        </div>
       </section>
     );
   }
@@ -80,11 +83,12 @@ export default function Fighters() {
               return (
                 <button
                   key={d.key}
+                  aria-pressed={on}
                   onClick={() => setActive(d.key)}
                   style={{
                     fontFamily: "'Barlow Condensed', sans-serif", fontSize: '0.82rem', fontWeight: 700,
-                    letterSpacing: '0.18em', textTransform: 'uppercase',
-                    padding: '0.6rem 1.3rem', borderRadius: 100, cursor: 'pointer',
+                    letterSpacing: '0.06em', textTransform: 'uppercase',
+                    padding: '0.65rem 0.75rem', borderRadius: 8, cursor: 'pointer',
                     color: on ? '#fff' : 'var(--rk-text-3)',
                     background: on ? 'var(--rk-red)' : 'rgba(255,255,255,0.035)',
                     border: `1px solid ${on ? 'var(--rk-red)' : 'rgba(255,255,255,0.1)'}`,
@@ -111,51 +115,30 @@ export default function Fighters() {
         ) : (
           <div className="ftr-grid rk-carrusel-m" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
             {filtered.map(({ fighter, profile }, i) => {
-              const color = disciplineColors[fighter.discipline || 'other'] || '#6b7280';
               const initials = (profile.full_name || 'F').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
               const total = fighter.wins + fighter.losses + fighter.draws;
               const rate = total > 0 ? Math.round((fighter.wins / total) * 100) : null;
               return (
-                <Reveal key={fighter.id} delay={i * 90} variant="scale">
+                <Reveal key={fighter.id} delay={i * 40} variant="scale">
                   <article
                     onClick={() => navigate(`/fighter/${fighter.id}`)}
                     className="rk-card"
                     style={{ overflow: 'hidden', cursor: 'pointer', height: '100%', display: 'flex', flexDirection: 'column' }}
                   >
-                    {/* Retrato */}
-                    <div className="rk-img-wrap rk-img-treat" style={{ position: 'relative', height: 268, background: 'linear-gradient(160deg, #141414, #0a0a0a)', overflow: 'hidden' }}>
+                    <div className="rk-home-fighter">
                       {profile.avatar_url ? (
-                        <img src={profile.avatar_url} alt={profile.full_name || ''} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }} />
+                        <img loading="lazy" src={profile.avatar_url} alt={profile.full_name || ''} />
                       ) : (
-                        <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 76, color: 'rgba(255,255,255,0.07)' }}>{initials}</span>
-                        </div>
+                        <span className="rs-initials" aria-hidden>{initials.replace(/["“”«»]/g, '')}</span>
                       )}
-
-                      {/* Disciplina */}
-                      {fighter.discipline && (
-                        <span style={{ position: 'absolute', top: 13, left: 13, zIndex: 3, fontFamily: "'Barlow Condensed', sans-serif", fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#fff', background: color, padding: '0.3rem 0.7rem', borderRadius: 5 }}>
-                          {disciplineLabels[fighter.discipline]}
-                        </span>
-                      )}
-
-                      {/* Disponibilidad */}
-                      <span style={{ position: 'absolute', top: 13, right: 13, zIndex: 3, display: 'flex', alignItems: 'center', gap: 6, fontFamily: "'Barlow Condensed', sans-serif", fontSize: '0.7rem', letterSpacing: '0.1em', color: fighter.is_available ? '#4ade80' : 'rgba(255,255,255,0.5)', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(10px)', padding: '0.3rem 0.65rem', borderRadius: 100, border: `1px solid ${fighter.is_available ? 'rgba(74,222,128,0.3)' : 'rgba(255,255,255,0.12)'}` }}>
-                          <span style={{ width: 5, height: 5, borderRadius: '50%', background: fighter.is_available ? '#4ade80' : 'rgba(255,255,255,0.4)' }} />
-                          {fighter.is_available ? t('fighters_home_available') : t('fighters_home_not_available')}
-                      </span>
-
-                      {/* Nombre sobre la foto */}
-                      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3, padding: '0 17px 15px' }}>
-                        <h3 className="rk-h3" style={{ margin: 0, color: '#fff', fontSize: '1.42rem', textShadow: '0 2px 20px rgba(0,0,0,0.9)' }}>
-                          {profile.full_name || 'Peleador'}
-                        </h3>
-                        {fighter.nickname && (
-                          <p style={{ margin: '3px 0 0', fontFamily: "'Barlow Condensed', sans-serif", fontStyle: 'italic', fontSize: '0.86rem', color: color, textShadow: '0 2px 12px rgba(0,0,0,0.9)' }}>
-                            «{fighter.nickname}»
-                          </p>
-                        )}
+                      <div>
+                        {fighter.discipline && <span>{t(disciplineLabels[fighter.discipline] || 'disc_other')}</span>}
+                        <h3>{profile.full_name || t('fd_fighter_fallback')}</h3>
+                        {fighter.nickname && <p>«{fighter.nickname}»</p>}
                       </div>
+                      <span className="rk-home-status" data-available={fighter.is_available}>
+                        {fighter.is_available ? t('fighters_home_available') : t('fighters_home_not_available')}
+                      </span>
                     </div>
 
                     {/* Datos */}
@@ -169,7 +152,7 @@ export default function Fighters() {
                         </span>
                         {rate !== null && (
                           <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '0.95rem', letterSpacing: '0.08em', color: 'var(--rk-gold)', flexShrink: 0 }}>
-                            {rate}% VICTORIAS
+                            {rate}% {t('fighters_wins')}
                           </span>
                         )}
                       </div>
@@ -177,14 +160,14 @@ export default function Fighters() {
                       {/* Récord */}
                       <div style={{ display: 'flex', alignItems: 'stretch', borderTop: '1px solid rgba(255,255,255,0.07)', paddingTop: 12, gap: 0 }}>
                         {[
-                          { v: fighter.wins, l: t('fighters_wins'), c: '#4ade80' },
-                          { v: fighter.losses, l: t('fighters_losses'), c: '#f87171' },
-                          { v: fighter.draws, l: 'Emp', c: '#fbbf24' },
-                          { v: fighter.kos, l: 'KO', c: '#fb923c' },
+                          { v: fighter.wins, l: t('rec_wins') },
+                          { v: fighter.losses, l: t('rec_losses') },
+                          { v: fighter.draws, l: t('rec_draws') },
+                          { v: fighter.kos, l: t('rec_kos') },
                         ].map((s, idx) => (
                           <div key={s.l} style={{ flex: 1, textAlign: 'center', borderLeft: idx === 0 ? 'none' : '1px solid rgba(255,255,255,0.06)' }}>
-                            <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '1.5rem', lineHeight: 1, color: s.c }}>{s.v}</div>
-                            <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '0.62rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--rk-text-3)', marginTop: 3 }}>{s.l}</div>
+                            <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '1.5rem', lineHeight: 1, color: 'var(--rs-white)' }}>{s.v}</div>
+                            <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '0.75rem', letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--rs-muted)', marginTop: 3 }}>{s.l}</div>
                           </div>
                         ))}
                       </div>

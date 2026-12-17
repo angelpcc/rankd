@@ -181,3 +181,49 @@
   .rk-poster-sports li + li::before { position: absolute; left: -5px; top: 4px; }
   .rk-poster-sports li:nth-child(4)::before { display: none; }
 }
+.rk-home .rk-head--center .rk-head-eyebrow { justify-content: center; }
+.rk-home .rk-head-dash { opacity: 1; }
+.rk-home #fighters button[aria-pressed=false] { color: var(--rs-body) !important; }
+.rk-home .hiw-grid .rk-card > span:last-child, .rk-home .ben-card > span:last-child {
+  color: var(--rs-body) !important;
+}
+.rk-home :is(.hiw-grid,.ben-grid) .rk-card:hover > span:last-child { color: var(--rs-white) !important; }
+.rk-home-fighter {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  padding: 18px 17px 0;
+  overflow-wrap: anywhere;
+}
+.rk-home-fighter img { width: 56px; height: 64px; object-fit: cover; object-position: center top; border-radius: 8px; }
+.rk-home-fighter > div span { font: 700 13px/1.2 var(--rs-label); color: var(--rs-gold); text-transform: uppercase; letter-spacing: .12em; }
+.rk-home-fighter h3 { font: 400 26px/1.05 var(--rs-display); margin-top: 5px; }
+.rk-home-fighter p, .rk-home-status { font: 500 13px/1.4 var(--font-ui); color: var(--rs-body); }
+.rk-home-status { display: flex; align-items: center; gap: 7px; grid-column: 1/-1; }
+.rk-home-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--rs-muted); }
+.rk-home-status[data-available=true]::before { background: var(--rs-live); }
+.rk-home-loading { display: flex; gap: 16px; overflow: hidden; }
+.rk-home-loading span { min-width: 220px; flex: 1; height: 240px; border-radius: var(--rs-radius); background: var(--rs-panel); }
+@media (max-width: 639px) {
+  .rk-home .rk-carrusel-m { padding-inline: 20px; scroll-padding-inline: 20px; }
+}
+.rk-home .ben-feature { isolation: isolate; background: var(--rs-panel); }
+.rk-home .ben-feature > p { max-width: 60%; color: var(--rs-body) !important; }
+.rk-home-training {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  z-index: -1;
+  isolation: isolate;
+  mask-image: linear-gradient(90deg, transparent, black 62%);
+}
+.rk-home-training img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 32%; }
+.rk-home-training .rs-stripes { width: 35%; left: 48%; }
+@media (max-width: 640px) {
+  .rk-home .ben-feature > p { max-width: 80%; }
+  .rk-home-training { width: 68%; right: -14%; mask-image: linear-gradient(90deg, transparent 7%, black 70%), linear-gradient(0deg, transparent 25%, black 70%); mask-composite: intersect; }
+  .rk-home #fighters button[aria-pressed] { padding-inline: 8px !important; }
+}
