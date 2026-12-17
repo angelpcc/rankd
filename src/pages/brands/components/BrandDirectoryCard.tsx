@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { BrandWithItems } from '@/hooks/useBrands';
 import { trackBrandView, trackBrandWebsiteClick, trackBrandProductClick } from '@/lib/trackBrand';
+import { initialsOf } from '@/lib/initials';
 
 interface Props {
   brand: BrandWithItems;
@@ -48,12 +49,7 @@ const TYPE_CONFIG = {
 export default function BrandDirectoryCard({ brand, rating, seekingSponsor }: Props) {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const initials = brand.name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = initialsOf(brand.name);
 
   const type = brand.type || 'product';
   const cfg = TYPE_CONFIG[type] || TYPE_CONFIG.product;

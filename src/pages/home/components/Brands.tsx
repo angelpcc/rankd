@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useBrands } from '@/hooks/useBrands';
 import SectionHead from '@/components/base/SectionHead';
+import { initialsOf } from '@/lib/initials';
 
 export default function BrandsSection() {
   const navigate = useNavigate();
@@ -34,7 +35,7 @@ export default function BrandsSection() {
         ) : hasBrands ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
             {displayBrands.map((brand) => {
-              const initials = brand.name.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
+              const initials = initialsOf(brand.name);
               return (
                 <div key={brand.id}
                   className="group rounded-2xl overflow-hidden hover:-translate-y-0.5 transition-all duration-300"

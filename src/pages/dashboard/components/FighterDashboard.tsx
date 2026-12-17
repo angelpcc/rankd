@@ -14,6 +14,7 @@ import VerificationPanel from './VerificationPanel';
 import ProfileCompletionBanner from './ProfileCompletionBanner';
 import GearHub from '@/pages/mi-esquina/components/GearHub';
 import { useFighterCompletion } from '@/hooks/useProfileCompletion';
+import { initialsOf } from '@/lib/initials';
 
 interface Props { profile: Profile; }
 
@@ -259,7 +260,7 @@ export default function FighterDashboard({ profile }: Props) {
   }
 
   const isHobby = currentProfile.athlete_mode === 'hobby';
-  const initials = (fullName || profile.full_name || 'F').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+  const initials = initialsOf(fullName || profile.full_name, 'F');
   const totalFights = (parseInt(wins, 10) || 0) + (parseInt(losses, 10) || 0) + (parseInt(draws, 10) || 0);
   const winRate = totalFights > 0 ? Math.round(((parseInt(wins, 10) || 0) / totalFights) * 100) : null;
 

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase, Profile, Fighter } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { initialsOf } from '@/lib/initials';
 
 interface FighterWithProfile {
   fighter: Fighter;
@@ -244,7 +245,7 @@ export default function OrgFighterSearch({ showToast, onOpenMessages }: Props) {
       ) : (
         <div className="space-y-3">
           {filtered.map(({ fighter, profile }) => {
-            const initials = (profile.full_name || 'F').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+            const initials = initialsOf(profile.full_name, 'F');
             const discColor = disciplineColors[fighter.discipline || ''] || disciplineColors.other;
 
             return (

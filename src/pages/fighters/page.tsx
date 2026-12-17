@@ -10,6 +10,7 @@ import { useSEO } from '@/hooks/useSEO';
 import FighterCard from './components/FighterCard';
 import FightersFilters, { Filters } from './components/FightersFilters';
 import FeaturedFighters from './components/FeaturedFighters';
+import { initialsOf } from '@/lib/initials';
 
 interface FighterWithProfile {
   fighter: Fighter;
@@ -593,7 +594,7 @@ export default function FightersDirectoryPage() {
               ) : (
                 <div key={resultsKey} className="space-y-3">
                   {filtered.map(({ fighter, profile }) => {
-                    const initials = (profile.full_name || 'F').split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase();
+                    const initials = initialsOf(profile.full_name, 'F');
                     const socialCount = getSocialCount(profile);
                     return (
                       <article

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Conversation } from '@/hooks/useMessages';
+import { initialsOf } from '@/lib/initials';
 
 const userTypeLabelKeys: Record<string, string> = {
   fighter: 'msg_type_fighter',
@@ -71,7 +72,7 @@ export default function MessagesInbox({ conversations, activeConvoId, loading, o
     <div className="divide-y divide-zinc-800/60">
       {conversations.map((convo) => {
         const other = convo.other_user;
-        const initials = (other.full_name || 'U').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+        const initials = initialsOf(other.full_name, 'U');
         const isActive = convo.id === activeConvoId;
         const typeColor = userTypeColors[other.user_type] || 'bg-zinc-700 text-zinc-300';
         const typeLabel = userTypeLabelKeys[other.user_type] ? t(userTypeLabelKeys[other.user_type]) : other.user_type;

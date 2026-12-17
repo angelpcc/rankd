@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase, Profile } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { initialsOf } from '@/lib/initials';
 
 const orgTypeConfig: Record<string, { labelKey: string; icon: string; color: string; dashPath: string }> = {
   promoter: { labelKey: 'onb_type_promoter', icon: 'ri-trophy-line', color: 'text-red-400', dashPath: '/dashboard/org' },
@@ -42,7 +43,7 @@ export default function OrgOnboardingPage() {
   const [instagram, setInstagram] = useState('');
   const [twitter, setTwitter] = useState('');
 
-  const initials = (orgName || profile?.full_name || 'O').split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase();
+  const initials = initialsOf(orgName || profile?.full_name, 'O');
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

@@ -32,11 +32,11 @@ Auditoría del 16-12-2026, hecha con las 8 cuentas demo a 375 px de ancho
 
 | # | Qué pasa | Dónde | Esf. | Riesgo | Estado |
 |---|---|---|---|---|---|
-| A1 | Las iniciales copian la comilla del apodo. Con Marco "El Toro" Ruiz sale **M"**. Pasa en 18 sitios. | Paneles, directorios, mensajes | S | Bajo | ⏳ |
-| A2 | Oportunidades del competidor: sale "boxing" y "professional" en inglés, sin espacios ("perfil:boxing· Ligero"). | `/dashboard/fighter` → Oportunidades | S | Bajo | ⏳ |
-| A3 | "1 ALUMNOS" (no usa el singular). | `/club` → Resumen | S | Bajo | ⏳ |
-| A4 | El gimnasio ve "HOLA, CLUB": coge la primera palabra de "Club Boxeo Atlas". | `/club` con cuenta de gimnasio | S | Bajo | ⏳ |
-| A5 | Con la bandeja vacía, el club dice "aparecerán cuando aceptes una oportunidad", que no tiene sentido para un entrenador. | `/club` → Mensajes | S | Bajo | ⏳ |
+| A1 | Las iniciales copian la comilla del apodo. Con Marco "El Toro" Ruiz sale **M"**. Pasa en 18 sitios. | Paneles, directorios, mensajes | S | Bajo | ✅ Lote 2 |
+| A2 | Oportunidades del competidor: sale "boxing" y "professional" en inglés, sin espacios ("perfil:boxing· Ligero"). | `/dashboard/fighter` → Oportunidades | S | Bajo | ✅ Lote 2 |
+| A3 | "1 ALUMNOS" (no usa el singular). | `/club` → Resumen | S | Bajo | ✅ Lote 2 |
+| A4 | El gimnasio ve "HOLA, CLUB": coge la primera palabra de "Club Boxeo Atlas". | `/club` con cuenta de gimnasio | S | Bajo | ✅ Lote 2 |
+| A5 | Con la bandeja vacía, el club dice "aparecerán cuando aceptes una oportunidad", que no tiene sentido para un entrenador. | `/club` → Mensajes | S | Bajo | ✅ Lote 2 |
 | A6 | El aviso "Lleva RANKD en tu móvil" tapa la barra de navegación de abajo. También sale en la pantalla de login. | Todas las pantallas con barra inferior | S | Bajo | ⏳ |
 | A7 | La pestaña del navegador conserva el título de la página anterior. Por ejemplo, el error 404 se llama "Mi Esquina — Tu diario…". Lo mismo pasa en login, paneles y legales. | 404, `/auth`, `/dashboard`, legales | S | Bajo | ⏳ |
 | A8 | "Tu perfil está al 0%" en Ajustes del competidor, con el perfil relleno. Se refiere al perfil **físico** (altura, peso…). | `/dashboard/fighter` → Ajustes, Mi Esquina | S | Bajo | ⏳ |

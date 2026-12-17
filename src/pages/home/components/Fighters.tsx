@@ -5,6 +5,7 @@ import { supabase, Fighter, Profile } from '@/lib/supabase';
 import { MOCK_FIGHTERS, MOCK_PROFILES } from '@/mocks/data';
 import Reveal from '@/components/base/Reveal';
 import SectionHead from '@/components/base/SectionHead';
+import { initialsOf } from '@/lib/initials';
 
 interface FighterWithProfile { fighter: Fighter; profile: Profile; }
 
@@ -112,7 +113,7 @@ export default function Fighters() {
           <div className="ftr-grid rk-carrusel-m" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
             {filtered.map(({ fighter, profile }, i) => {
               const color = disciplineColors[fighter.discipline || 'other'] || '#6b7280';
-              const initials = (profile.full_name || 'F').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+              const initials = initialsOf(profile.full_name, 'F');
               const total = fighter.wins + fighter.losses + fighter.draws;
               const rate = total > 0 ? Math.round((fighter.wins / total) * 100) : null;
               return (

@@ -6,6 +6,7 @@ import { Profile } from '@/lib/supabase';
 import LanguageSelector from '@/components/feature/LanguageSelector';
 import NotificationBell from '@/components/feature/NotificationBell';
 import AdminJump from '@/components/feature/AdminJump';
+import { initialsOf } from '@/lib/initials';
 
 function RankdLogo() {
   return (
@@ -49,7 +50,7 @@ export default function DashboardNav({ profile }: Props) {
   };
 
   const role = roleConfig[profile.user_type] ?? roleConfig.promoter;
-  const initials = (profile.full_name || 'U').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+  const initials = initialsOf(profile.full_name, 'U');
 
   return (
     <nav className="fixed top-0 left-0 w-full z-50 bg-zinc-900 border-b border-zinc-800 rk-safe-top">

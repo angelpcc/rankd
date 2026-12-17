@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
+import { initialsOf } from '@/lib/initials';
 
 
 interface Props {
@@ -15,12 +16,7 @@ export default function AvatarUpload({ userId, currentAvatarUrl, displayName, on
   const [preview, setPreview] = useState<string | null>(currentAvatarUrl);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const initials = (displayName || 'F')
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = initialsOf(displayName, 'F');
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Message, Conversation } from '@/hooks/useMessages';
+import { initialsOf } from '@/lib/initials';
 
 interface Props {
   conversation: Conversation;
@@ -41,7 +42,7 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const other = conversation.other_user;
-  const initials = (other.full_name || 'U').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+  const initials = initialsOf(other.full_name, 'U');
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });

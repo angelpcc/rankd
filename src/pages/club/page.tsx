@@ -294,8 +294,13 @@ export default function ClubPage() {
                   {freelance ? t('cl_sum_eyebrow_own') : t('cl_sum_eyebrow')}
                   {!freelance && orgName ? ` · ${orgName}` : ''}
                 </p>
+                {/* La cuenta del gimnasio se llama como el club ("Club Boxeo
+                    Atlas"): su "nombre de pila" salía como "HOLA, CLUB". Para el
+                    gimnasio, el titular del espacio en vez del saludo. */}
                 <h1 className="rk-h1" style={{ margin: '4px 0 0', color: '#fff' }}>
-                  {t('cl_sum_welcome')}, <span className="rk-red-glow">{firstName.toUpperCase()}</span>
+                  {profile.user_type === 'gym'
+                    ? t('cl_sum_title')
+                    : <>{t('cl_sum_welcome')}, <span className="rk-red-glow">{firstName.toUpperCase()}</span></>}
                 </h1>
                 <p className="text-zinc-400 text-sm mt-2 max-w-md">{freelance ? t('cl_sum_sub_own') : t('cl_sum_sub')}</p>
               </div>
@@ -304,12 +309,12 @@ export default function ClubPage() {
                 <button onClick={() => setSection('roster')} className="rk-card text-left cursor-pointer" style={{ padding: '22px 18px' }}>
                   <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-red-600/10 border border-red-500/25 text-red-400 mb-3"><i className="ri-group-line text-lg" /></div>
                   <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(28px,5vw,40px)', lineHeight: 1, color: '#fff' }}>{stats.boxers}</p>
-                  <p className="text-[11px] text-zinc-400 mt-1 uppercase tracking-wider">{freelance ? t('cl_sum_students') : t('cl_sum_boxers')}</p>
+                  <p className="text-[11px] text-zinc-400 mt-1 uppercase tracking-wider">{freelance ? t('cl_sum_students', { count: stats.boxers }) : t('cl_sum_boxers', { count: stats.boxers })}</p>
                 </button>
                 <button onClick={() => setSection('plan')} className="rk-card text-left cursor-pointer" style={{ padding: '22px 18px' }}>
                   <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 mb-3"><i className="ri-calendar-todo-line text-lg" /></div>
                   <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(28px,5vw,40px)', lineHeight: 1, color: '#4ade80' }}>{stats.sessionsWeek}</p>
-                  <p className="text-[11px] text-zinc-400 mt-1 uppercase tracking-wider">{t('cl_sum_sessions_week')}</p>
+                  <p className="text-[11px] text-zinc-400 mt-1 uppercase tracking-wider">{t('cl_sum_sessions_week', { count: stats.sessionsWeek })}</p>
                 </button>
               </div>
 

@@ -1,5 +1,6 @@
 import { Profile, Fighter } from '@/lib/supabase';
 import VerifiedBadge from '@/components/base/VerifiedBadge';
+import { initialsOf } from '@/lib/initials';
 
 const disciplineLabels: Record<string, string> = {
   boxing: 'Boxeo', mma: 'MMA', kickboxing: 'Kickboxing',
@@ -25,7 +26,7 @@ interface Props {
 }
 
 export default function FighterProfileHero({ profile, fighter, views, onContact, canContact, onMessage, canMessage, startingChat }: Props) {
-  const initials = (profile.full_name || 'F').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+  const initials = initialsOf(profile.full_name, 'F');
   const totalFights = fighter ? fighter.wins + fighter.losses + fighter.draws : 0;
   const winRate = totalFights > 0 ? Math.round((fighter!.wins / totalFights) * 100) : null;
 
