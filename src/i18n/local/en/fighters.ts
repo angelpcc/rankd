@@ -1,6 +1,16 @@
 // Fighters directory: header, shortcuts and filters (R13-T5 block 11). Prefix fd_.
 export default {
   // Directory header
+  fd_photo_alt: 'A spotlit ring at a boxing event',
+  fd_profile: 'My profile',
+  fd_grid: 'Grid view',
+  fd_list: 'List view',
+  fd_find: 'Find fighters',
+  fd_registered: 'Profiles',
+  fd_active: 'Available',
+  fd_social_short: 'Most social',
+  fd_record_win: 'W',
+  fd_record_loss: 'L',
   fd_roster: 'The roster',
   fd_directory: 'Directory',
   fd_explore_by: 'Explore by',

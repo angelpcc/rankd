@@ -97,3 +97,15 @@
     scroll-behavior: auto !important;
   }
 }
+.rs-initials {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 64px;
+  border-radius: 8px;
+  text-transform: uppercase;
+  font: 400 31px/1 var(--rs-display);
+  color: var(--rs-white);
+  background: linear-gradient(110deg, transparent 67%, var(--rs-red) 67% 81%, transparent 81% 85%, var(--rs-red) 85% 89%, transparent 89%), var(--s-3);
+}

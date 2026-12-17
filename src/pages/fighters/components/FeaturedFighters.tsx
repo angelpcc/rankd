@@ -2,10 +2,8 @@ import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Fighter, Profile } from '@/lib/supabase';
-import PhotoCard from '@/components/base/PhotoCard';
 
-// Zona "Destacados" del directorio de peleadores: 3-4 perfiles a seguir en
-// cards grandes con foto (PhotoCard). Criterio con datos reales: verificados y
+// Destacados del directorio con foto o iniciales. Se priorizan verificados y
 // con mejor porcentaje de victorias primero, luego disponibles, más victorias
 // y recién llegados. Se oculta si hay pocos candidatos o si el usuario está
 // filtrando (entonces está buscando algo concreto, no descubriendo).
@@ -66,14 +64,9 @@ export default function FeaturedFighters({ items }: { items: Item[] }) {
   if (featured.length < 3) return null;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 pt-7">
-      <div className="flex items-center gap-3 mb-3">
-        <span className="rk-eyebrow">{t('fd_featured')}</span>
-        <span style={{ flex: '0 0 28px', height: 1, background: 'rgba(255,255,255,0.14)' }} />
-        <span className="text-xs text-zinc-500">{t('fd_featured_sub')}</span>
-      </div>
-
-      <div className="grid grid-flow-col auto-cols-[64%] sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-2 lg:grid-cols-4 gap-3 overflow-x-auto sm:overflow-visible snap-x rk-noscroll-x -mx-1 px-1">
+    <section className="rs-featured max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
+      <h2 className="rs-kicker">{t('fd_featured')}</h2>
+      <div className="rs-tickets">
         {featured.map(({ fighter, profile }, idx) => {
           const r = reasons.get(fighter.id) || { label: t('fd_reason_top'), cls: 'text-zinc-300 bg-white/[0.06] border-white/15' };
           const disc = fighter.discipline ? t(disciplineKey[fighter.discipline] || fighter.discipline) : '';
@@ -81,29 +74,29 @@ export default function FeaturedFighters({ items }: { items: Item[] }) {
           const subtitle = [disc, rec, fighter.kos ? `${fighter.kos} KO` : '']
             .filter(Boolean).join('  ·  ');
           return (
-            <div key={fighter.id} className="snap-start anim-fade-up" style={{ animationDelay: `${Math.min(idx * 0.06, 0.3)}s` }}>
-              <PhotoCard
-                image={profile.avatar_url || undefined}
-                objectPosition="center top"
-                icon="ri-boxing-line"
-                aspect="3 / 4"
-                onClick={() => navigate(`/fighter/${fighter.id}`)}
-                chips={
-                  <>
-                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${r.cls}`}>{r.label}</span>
-                    {fighter.is_available && !fighter.verified && (
-                      <span className="w-2 h-2 rounded-full bg-green-400 mt-1.5" aria-hidden />
-                    )}
-                  </>
-                }
-                title={(profile.full_name || t('fd_fighter_fallback')).toUpperCase()}
-                subtitle={subtitle}
-              />
-            </div>
+            <button type="button" className="rs-ticket" key={fighter.id}
+              style={{ animationDelay: `${idx * 40}ms` }}
+              onClick={() => navigate(`/fighter/${fighter.id}`)}>
+              <span className="rs-ticket-portrait">
+                {profile.avatar_url ? (
+                  <img src={profile.avatar_url} loading="lazy" alt={profile.full_name || t('fd_fighter_fallback')} />
+                ) : (
+                  <span className="rs-initials" aria-hidden>{(profile.full_name || t('fd_fighter_fallback')).split(' ').map(n => n[0]).join('').slice(0, 2).replace(/["“”«»]/g, '')}</span>
+                )}
+                {fighter.is_available && !fighter.verified && (
+                  <span className="rs-available" title={t('fc_available')}><span className="sr-only">{t('fc_available')}</span></span>
+                )}
+              </span>
+              <span className="rs-ticket-details">
+                <span className="rs-ticket-label">{r.label}</span>
+                <strong>{profile.full_name || t('fd_fighter_fallback')}</strong>
+                <span>{subtitle}</span>
+              </span>
+              <i className="ri-arrow-right-up-line" aria-hidden />
+            </button>
           );
         })}
       </div>
-      <style>{`.rk-noscroll-x::-webkit-scrollbar{display:none}.rk-noscroll-x{scrollbar-width:none}`}</style>
-    </div>
+    </section>
   );
 }

@@ -1,6 +1,16 @@
 // Directorio de peleadores: cabecera, atajos y filtros (R13-T5 bloque 11). Prefijo fd_.
 export default {
   // Cabecera del directorio
+  fd_photo_alt: 'Ring iluminado en una velada de boxeo',
+  fd_profile: 'Mi perfil',
+  fd_grid: 'Vista en cuadrícula',
+  fd_list: 'Vista en lista',
+  fd_find: 'Buscar peleadores',
+  fd_registered: 'Perfiles',
+  fd_active: 'Disponibles',
+  fd_social_short: 'Más redes',
+  fd_record_win: 'V',
+  fd_record_loss: 'D',
   fd_roster: 'El róster',
   fd_directory: 'Directorio',
   fd_explore_by: 'Explora por',
