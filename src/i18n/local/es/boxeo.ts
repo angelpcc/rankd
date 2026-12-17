@@ -38,7 +38,7 @@ export default {
 
   mc_bx_err_gen: 'No he podido montar la sesión. Prueba otra vez.',
   mc_bx_err_auth: 'Tienes que iniciar sesión para esto.',
-  mc_bx_no_ai: 'Falta la clave de IA, así que no puedo montarte la sesión todavía. El temporizador del Ring funciona igual: puedes configurar los asaltos a mano.',
+  mc_bx_no_ai: 'El Asesor que te monta la sesión estará disponible pronto. El temporizador del Ring funciona igual: puedes configurar los asaltos a mano.',
   mc_bx_saved_local: 'Guardado en este dispositivo. Se subirá cuando haya conexión.',
   mc_bx_local_only: 'Estos entrenos están solo en este dispositivo: falta aplicar la migración 0057.',
 

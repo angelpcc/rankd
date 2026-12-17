@@ -585,25 +585,18 @@ export default function SectionCoach({ section, profile, title, intro, suggestio
 
   if (notConfigured) {
     return (
-      <div className="rk-card relative overflow-hidden text-center" style={{ padding: '44px 26px' }}>
-        <div className="rk-glow-red" style={{ width: 220, height: 220, top: -90, right: -70, borderRadius: '50%' }} />
-        <div className="relative">
-          <div className={`w-16 h-16 mx-auto mb-5 flex items-center justify-center rounded-2xl ${a.bg} border ${a.border} anim-float`}>
-            <i className={`ri-sparkling-2-line text-3xl ${a.text}`}></i>
-          </div>
-          <span className={`inline-block text-[10px] font-bold uppercase tracking-[0.18em] px-2.5 py-1 rounded-full ${a.bg} ${a.text} mb-3`}>{t('mc_ai_soon')}</span>
-          <h3 className="rk-h3" style={{ fontSize: '1.3rem', color: '#fff' }}>{title.toUpperCase()}</h3>
-          <p className="text-sm text-zinc-400 mt-2.5 leading-relaxed max-w-sm mx-auto">{intro}</p>
-          <p className="text-xs text-zinc-500 mt-4 max-w-sm mx-auto leading-relaxed">
-            {t('mc_ai_soon_desc', { extra: canSavePlan ? t('mc_ai_soon_desc_save') : '' })}
-          </p>
-          <div className="flex flex-wrap gap-2 justify-center mt-5 opacity-60">
-            {suggestions.slice(0, 3).map((s) => (
-              <span key={s} className="text-xs text-zinc-500 bg-white/[0.03] border border-white/10 rounded-full px-3 py-1.5">{s}</span>
-            ))}
-          </div>
+      <section className="rk-card rs-coach-preview">
+        <div>
+          <span className="rs-kicker">{t('mc_ai_soon')}</span>
+          <h2>{title}</h2>
+          <p>{t('mc_ai_soon_desc', { extra: canSavePlan ? t('mc_ai_soon_desc_save') : '' })}</p>
         </div>
-      </div>
+        <ul>
+          {suggestions.slice(0, 3).map((question) => (
+            <li key={question}><i className="ri-chat-quote-line" aria-hidden />{question}</li>
+          ))}
+        </ul>
+      </section>
     );
   }
 
@@ -612,7 +605,7 @@ export default function SectionCoach({ section, profile, title, intro, suggestio
       {/* Cabecera: quién habla, qué sabe de ti y empezar de cero. */}
       <div className="px-4 sm:px-5 py-3 flex items-center gap-3 flex-shrink-0" style={{ borderBottom: '1px solid var(--line)' }}>
         <div className="w-10 h-10 flex items-center justify-center rounded-xl rk-ai-avatar flex-shrink-0">
-          <i className="ri-sparkling-2-fill text-lg"></i>
+          <i className="ri-boxing-line text-lg"></i>
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-semibold text-white truncate">{title}</h3>
@@ -621,7 +614,7 @@ export default function SectionCoach({ section, profile, title, intro, suggestio
           </p>
         </div>
         {messages.length > 0 && (
-          <button onClick={() => { setMessages([]); clearChat(profile.id, section); }}
+          <button aria-label={t('mc_ai_new_chat')} onClick={() => { setMessages([]); clearChat(profile.id, section); }}
             className="rk-nav-btn rk-press inline-flex items-center gap-1.5 text-xs flex-shrink-0" style={{ minHeight: 36, padding: '0 0.75rem' }}>
             <i className="ri-add-line" /><span className="hidden sm:inline">{t('mc_ai_new_chat')}</span>
           </button>
@@ -632,21 +625,16 @@ export default function SectionCoach({ section, profile, title, intro, suggestio
       <div className="rk-chat-wrap flex-1 min-h-0">
       <div ref={scrollRef} className={`h-full overflow-y-auto px-4 sm:px-6 py-5 space-y-5 ${messages.length > 0 ? 'rk-chat-abajo' : ''}`}>
         {messages.length === 0 ? (
-          // Bienvenida: quién es, qué sabe y cuatro preguntas para empezar.
-          // En tarjetas y no en pastillas: son preguntas enteras, y en pastilla
-          // se partían en dos líneas y quedaban rotas.
-          <div className="h-full flex flex-col items-center justify-center text-center px-1 anim-scale-in">
-            <div className="w-14 h-14 flex items-center justify-center rounded-2xl rk-ai-avatar mb-4">
-              <i className="ri-sparkling-2-fill text-2xl"></i>
-            </div>
-            <p className="text-xl sm:text-2xl font-bold text-white tracking-tight">{t('mc_ai_welcome')}</p>
-            <p className="text-sm mt-2 max-w-md leading-relaxed" style={{ color: 'var(--t-2)' }}>{intro}</p>
-            <div className="grid sm:grid-cols-2 gap-2 mt-6 w-full max-w-xl">
+          <div className="rs-chat-welcome">
+            <p className="rs-title">{t('mc_ai_welcome')}</p>
+            <p className="rs-deck">{intro}</p>
+            <div className="rs-prompts">
               {suggestions.map((s, i) => (
                 <button key={s} onClick={() => send(s)} disabled={sending}
-                  className="rk-chip rk-quick-tile !flex-row !items-center !gap-3 !p-3 disabled:opacity-50">
-                  <i className={`${['ri-restaurant-line', 'ri-boxing-line', 'ri-moon-line', 'ri-scales-2-line'][i % 4]} text-lg flex-shrink-0`} style={{ color: '#C4B5FD' }} />
+                  className="disabled:opacity-50">
+                  <i className={`${['ri-restaurant-line', 'ri-boxing-line', 'ri-moon-line', 'ri-scales-2-line'][i % 4]} text-lg flex-shrink-0`} style={{ color: 'var(--rs-highlight)' }} />
                   <span className="min-w-0 text-sm leading-snug" style={{ color: 'var(--t-1)' }}>{s}</span>
+                  <i aria-hidden className="ri-arrow-right-up-line" />
                 </button>
               ))}
             </div>
@@ -663,7 +651,7 @@ export default function SectionCoach({ section, profile, title, intro, suggestio
               <div key={i} className={`flex items-start gap-3 ${mio ? 'justify-end' : 'justify-start'} ${mio ? 'rk-msg-mine' : 'rk-msg-yours'}`}>
                 {!mio && (
                   <div className={`w-8 h-8 flex-shrink-0 rounded-lg hidden sm:flex items-center justify-center ${abre ? 'rk-ai-avatar' : 'opacity-0'}`}>
-                    <i className="ri-sparkling-2-fill text-sm" />
+                    <i className="ri-boxing-line text-sm" />
                   </div>
                 )}
                 <div className={`text-[15px] leading-relaxed ${mio
@@ -700,7 +688,7 @@ export default function SectionCoach({ section, profile, title, intro, suggestio
         {sending && !streaming && (
           <div className="flex items-start gap-3 justify-start rk-msg-yours">
             <div className="w-8 h-8 flex-shrink-0 rounded-lg flex items-center justify-center rk-ai-avatar">
-              <i className="ri-sparkling-2-fill text-sm" />
+              <i className="ri-boxing-line text-sm" />
             </div>
             <div className="pt-3 flex items-center gap-1.5">
               {[0, 1, 2].map((n) => <span key={n} className="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce" style={{ animationDelay: `${n * 0.15}s` }} />)}
@@ -744,7 +732,7 @@ export default function SectionCoach({ section, profile, title, intro, suggestio
         <div className="px-3 sm:px-4 pb-2 flex-shrink-0">
           <div className="rounded-2xl px-3.5 py-3" style={{ background: 'rgba(167,139,250,0.07)', border: '1px solid rgba(167,139,250,0.28)' }}>
             <p className="text-sm text-zinc-200 mb-2.5 flex items-start gap-2">
-              <i className="ri-calendar-check-line mt-0.5 flex-shrink-0" style={{ color: '#C4B5FD' }} />
+              <i className="ri-calendar-check-line mt-0.5 flex-shrink-0" style={{ color: 'var(--rs-highlight)' }} />
               <span className="min-w-0">{cambio}</span>
             </p>
             <div className="flex gap-2">
@@ -771,7 +759,7 @@ export default function SectionCoach({ section, profile, title, intro, suggestio
         <div className="px-3 sm:px-4 pb-2 flex-shrink-0">
           <div className="rounded-2xl px-3.5 py-3" style={{ background: 'rgba(167,139,250,0.07)', border: '1px solid rgba(167,139,250,0.28)' }}>
             <p className="text-sm text-zinc-200 mb-2.5 flex items-start gap-2">
-              <i className="ri-calendar-schedule-line mt-0.5 flex-shrink-0" style={{ color: '#C4B5FD' }} />
+              <i className="ri-calendar-schedule-line mt-0.5 flex-shrink-0" style={{ color: 'var(--rs-highlight)' }} />
               <span className="min-w-0">{planNuevo.charAt(0).toUpperCase() + planNuevo.slice(1)}</span>
             </p>
             <button onClick={llevarAlPlan}

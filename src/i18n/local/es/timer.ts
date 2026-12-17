@@ -156,10 +156,10 @@ export default {
   tm_focus_exits: 'Salidas',
 
   // ── IA de combinaciones ──
-  tm_ai_title: 'Que la IA prepare tu sesión',
+  tm_ai_title: 'Que el Asesor prepare tu sesión',
   tm_ai_sub: 'Dile qué quieres trabajar y te reparte una combinación por asalto, cargada directamente en el temporizador.',
   tm_ai_ph: 'Ej. 6 asaltos trabajando contraataque',
-  tm_ai_cta: 'Pedir a la IA',
+  tm_ai_cta: 'Pedir al Asesor',
   tm_ai_generating: 'Preparando tu sesión...',
   tm_ai_loaded: 'Combinaciones cargadas en tus asaltos',
   tm_ai_error: 'No se pudo generar la sesión. Inténtalo de nuevo.',
