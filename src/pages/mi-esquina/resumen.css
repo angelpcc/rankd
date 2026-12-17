@@ -1,4 +1,3 @@
-/* La clase del contenedor se retira al salir del resumen. */
 .rs-corner {
   --t-3: var(--rs-muted);
   --t-2: var(--rs-body);
@@ -10,14 +9,14 @@
 .rs-corner .rk-res-main { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
 .rs-corner :is(.rk-res-lado, .rk-res-final) > * + * { margin-top: 18px; }
 .rs-corner .rk-res-lado > :empty, .rs-reminders:empty { display: none; }
-.rs-corner .rk-side-icon, .rs-corner .rk-noscroll-x button > span:first-child {
+.rs-corner .rk-side-icon, .rs-corner .rk-noscroll-x.fixed button > span:first-child {
   background: transparent !important;
   color: var(--rs-muted) !important;
 }
-.rs-corner .rk-side-item[aria-current], .rs-corner .rk-noscroll-x button[aria-current] {
+.rs-corner .rk-side-item[aria-current], .rs-corner .rk-noscroll-x.fixed button[aria-current] {
   background: var(--rs-raised);
 }
-.rs-corner [aria-current] .rk-side-icon, .rs-corner .rk-noscroll-x button[aria-current] > span:first-child {
+.rs-corner [aria-current] .rk-side-icon, .rs-corner .rk-noscroll-x.fixed button[aria-current] > span:first-child {
   color: var(--rs-highlight) !important;
 }
 .rs-corner aside .rk-cta, .rs-corner .rk-fab { background: var(--rs-red); box-shadow: none; }
@@ -28,7 +27,7 @@
   right: 10px;
   border-radius: 50%;
 }
-.rs-corner .rk-noscroll-x {
+.rs-corner .rk-noscroll-x.fixed {
   mask-image: linear-gradient(90deg, black calc(100% - 86px), transparent calc(100% - 62px)) !important;
 }
 @media (max-width: 1023px) {

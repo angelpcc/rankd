@@ -1,5 +1,6 @@
 import '@/design-system/ringside.css';
 import './resumen.css';
+import './training.css';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -291,7 +292,7 @@ export default function MiEsquinaPage() {
   const inicial = (firstName || '?').trim().charAt(0).toUpperCase();
 
   return (
-    <div className={`min-h-screen text-white rk-screen-bg${activeSection === 'resumen' ? ' ringside rs-corner' : ''}`}>
+    <div className="min-h-screen text-white rk-screen-bg ringside rs-corner" data-section={activeSection}>
       {/* ── Barra superior ──
           v4: el logo y "Mi Esquina" a la izquierda, las acciones a la derecha.
           Antes "Mi Esquina" iba centrado en mayúsculas y competía con el logo de

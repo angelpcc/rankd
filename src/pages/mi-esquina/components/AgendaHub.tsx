@@ -49,7 +49,7 @@ export default function AgendaHub({ profile, showToast, mode, onLogged, initialT
       {/* v4: la cabecera, arriba del todo. Vivía dentro del calendario y salía a
           media página, debajo de las pestañas y del plan del entrenador. */}
       <SectionHero kind="agenda" eyebrow={t('mc_ag_eyebrow')}
-        title={`${t('mc_ag_title')} ${t('mc_ag_title_2')}`} subtitle={t('mc_ag_sub')} />
+        title={`${t('mc_ag_title')} ${t('mc_ag_title_2')}`} />
       <HubTabs tabs={TABS} active={tab} onChange={setTab} color={SECTION_COLOR.agenda} />
       {tab === 'plan' && (
         <>
