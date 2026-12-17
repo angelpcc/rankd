@@ -495,7 +495,7 @@ export default function FighterTraining({ profile, showToast, initialDate, initi
   })();
 
   return (
-    <div className="rk-blocks max-w-4xl">
+    <div className="rk-blocks max-w-4xl xl:max-w-[1120px]">
       {/* El reproductor y la pregunta del guion, montados una sola vez. */}
       {lanzador.overlays}
 
@@ -513,112 +513,20 @@ export default function FighterTraining({ profile, showToast, initialDate, initi
           reproducen tocando el bloque del día, que es cuando hacen falta. */}
       {(
         <>
-          {/* ── "Hoy toca" de ACTIVIDAD ──
-              Lo primero de la pantalla: si hay un cardio planificado para hoy y
-              sin registrar, se dice AQUÍ, no solo en el Resumen. Misma regla que
-              la card de Fuerza (lib/todayTraining → lib/planMatch), así que las
-              dos no pueden discrepar. `localRefresh` la relee al guardar sin
-              esperar a que el Resumen se entere. */}
-          <ActivityTodayCard profile={profile} refreshKey={refreshKey + localRefresh}
-            onRun={(x) => lanzador.abrir({ id: x.id, planDate: todayISO(), payload: x.payload as ActivityPayload, source: x.source })}
-            abriendo={lanzador.abriendo}
-            onGoAgenda={onGoAgenda} />
-
-          {/* ── Racha y semana: SIEMPRE, también sin una sola sesión ──
-              Antes los dos iban detrás de `sessions.length > 0`, así que quien
-              entraba por primera vez veía la foto de cabecera y nada más: una
-              pantalla vacía que no dice ni qué mide ni qué esperar. Fuerza no
-              tenía ese problema porque el muñeco muscular se pinta siempre, y
-              por eso aquélla "se ve bien" y ésta parecía sosa.
-              Los dos componentes ya saben pintarse a cero: la racha enseña los
-              siete huecos y las barras tienen su propio texto de semana vacía.
-              Un calendario vacío es información — te dice que llevas la semana
-              parado—, y además enseña la forma que tendrá cuando haya datos. */}
-          <StreakRow activeDates={activeDates} streak={streakDays} />
-
-          {/* ── La semana en barras ──
-              El número de sesiones no dice CÓMO ha ido repartida la semana. Siete
-              barras sí: se ve de un vistazo si has entrenado seguido o si llevas
-              tres días parado. Minutos reales, y hueco gris el día sin registrar. */}
-          {(
-            <Reveal>
-              <div className="rk-card" style={{ padding: 16 }}>
-                <p className="rk-label mb-3">{t('mc_av_week_bars')}</p>
-                <WeekBars days={weekBarDays} unit="min" emptyLabel={t('mc_av_week_empty')} />
-              </div>
-            </Reveal>
-          )}
-
-          {/* ── Resumen semanal (parte superior) ── */}
-          {sessions.length > 0 && (
-            <Reveal>
-              <div className="card-primary" style={{ padding: 22 }}>
-                <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-red-400 mb-2">{t('mc_av_week_eyebrow')}</p>
-                {weekAgg.count === 0 ? (
-                  <p className="text-sm text-zinc-400">{t('mc_av_week_none')}</p>
-                ) : (
-                  <>
-                    <div className="flex items-end gap-5 flex-wrap">
-                      <div>
-                        <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 40, lineHeight: 0.85, color: '#fff' }}>{weekAgg.count}</span>
-                        <span className="text-sm text-zinc-500 ml-1.5">{t('mc_av_week_sessions_u')}</span>
-                      </div>
-                      <div>
-                        <CountUp value={weekAgg.mins} delay={80} style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 40, lineHeight: 0.85, color: 'var(--t-1)' }} />
-                        <span className="text-sm text-zinc-500 ml-1.5">min</span>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 mt-3">
-                      {weekAgg.breakdown.map(([k, n]) => {
-                        const c = activityKindCfg(k);
-                        return (
-                          <span key={k} className="text-[11px] font-semibold px-2 py-1 rounded-full border" style={{ color: c.hex, borderColor: `${c.hex}40`, background: `${c.hex}14` }}>
-                            {t(c.labelKey)} {n}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
-
-                {/* Tendencia: minutos por semana */}
-                <p className="text-[11px] text-zinc-500 mt-5 mb-2">{t('mc_av_trend_title')} · {t('mc_av_trend_sub', { n: TREND_WEEKS })}</p>
-                <div style={{ height: 170 }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={weeklyTrend} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
-                      <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.06)" />
-                      <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 10 }} interval="preserveStartEnd" minTickGap={8} />
-                      <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }} width={30} />
-                      <Tooltip contentStyle={{ background: '#0d0d0d', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 10, fontSize: 12 }}
-                        labelStyle={{ color: 'rgba(255,255,255,0.5)' }} cursor={{ fill: 'rgba(255,255,255,0.04)' }}
-                        formatter={(v: number) => [`${v} min`, '']} />
-                      <Bar dataKey="mins" radius={[5, 5, 0, 0]} maxBarSize={34}>
-                        {weeklyTrend.map((w, i) => (
-                          <Cell key={w.start} fill={i === weeklyTrend.length - 1 ? '#E10600' : 'rgba(225,6,0,0.35)'} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </Reveal>
-          )}
-
           {/* ── Formulario en 2 pasos ── */}
           {showForm && (
             <Reveal>
-              <div className="rk-card space-y-4" style={{ padding: '22px 20px' }}>
+              <div className="rk-card rs-track-form space-y-4" style={{ padding: '22px 20px' }}>
                 <h3 className="rk-h3" style={{ fontSize: '1rem', color: '#fff' }}>
                   {editingId ? t('mc_av_edit_title') : step === 1 ? t('mc_av_step1_title') : t(cfg.labelKey)}
                 </h3>
 
                 {step === 1 ? (
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="rs-activity-choices">
                     {ACTIVITY_KINDS.map((k) => (
                       <button key={k.value} type="button" onClick={() => { setKind(k.value); resetForm(); setStep(2); }}
-                        className="flex flex-col items-center gap-1.5 py-3.5 px-1 rounded-xl border border-white/10 bg-white/[0.02] text-xs font-semibold text-white hover:border-white/25 transition-all cursor-pointer"
-                        style={{ minHeight: 44 }}>
-                        <ActivityGlyph kind={k.value} size={26} style={{ color: k.hex }} />
+                        className="rk-press">
+                        <ActivityGlyph kind={k.value} size={26} />
                         {t(k.labelKey)}
                       </button>
                     ))}
@@ -757,6 +665,78 @@ export default function FighterTraining({ profile, showToast, initialDate, initi
               </div>
             </Reveal>
           )}
+
+          {/* ── "Hoy toca" de ACTIVIDAD ──
+              Lo primero de la pantalla: si hay un cardio planificado para hoy y
+              sin registrar, se dice AQUÍ, no solo en el Resumen. Misma regla que
+              la card de Fuerza (lib/todayTraining → lib/planMatch), así que las
+              dos no pueden discrepar. `localRefresh` la relee al guardar sin
+              esperar a que el Resumen se entere. */}
+          <ActivityTodayCard profile={profile} refreshKey={refreshKey + localRefresh}
+            onRun={(x) => lanzador.abrir({ id: x.id, planDate: todayISO(), payload: x.payload as ActivityPayload, source: x.source })}
+            abriendo={lanzador.abriendo}
+            onGoAgenda={onGoAgenda} />
+
+          <div className="rs-activity-week">
+            <div className="rs-days">
+              <StreakRow activeDates={activeDates} streak={streakDays} />
+              <div className="rk-card" style={{ padding: 18 }}>
+                <p className="rk-label mb-3">{t('mc_av_week_bars')}</p>
+                <WeekBars days={weekBarDays} unit="min" emptyLabel={t('mc_av_week_empty')} />
+              </div>
+            </div>
+          {sessions.length > 0 && (
+            <Reveal>
+              <div className="card-primary" style={{ padding: 22 }}>
+                {weekAgg.count > 0 && (
+                  <>
+                    <p className="rs-kicker mb-2">{t('mc_av_week_eyebrow')}</p>
+                    <div className="flex items-end gap-5 flex-wrap">
+                      <div>
+                        <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 40, lineHeight: 0.85, color: '#fff' }}>{weekAgg.count}</span>
+                        <span className="text-sm text-zinc-500 ml-1.5">{t('mc_av_week_sessions_u')}</span>
+                      </div>
+                      <div>
+                        <CountUp value={weekAgg.mins} delay={80} style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 40, lineHeight: 0.85, color: 'var(--t-1)' }} />
+                        <span className="text-sm text-zinc-500 ml-1.5">min</span>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 mt-3">
+                      {weekAgg.breakdown.map(([k, n]) => {
+                        const c = activityKindCfg(k);
+                        return (
+                          <span key={k} className="text-[11px] font-semibold px-2 py-1 rounded-full border" style={{ color: c.hex, borderColor: `${c.hex}40`, background: `${c.hex}14` }}>
+                            {t(c.labelKey)} {n}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+
+                {/* Tendencia: minutos por semana */}
+                <p className="rk-label mb-3">{t('mc_av_trend_title')} · {t('mc_av_trend_sub', { n: TREND_WEEKS })}</p>
+                <div style={{ height: 162 }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={weeklyTrend} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+                      <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.06)" />
+                      <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 10 }} interval="preserveStartEnd" minTickGap={8} />
+                      <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11 }} width={32} />
+                      <Tooltip contentStyle={{ background: '#0d0d0d', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 10, fontSize: 12 }}
+                        labelStyle={{ color: 'rgba(255,255,255,0.5)' }} cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+                        formatter={(v: number) => [`${v} min`, '']} />
+                      <Bar dataKey="mins" radius={[5, 5, 0, 0]} maxBarSize={34}>
+                        {weeklyTrend.map((w, i) => (
+                          <Cell key={w.start} fill={i === weeklyTrend.length - 1 ? 'var(--rs-highlight)' : 'var(--rs-muted)'} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </Reveal>
+          )}
+          </div>
 
           {/* ── Progreso por tipo ── */}
           {registeredKinds.length > 0 && (
