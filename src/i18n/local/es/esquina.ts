@@ -65,7 +65,7 @@ export default {
   mc_pp_injuries: 'Lesiones o notas',
   mc_pp_injuries_ph: 'Ej.: molestia en el hombro derecho al empujar',
   // Card de completitud
-  mc_pp_card_title: 'Tu perfil está al {{pct}}%',
+  mc_pp_card_title: 'Tu perfil físico está al {{pct}}%',
   mc_pp_card_desc: 'Completarlo mejora los planes que el sistema automatizado genera para ti.',
   mc_pp_card_cta: 'Completar',
   mc_pp_card_done: 'Tu perfil físico está al día',
@@ -971,6 +971,9 @@ export default {
   mc_w_evolution: 'Evolución del peso',
   mc_w_no_chart: 'Aún no hay suficientes datos para la gráfica',
   mc_w_no_chart_desc: 'Registra tu peso unos días y verás aquí tu evolución.',
+  mc_w_no_chart_range: 'Sin pesajes recientes',
+  mc_w_no_chart_range_desc: 'Tus pesajes son de hace tiempo. Registra el de hoy o mira toda tu evolución.',
+  mc_w_see_all: 'Ver todo el historial',
   mc_w_history: 'Historial de pesajes',
   mc_w_goal_btn_pro: 'Categoría y pesaje',
   mc_w_goal_btn_hobby: 'Mi objetivo',

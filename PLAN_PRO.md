@@ -37,16 +37,16 @@ Auditoría del 16-12-2026, hecha con las 8 cuentas demo a 375 px de ancho
 | A3 | "1 ALUMNOS" (no usa el singular). | `/club` → Resumen | S | Bajo | ✅ Lote 2 |
 | A4 | El gimnasio ve "HOLA, CLUB": coge la primera palabra de "Club Boxeo Atlas". | `/club` con cuenta de gimnasio | S | Bajo | ✅ Lote 2 |
 | A5 | Con la bandeja vacía, el club dice "aparecerán cuando aceptes una oportunidad", que no tiene sentido para un entrenador. | `/club` → Mensajes | S | Bajo | ✅ Lote 2 |
-| A6 | El aviso "Lleva RANKD en tu móvil" tapa la barra de navegación de abajo. También sale en la pantalla de login. | Todas las pantallas con barra inferior | S | Bajo | ⏳ |
-| A7 | La pestaña del navegador conserva el título de la página anterior. Por ejemplo, el error 404 se llama "Mi Esquina — Tu diario…". Lo mismo pasa en login, paneles y legales. | 404, `/auth`, `/dashboard`, legales | S | Bajo | ⏳ |
-| A8 | "Tu perfil está al 0%" en Ajustes del competidor, con el perfil relleno. Se refiere al perfil **físico** (altura, peso…). | `/dashboard/fighter` → Ajustes, Mi Esquina | S | Bajo | ⏳ |
-| A9 | Peso: dice "Aún no hay suficientes datos para la gráfica" con varios pesajes en el historial. Están fuera del periodo elegido, pero el mensaje no lo explica. | Mi Esquina → Peso | S | Bajo | ⏳ |
+| A6 | El aviso "Lleva RANKD en tu móvil" tapa la barra de navegación de abajo. También sale en la pantalla de login. | Todas las pantallas con barra inferior | S | Bajo | ✅ Lote 3 |
+| A7 | La pestaña del navegador conserva el título de la página anterior. Por ejemplo, el error 404 se llama "Mi Esquina — Tu diario…". Lo mismo pasa en login, paneles y legales. | 404, `/auth`, `/dashboard`, legales | S | Bajo | ✅ Lote 3 |
+| A8 | "Tu perfil está al 0%" en Ajustes del competidor, con el perfil relleno. Se refiere al perfil **físico** (altura, peso…). | `/dashboard/fighter` → Ajustes, Mi Esquina | S | Bajo | ✅ Lote 3 |
+| A9 | Peso: dice "Aún no hay suficientes datos para la gráfica" con varios pesajes en el historial. Están fuera del periodo elegido, pero el mensaje no lo explica. | Mi Esquina → Peso | S | Bajo | ✅ Lote 3 |
 | A10 | El gimnasio ve la cifra "0 eventos publicados", aunque los gimnasios no publican eventos. | `/dashboard/org` (gimnasio) | S | Bajo | ⏳ |
 | A11 | 11 botones solo de icono (cerrar, borrar…) y el enlace a Instagram no tienen nombre para lectores de pantalla. | 9 archivos | S | Bajo | ⏳ |
 | A12 | **Lentitud en la primera carga.** El archivo principal pesa 887 KB porque lleva todos los textos en español **y** en inglés. Cargar solo el idioma activo lo aligera mucho. | Carga inicial | M | Medio | ⏳ |
 | A13 | Los datos demo llevan 99 días parados: los paneles demo dicen "Llevas 99 días sin registrar nada". La promotora no tiene ni un evento y el entrenador por su cuenta se llama "Prueba Entrenador". | Cuentas demo | S | Bajo | 👤 volver a ejecutar `node scripts/seed-demo-accounts.mjs` |
 | A14 | La **Tienda** aparece en el menú principal con "En preparación". | `/tienda` | — | — | 👤 decide: ¿la dejamos o la quitamos del menú hasta que tenga productos? |
-| A16 | El directorio de peleadores filtra solo por el país de tu conexión. Si no hay peleadores de ese país, el visitante ve "Sin resultados" (comprobado desde una conexión alemana). | `/fighters` | S | Bajo | ⏳ |
+| A16 | El directorio de peleadores filtra solo por el país de tu conexión. Si no hay peleadores de ese país, el visitante ve "Sin resultados" (comprobado desde una conexión alemana). | `/fighters` | S | Bajo | ✅ Lote 3 |
 | A15 | Decimales mezclados: "66.2 kg" junto a "63,5 kg". | Mi Esquina → Peso | S | Bajo | ⏳ |
 
 ## 🟢 Verde

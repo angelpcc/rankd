@@ -339,7 +339,7 @@ export default function TimerSetup(props: Props) {
       </div>
 
       {/* Botón de empezar (fijo abajo) */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-[#070707] via-[#070707]/95 to-transparent pt-6 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] px-4">
+      <div data-bottom-bar className="fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-[#070707] via-[#070707]/95 to-transparent pt-6 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] px-4">
         <div className="max-w-3xl mx-auto">
           <button onClick={onStart}
             className="w-full flex items-center justify-center gap-2.5 bg-red-600 hover:bg-red-700 text-white rounded-2xl py-4 cursor-pointer transition-colors shadow-lg shadow-red-600/30"

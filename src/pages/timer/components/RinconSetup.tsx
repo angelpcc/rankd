@@ -203,7 +203,7 @@ export default function RinconSetup(props: Props) {
       </div>
 
       {/* Empezar */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-[#070707] via-[#070707]/95 to-transparent pt-6 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] px-4">
+      <div data-bottom-bar className="fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-[#070707] via-[#070707]/95 to-transparent pt-6 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] px-4">
         <div className="max-w-3xl mx-auto">
           {!canStart && <p className="text-center text-xs text-orange-300/80 mb-2">{t('tm_rc_no_combos_warn')}</p>}
           <button onClick={onStart} disabled={!canStart}

@@ -65,7 +65,7 @@ export default {
   mc_pp_injuries: 'Injuries or notes',
   mc_pp_injuries_ph: 'e.g. right shoulder discomfort when pressing',
   // Completion card
-  mc_pp_card_title: 'Your profile is {{pct}}% complete',
+  mc_pp_card_title: 'Your physical profile is {{pct}}% complete',
   mc_pp_card_desc: 'Completing it improves the plans the automated system generates for you.',
   mc_pp_card_cta: 'Complete',
   mc_pp_card_done: 'Your physical profile is up to date',
@@ -971,6 +971,9 @@ export default {
   mc_w_evolution: 'Weight over time',
   mc_w_no_chart: 'Not enough data for the chart yet',
   mc_w_no_chart_desc: 'Log your weight for a few days and your trend will show up here.',
+  mc_w_no_chart_range: 'No recent weigh-ins',
+  mc_w_no_chart_range_desc: 'Your weigh-ins are from a while ago. Log today or see your whole progress.',
+  mc_w_see_all: 'See full history',
   mc_w_history: 'Weigh-in history',
   mc_w_goal_btn_pro: 'Division & weigh-in',
   mc_w_goal_btn_hobby: 'My target',

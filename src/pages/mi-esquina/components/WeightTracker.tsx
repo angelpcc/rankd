@@ -481,6 +481,14 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
             </div>
           </div>
         </Reveal>
+      ) : weights.length >= 2 && range !== 3650 ? (
+        // Hay pesajes, pero ninguno (o solo uno) en este periodo. El selector
+        // de periodo vive dentro de la gráfica, así que sin este botón no
+        // había forma de ver los antiguos: decía "aún no hay datos" con el
+        // historial lleno justo debajo.
+        <StateBlock variant="empty" art="weight"
+          title={t('mc_w_no_chart_range')} description={t('mc_w_no_chart_range_desc')}
+          action={{ label: t('mc_w_see_all'), onClick: () => setRange(3650) }} />
       ) : (
         <StateBlock variant="empty" art="weight"
           title={t('mc_w_no_chart')} description={t('mc_w_no_chart_desc')} />

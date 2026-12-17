@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import EmptyArt from '@/components/base/EmptyArt';
 import StateBlock from '@/components/base/StateBlock';
 import { SkeletonList } from '@/components/base/Skeleton';
@@ -148,23 +148,22 @@ export default function FightersDirectoryPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
-  // Detectar país del usuario
+  // Detectar país del usuario. Solo se SUGIERE: se aplica como filtro más
+  // abajo, y únicamente si hay peleadores de ese país. Antes se aplicaba
+  // siempre, y quien entraba desde un país sin peleadores veía el directorio
+  // vacío ("Sin resultados") sin entender por qué.
+  const [detectedCountry, setDetectedCountry] = useState<string | null>(null);
   useEffect(() => {
     const detectCountry = async () => {
       // Si el usuario está logueado y tiene country guardado, usarlo directamente
       if ((userProfile as any)?.country) {
-        const country = (userProfile as any).country;
-        // Solo a `filters.location`: era lo único que se leía. Antes se
-        // guardaba además en un `userCountry` que no consultaba nadie.
-        setFilters(f => ({ ...f, location: country }));
+        setDetectedCountry((userProfile as any).country);
         return;
       }
       // Si no, detectar por IP
       const ipCountry = await detectCountryByIP();
       const mapped = COUNTRY_MAP[ipCountry] || ipCountry;
-      if (mapped) {
-        setFilters(f => ({ ...f, location: mapped }));
-      }
+      if (mapped) setDetectedCountry(mapped);
     };
 
     detectCountry();
@@ -211,6 +210,16 @@ export default function FightersDirectoryPage() {
     });
     return Array.from(locs).sort();
   }, [data]);
+
+  // Una sola vez, y sin pisar un filtro que la persona ya haya elegido.
+  const countryApplied = useRef(false);
+  useEffect(() => {
+    if (countryApplied.current || loading || !detectedCountry) return;
+    countryApplied.current = true;
+    if (locations.includes(detectedCountry)) {
+      setFilters((f) => (f.location ? f : { ...f, location: detectedCountry }));
+    }
+  }, [detectedCountry, loading, locations]);
 
   // Firma de los filtros: cambia cuando cambia cualquiera, y se usa como `key`
   // de la rejilla para que la entrada escalonada vuelva a reproducirse. El

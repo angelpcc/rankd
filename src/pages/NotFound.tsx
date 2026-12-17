@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -5,6 +6,8 @@ export default function NotFound() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { t } = useTranslation();
+
+  useEffect(() => { document.title = `${t('title_not_found')} | RANKD`; }, [t, pathname]);
 
   // Sitios a los que de verdad puede querer ir alguien que ha caído aquí.
   const DESTINATIONS = [
