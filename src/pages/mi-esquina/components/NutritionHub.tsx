@@ -131,8 +131,7 @@ export default function NutritionHub({ profile, showToast, isHobby, onGoWeight, 
       </button>
 
       <div className="mb-5">
-        <SectionHero kind="nutrition" eyebrow={t('mc_ng_eyebrow')}
-          title={t('mc_ng_hero_title')} subtitle={t('mc_ng_hero_sub')} />
+        <SectionHero kind="nutrition" title={t('mc_ng_hero_title')} />
       </div>
 
       {/* Resumen del día — compacto en una línea. */}
@@ -142,14 +141,7 @@ export default function NutritionHub({ profile, showToast, isHobby, onGoWeight, 
 
       {/* ── DIARIO ── */}
       {tab === 'diario' && (
-        <div className="space-y-8 mt-6">
-          <header>
-            <p className="rk-eyebrow">{t('mc_ng_log_title')}</p>
-            <h2 className="rk-h3" style={{ fontSize: '1.25rem', color: '#fff', margin: '4px 0 0' }}>
-              {t('mc_ng_log_head')} <span className="rk-red-glow">{t('mc_ng_log_head_2')}</span>
-            </h2>
-            <p className="rk-body-14 mt-1">{t('mc_ng_log_sub')}</p>
-          </header>
+        <div className="space-y-4 mt-4">
           <MealLog profile={profile} showToast={showToast} />
           {/* Puente al Peso: antes era un bloque "Resumen del día" aparte; se
               integra aquí como acción de cierre del diario para no ocupar
@@ -271,12 +263,11 @@ function TodayMacrosSummary({ profile, refreshKey = 0 }: { profile: Profile; ref
   if (!data) return null;
 
   return (
-    <div className="rk-card flex items-center gap-2 sm:gap-4 mb-5 overflow-x-auto" style={{ padding: '12px 16px' }}>
+    <div className="rk-card rs-macros">
       <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 flex-shrink-0">{t('mc_ng_today_summary')}</span>
       <span className="text-sm text-white flex-shrink-0">
         {Math.round(data.calories)} <span className="text-zinc-500 text-xs">{objetivoKcal ? `/ ${objetivoKcal} kcal` : 'kcal'}</span>
       </span>
-      <span className="text-zinc-700 flex-shrink-0">·</span>
       <span className="text-sm text-white flex-shrink-0">
         {t('mc_food_photo_protein')} <span className="text-zinc-300">{Math.round(data.protein)}g</span>
       </span>

@@ -331,7 +331,8 @@ export default {
   mc_ai_input_ph: 'Type your question…',
   mc_ai_disclaimer: 'The automated system can be wrong. It doesn’t replace your coach, doctor or dietitian.',
   mc_ai_soon: 'Coming soon',
-  mc_ai_soon_desc: 'We’re fine-tuning this assistant. Once it’s live, it will use your physical profile and your My Corner data to answer you{{extra}}. Meanwhile, the rest of the section works as normal.',
+  mc_ai_examples: 'Questions for your coach',
+  mc_ai_soon_desc: 'Once available, you can ask about training, recovery and meals. Your coach will use your profile and activity{{extra}}.',
   mc_ai_soon_desc_save: ', and you’ll be able to save the plan straight into your diary',
   mc_ai_err_generate: 'Couldn’t generate a response. Please try again.',
   mc_ai_err_code: 'Couldn’t generate a response (error {{code}}). Tell me that number if it keeps happening.',
@@ -1609,7 +1610,7 @@ export default {
   mc_av_week_empty: 'Blank week. Log anything and you will see how you spread it out.',
   mc_ns_slot_empty: 'Not logged',
   mc_ns_slot_n: '{{n}} logged',
-  mc_ns_enter: 'Enter Nutrition',
+  mc_ns_enter: 'Open diary',
 
   // Multiple sessions per day (mig 0033)
   mc_str_slot_morning: 'Morning',
@@ -1846,7 +1847,7 @@ export default {
   // ── Agenda: selector and Day view ──
   mc_ag_view_day: 'Day',
   mc_ag_day_empty_title: 'Nothing planned',
-  mc_ag_day_empty_desc: 'There is nothing planned for this day yet.',
+  mc_ag_day_empty_desc: 'What will you train?',
   mc_ag_day_plan_this: 'Plan this day',
   mc_ag_block_pending: 'Pending',
   mc_ag_block_done: 'Done',

@@ -588,7 +588,7 @@ export default function SectionCoach({ section, profile, title, intro, suggestio
       <section className="rk-card rs-coach-preview">
         <div>
           <span className="rs-kicker">{t('mc_ai_soon')}</span>
-          <h2>{title}</h2>
+          <h2>{t('mc_ai_examples')}</h2>
           <p>{t('mc_ai_soon_desc', { extra: canSavePlan ? t('mc_ai_soon_desc_save') : '' })}</p>
         </div>
         <ul>

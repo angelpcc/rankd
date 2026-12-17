@@ -117,7 +117,7 @@ export default function AsesorHub({ profile, showToast, onGoPlan, onGoAgenda, in
           onSendToPlan={(s) => { setSemillaPlan(s); setTab('plan'); }}
         />
 
-        <p className="text-[11px] leading-relaxed flex items-start gap-1.5" style={{ color: 'var(--t-3)' }}>
+        <p className="rs-conversation-note text-xs leading-relaxed flex items-start gap-1.5" style={{ color: 'var(--t-3)' }}>
           <i className="ri-information-line mt-0.5 flex-shrink-0" />{t('mc_as_ask_note')}
         </p>
       </div>

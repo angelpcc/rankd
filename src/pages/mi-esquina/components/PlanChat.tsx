@@ -396,7 +396,7 @@ export default function PlanChat({ profile, showToast, onGoAgenda, semilla, onSe
           ella: escribías en un sitio distinto según lo larga que fuera la
           conversación. Con altura fija, el campo está SIEMPRE donde lo dejaste,
           que es como se comporta cualquier chat. */}
-      <div className="rk-card overflow-hidden flex flex-col rk-ai-h" style={{ padding: 0 }}>
+      <div className="rk-card overflow-hidden flex flex-col rk-ai-h rs-plan" data-offline={sinIA} style={{ padding: 0 }}>
         {/* Cabecera.
             No la tenía: el chat empezaba en un cuadro de texto suelto y no se
             sabía con qué estabas hablando. La misma que Consulta a propósito —
@@ -408,8 +408,8 @@ export default function PlanChat({ profile, showToast, onGoAgenda, semilla, onSe
           <div className="min-w-0 flex-1">
             <h3 className="text-sm font-semibold text-white truncate">{t('mc_pc_head_title')}</h3>
             <p className="text-xs flex items-center gap-1.5 truncate" style={{ color: 'var(--t-3)' }}>
-              <span className="w-1.5 h-1.5 rounded-full rk-alive flex-shrink-0" style={{ background: '#4ade80', color: '#4ade80' }} />
-              {t('mc_pc_head_sub')}
+              {!sinIA && <span className="w-1.5 h-1.5 rounded-full rk-alive flex-shrink-0" style={{ background: 'var(--rs-live)' }} />}
+              {sinIA ? t('mc_ai_soon') : t('mc_pc_head_sub')}
             </p>
           </div>
           {/* Quitar el plan que hay puesto. Aquí y no escondido en un menú:
@@ -441,23 +441,18 @@ export default function PlanChat({ profile, showToast, onGoAgenda, semilla, onSe
         <div className="rk-chat-wrap flex-1 min-h-0">
         <div ref={scrollRef} className={`h-full overflow-y-auto space-y-5 px-4 sm:px-6 py-5 ${turnos.length > 0 ? 'rk-chat-abajo' : ''}`}>
           {turnos.length === 0 && (
-            <div className="py-6 text-center anim-scale-in">
-              <div className="w-14 h-14 mx-auto mb-4 flex items-center justify-center rounded-2xl rk-ai-avatar">
-                <i className="ri-calendar-todo-line text-2xl" />
-              </div>
-              <p className="text-xl sm:text-2xl font-bold text-white tracking-tight">{t('mc_pc_welcome')}</p>
-              <p className="text-sm mt-2 leading-relaxed max-w-md mx-auto" style={{ color: 'var(--t-2)' }}>{t('mc_pc_intro')}</p>
-              {/* Las sugerencias como tarjetas y no como pastillas: son frases
-                  largas, y en pastilla se parten en dos líneas y quedan rotas. */}
-              <div className="grid gap-2 mt-6 max-w-md mx-auto">
+            <div className="rs-chat-welcome">
+              <p className="rs-title">{t('mc_pc_welcome')}</p>
+              <p className="rs-deck">{t('mc_pc_intro')}</p>
+              <div className="rs-prompts">
                 {[
                   { icon: 'ri-focus-3-line', s: t('mc_pc_sug_1') },
                   { icon: 'ri-sun-line', s: t('mc_pc_sug_2') },
                   { icon: 'ri-fire-line', s: t('mc_pc_sug_3') },
                 ].map(({ icon, s }) => (
                   <button key={s} onClick={() => enviar(s)} disabled={enviando || sinIA}
-                    className="rk-chip rk-quick-tile !flex-row !items-center !gap-3 !p-3 disabled:opacity-50">
-                    <i className={`${icon} text-lg flex-shrink-0`} style={{ color: '#C4B5FD' }} />
+                    className="disabled:opacity-70">
+                    <i className={`${icon} text-lg flex-shrink-0`} style={{ color: 'var(--rs-highlight)' }} />
                     <span className="min-w-0 text-sm leading-snug" style={{ color: 'var(--t-1)' }}>{s}</span>
                   </button>
                 ))}
@@ -534,6 +529,7 @@ export default function PlanChat({ profile, showToast, onGoAgenda, semilla, onSe
             él solo, puede crecer sin empujar nada.
             fontSize 16 no es un capricho de diseño: por debajo de 16px, Safari
             de iPhone AMPLÍA la página entera al tocar el campo. */}
+        {!sinIA && (
         <div className="px-3 sm:px-4 pt-2 pb-3 flex-shrink-0">
           {/* v4: una sola caja, como en Consulta. El texto crece al escribir. */}
           <div className="rk-composer">
@@ -556,7 +552,8 @@ export default function PlanChat({ profile, showToast, onGoAgenda, semilla, onSe
             </div>
           </div>
         </div>
-        {sinIA && <p className="text-[11px] text-[#C9A84C] px-4 pb-4 -mt-2 leading-relaxed">{t('mc_pc_no_ai')}</p>}
+        )}
+        {sinIA && <p className="rs-offline-note">{t('mc_pc_no_ai')}</p>}
       </div>
 
       {/* ── Mandarlo a la app ──
