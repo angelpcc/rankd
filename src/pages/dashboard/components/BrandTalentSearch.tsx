@@ -108,7 +108,9 @@ export default function BrandTalentSearch({ showToast, onOpenMessages }: Props) 
 
   useEffect(() => {
     const load = async () => {
-      const { data: fighters } = await supabase.from('fighters').select('*');
+      // Solo perfiles públicos: quien pulsa "Ocultar" en su panel deja de
+      // aparecer a marcas y promotoras. Antes salían todos igualmente.
+      const { data: fighters } = await supabase.from('fighters').select('*').eq('is_public', true);
       if (!fighters || fighters.length === 0) { setLoading(false); return; }
       const profileIds = fighters.map((f) => f.profile_id);
       const { data: profiles } = await supabase.from('profiles').select('*').in('id', profileIds);

@@ -38,7 +38,7 @@ export default function ApplyModal({ opportunity, onClose, onSubmit }: Props) {
               </p>
             )}
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer flex-shrink-0 ml-4">
+          <button onClick={onClose} aria-label={t('btn_close')} className="w-8 h-8 flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer flex-shrink-0 ml-4">
             <i className="ri-close-line text-lg"></i>
           </button>
         </div>

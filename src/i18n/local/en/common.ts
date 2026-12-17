@@ -133,6 +133,8 @@ export default {
   btn_saving: 'Saving...',
   btn_save_brand: 'Save brand',
   btn_close: 'Close',
+  btn_decrease: 'Decrease',
+  btn_increase: 'Increase',
   btn_visit_web: 'Visit website',
 
   // Brand labels

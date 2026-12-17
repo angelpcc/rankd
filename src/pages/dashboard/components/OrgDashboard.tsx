@@ -479,7 +479,10 @@ export default function OrgDashboard({ profile }: Props) {
                     bg: 'bg-zinc-800 border-zinc-700',
                     action: () => setActiveTab('opportunities'),
                   },
-                  {
+                  // Solo la promotora publica eventos desde su panel. Al gimnasio
+                  // y al mánager se les enseñaba "0 eventos publicados" de algo
+                  // que no pueden hacer; ven sus mensajes sin leer.
+                  isPromoter ? {
                     // Dato REAL (contado de organization_events), no el número
                     // que el usuario teclea en su perfil.
                     label: t('dash_org_events_published'),
@@ -487,7 +490,14 @@ export default function OrgDashboard({ profile }: Props) {
                     icon: 'ri-calendar-event-line',
                     color: 'text-emerald-400',
                     bg: 'bg-emerald-500/10 border-emerald-500/20',
-                    action: () => setActiveTab(isPromoter ? 'events' : 'profile'),
+                    action: () => setActiveTab('events'),
+                  } : {
+                    label: t('dash_org_unread_messages'),
+                    value: unreadMessages,
+                    icon: 'ri-message-3-line',
+                    color: 'text-emerald-400',
+                    bg: 'bg-emerald-500/10 border-emerald-500/20',
+                    action: () => setActiveTab('messages'),
                   },
                 ].map((kpi) => (
                   <button

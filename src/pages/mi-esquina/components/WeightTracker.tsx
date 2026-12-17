@@ -5,6 +5,7 @@ import { isMissingTable, isMissingColumn } from '@/lib/dbState';
 import Reveal from '@/components/base/Reveal';
 import SegmentedProgress from '@/components/base/SegmentedProgress';
 import StateBlock from '@/components/base/StateBlock';
+import { fmtDecimal } from '@/lib/formatNumber';
 import SectionHero from './SectionHero';
 import CountUp from '@/components/base/CountUp';
 import GoalGauge from '@/components/base/GoalGauge';
@@ -55,19 +56,19 @@ function WeightTooltip({ active, payload }: { active?: boolean; payload?: { payl
     <div style={{ background: '#0d0d0d', border: '1px solid var(--s-3)', borderRadius: 12, padding: '10px 12px', minWidth: 148 }}>
       <p style={{ fontSize: 11, color: 'var(--t-3)', margin: 0 }}>{d.date}</p>
       <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, lineHeight: 1.1, color: 'var(--t-1)', margin: '2px 0 0' }}>
-        {d.kg}<span style={{ fontSize: 13, color: 'var(--t-3)', marginLeft: 3 }}>kg</span>
+        {fmtDecimal(d.kg)}<span style={{ fontSize: 13, color: 'var(--t-3)', marginLeft: 3 }}>kg</span>
       </p>
       {d.delta !== null && d.delta !== 0 && (
         <p style={{ fontSize: 11, margin: '3px 0 0', color: d.delta < 0 ? '#4ade80' : '#fb923c' }}>
-          {d.delta < 0 ? '▼' : '▲'} {Math.abs(d.delta)} kg {t('mc_w_tt_vs_prev')}
+          {d.delta < 0 ? '▼' : '▲'} {fmtDecimal(Math.abs(d.delta))} kg {t('mc_w_tt_vs_prev')}
         </p>
       )}
       <p style={{ fontSize: 11, margin: '5px 0 0', color: 'var(--t-2)' }}>
-        {t('mc_w_tt_trend')}: <strong style={{ color: 'var(--t-1)' }}>{d.trend} kg</strong>
+        {t('mc_w_tt_trend')}: <strong style={{ color: 'var(--t-1)' }}>{fmtDecimal(d.trend)} kg</strong>
       </p>
       {d.toGoal !== null && (
         <p style={{ fontSize: 11, margin: '2px 0 0', color: 'var(--t-2)' }}>
-          {t('mc_w_tt_to_goal')}: <strong style={{ color: 'var(--t-1)' }}>{Math.abs(d.toGoal)} kg</strong>
+          {t('mc_w_tt_to_goal')}: <strong style={{ color: 'var(--t-1)' }}>{fmtDecimal(Math.abs(d.toGoal))} kg</strong>
         </p>
       )}
     </div>
@@ -339,7 +340,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
                 <span className="text-sm text-zinc-500 mb-1">kg</span>
                 {weightTrend !== null && weightTrend !== 0 && (
                   <span className={`text-xs font-bold mb-1.5 inline-flex items-center gap-0.5 ${weightTrend < 0 ? 'text-green-400' : 'text-orange-400'}`}>
-                    <i className={weightTrend < 0 ? 'ri-arrow-down-line' : 'ri-arrow-up-line'}></i>{Math.abs(weightTrend)}
+                    <i className={weightTrend < 0 ? 'ri-arrow-down-line' : 'ri-arrow-up-line'}></i>{fmtDecimal(Math.abs(weightTrend))}
                   </span>
                 )}
               </div>
@@ -347,7 +348,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
                 {targetWeight !== null ? (
                   <div className="flex items-center justify-between text-xs mb-2 gap-2">
                     <span className="text-zinc-400 truncate">{classLabel || t('mc_w_target')}</span>
-                    <span className="font-bold flex-shrink-0 text-white">{targetWeight} kg</span>
+                    <span className="font-bold flex-shrink-0 text-white">{fmtDecimal(targetWeight)} kg</span>
                   </div>
                 ) : (
                   <p className="text-xs text-zinc-500 mb-2">{t('mc_w_no_goal')}</p>
@@ -360,7 +361,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
             {goalPct !== null && toTarget !== null && (
               <GoalGauge
                 pct={goalPct}
-                value={Math.abs(toTarget).toFixed(1)}
+                value={fmtDecimal(Math.abs(toTarget), 1, 1)}
                 label={t('mc_w_to_goal')}
               />
             )}
@@ -408,7 +409,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">{t('mc_w_pace_title')}</p>
             <p className="text-sm font-bold text-white">
-              {pace.state === 'done' ? t('mc_w_pace_done') : t('mc_w_pace_week', { n: pace.kg })}
+              {pace.state === 'done' ? t('mc_w_pace_done') : t('mc_w_pace_week', { n: fmtDecimal(pace.kg, 2) })}
             </p>
             {pace.state !== 'done' && (
               <p className={`text-xs mt-0.5 ${pace.state === 'fast' ? 'text-red-400' : 'text-green-400'}`}>
@@ -445,7 +446,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
               <span className="flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--t-2)' }}>
                 <span style={{ width: 14, height: 0, borderTop: '2px dashed rgba(255,255,255,0.55)' }} />
                 {t('mc_w_legend_trend', { n: TREND_WINDOW })}
-                {trendNow !== null && <strong style={{ color: 'var(--t-1)' }}>· {trendNow} kg</strong>}
+                {trendNow !== null && <strong style={{ color: 'var(--t-1)' }}>· {fmtDecimal(trendNow)} kg</strong>}
               </span>
             </div>
 
@@ -465,7 +466,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
                   <Tooltip content={<WeightTooltip />} cursor={{ stroke: '#E10600', strokeWidth: 1, strokeDasharray: '3 3' }} />
                   {targetWeight !== null && (
                     <ReferenceLine y={targetWeight} stroke="rgba(255,255,255,0.45)" strokeDasharray="5 4"
-                      label={{ value: `${targetWeight} kg`, fill: 'rgba(255,255,255,0.6)', fontSize: 10, position: 'insideTopRight' }} />
+                      label={{ value: `${fmtDecimal(targetWeight)} kg`, fill: 'rgba(255,255,255,0.6)', fontSize: 10, position: 'insideTopRight' }} />
                   )}
                   {/* La línea se dibuja de izquierda a derecha al entrar; la
                       tendencia entra después para que se lean por separado. */}
@@ -499,7 +500,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
         <div className="rk-card" style={{ padding: 14, background: 'var(--s-2)' }}>
           <p className="text-[10px] text-zinc-500 uppercase tracking-wider">{t('mc_w_change')}</p>
           <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, lineHeight: 1, marginTop: 4, color: rangeStats ? (rangeStats.delta <= 0 ? '#4ade80' : '#fb923c') : 'var(--t-3)' }}>
-            {rangeStats ? `${rangeStats.delta > 0 ? '+' : ''}${rangeStats.delta}` : t('mc_w_no_data')}
+            {rangeStats ? `${rangeStats.delta > 0 ? '+' : ''}${fmtDecimal(rangeStats.delta)}` : t('mc_w_no_data')}
           </p>
           <p className="text-[10px] text-zinc-600 mt-0.5">{rangeStats ? `kg · ${RANGES.find((r) => r.days === range)?.label}` : ' '}</p>
         </div>
@@ -512,7 +513,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
           {classLabel ? (
             <p className="text-sm font-bold mt-1.5 truncate text-white">{classLabel}</p>
           ) : targetWeight !== null ? (
-            <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, lineHeight: 1, marginTop: 4, color: 'var(--t-1)' }}>{targetWeight}<span className="text-[10px] text-zinc-500"> kg</span></p>
+            <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, lineHeight: 1, marginTop: 4, color: 'var(--t-1)' }}>{fmtDecimal(targetWeight)}<span className="text-[10px] text-zinc-500"> kg</span></p>
           ) : (
             <p className="text-xs text-zinc-600 mt-1.5">{t('mc_w_no_goal')}</p>
           )}
@@ -556,13 +557,13 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-bold text-white">
-                        {w.weight_kg} kg
+                        {fmtDecimal(Number(w.weight_kg))} kg
                         {recordedReady && w.recorded_at && (
                           <span className="text-zinc-500 font-normal"> · {new Date(w.recorded_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</span>
                         )}
                       </p>
                       {diff !== null && diff !== 0 && (
-                        <span className={`text-[11px] font-bold ${diff < 0 ? 'text-green-400' : 'text-orange-400'}`}>{diff > 0 ? '+' : ''}{diff}</span>
+                        <span className={`text-[11px] font-bold ${diff < 0 ? 'text-green-400' : 'text-orange-400'}`}>{diff > 0 ? '+' : ''}{fmtDecimal(diff)}</span>
                       )}
                     </div>
                     <p className="text-xs text-zinc-500 first-letter:uppercase">{new Date(w.entry_date + 'T12:00:00').toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}</p>

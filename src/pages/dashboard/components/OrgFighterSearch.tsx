@@ -55,6 +55,8 @@ export default function OrgFighterSearch({ showToast, onOpenMessages }: Props) {
       const { data: fighters } = await supabase
         .from('fighters')
         .select('*')
+        // Solo perfiles públicos (ver BrandTalentSearch).
+        .eq('is_public', true)
         .order('created_at', { ascending: false });
 
       if (!fighters || fighters.length === 0) { setLoading(false); return; }

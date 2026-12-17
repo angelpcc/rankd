@@ -148,7 +148,7 @@ export default function PublishBrandModal({ onClose, onSuccess }: PublishBrandMo
               {step === 'type' ? t('br_choose_type') : t(badge.labelKey)}
             </p>
           </div>
-          <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-full bg-white/[0.05] border border-white/10 text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+          <button onClick={onClose} aria-label={t('btn_close')} className="w-9 h-9 flex items-center justify-center rounded-full bg-white/[0.05] border border-white/10 text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
             <i className="ri-close-line text-lg"></i>
           </button>
         </div>

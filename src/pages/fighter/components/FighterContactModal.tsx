@@ -63,7 +63,7 @@ export default function FighterContactModal({ profile, fighter, onClose }: Props
             <h2 className="text-base font-bold text-white">Me interesa este peleador</h2>
             <p className="text-xs text-zinc-400 mt-0.5">{profile.full_name}</p>
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer rounded-lg hover:bg-zinc-800 transition-colors">
+          <button onClick={onClose} aria-label="Cerrar" className="w-8 h-8 flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer rounded-lg hover:bg-zinc-800 transition-colors">
             <i className="ri-close-line text-lg"></i>
           </button>
         </div>

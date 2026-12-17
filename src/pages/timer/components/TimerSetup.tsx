@@ -421,6 +421,7 @@ function MiniStat({ value, label, color = '#fff', onClick }: { value: string; la
 function Stepper({ value, min, max, step = 1, wrap, suffix, onChange }: {
   value: number; min: number; max: number; step?: number; wrap?: boolean; suffix?: string; onChange: (v: number) => void;
 }) {
+  const { t } = useTranslation();
   const dec = () => {
     let v = value - step;
     if (v < min) v = wrap ? max : min;
@@ -433,13 +434,13 @@ function Stepper({ value, min, max, step = 1, wrap, suffix, onChange }: {
   };
   return (
     <div className="flex items-center gap-2">
-      <button onClick={dec} className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/12 text-white hover:bg-white/10 cursor-pointer active:scale-95 transition-transform">
+      <button onClick={dec} aria-label={t('btn_decrease')} className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/12 text-white hover:bg-white/10 cursor-pointer active:scale-95 transition-transform">
         <i className="ri-subtract-line"></i>
       </button>
       <span className="min-w-[52px] text-center text-white tabular-nums" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22 }}>
         {value}{suffix ? <span className="text-zinc-500 text-xs ml-0.5">{suffix}</span> : ''}
       </span>
-      <button onClick={inc} className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/12 text-white hover:bg-white/10 cursor-pointer active:scale-95 transition-transform">
+      <button onClick={inc} aria-label={t('btn_increase')} className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/12 text-white hover:bg-white/10 cursor-pointer active:scale-95 transition-transform">
         <i className="ri-add-line"></i>
       </button>
     </div>

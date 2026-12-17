@@ -151,7 +151,7 @@ export default function SparringPlayer({ profile, sparring, showToast, onBack }:
     <div className="space-y-5 max-w-3xl">
       {/* Cabecera */}
       <div className="flex items-center gap-3">
-        <button onClick={onBack} className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer flex-shrink-0">
+        <button onClick={onBack} aria-label={t('btn_back')} className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer flex-shrink-0">
           <i className="ri-arrow-left-line text-lg"></i>
         </button>
         <div className="min-w-0">

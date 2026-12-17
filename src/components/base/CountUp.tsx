@@ -1,4 +1,5 @@
 import { useCountUp } from '@/hooks/useCountUp';
+import { fmtDecimal } from '@/lib/formatNumber';
 
 interface Props {
   value: number;
@@ -28,7 +29,7 @@ export default function CountUp({
   return (
     <span className={className} style={{ fontVariantNumeric: 'tabular-nums', ...style }} aria-live="off">
       {prefix}
-      {n.toFixed(decimals)}
+      {decimals > 0 ? fmtDecimal(n, decimals, decimals) : n.toFixed(0)}
       {suffix && (
         <span style={{ fontSize: '0.45em', marginLeft: 4, color: 'var(--t-3)', ...suffixStyle }}>{suffix}</span>
       )}

@@ -133,6 +133,8 @@ export default {
   btn_saving: 'Guardando...',
   btn_save_brand: 'Guardar marca',
   btn_close: 'Cerrar',
+  btn_decrease: 'Restar',
+  btn_increase: 'Sumar',
   btn_visit_web: 'Visitar web',
 
   // Brand labels

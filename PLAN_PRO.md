@@ -26,6 +26,7 @@ Auditoría del 16-12-2026, hecha con las 8 cuentas demo a 375 px de ancho
 | R6 | En Peso pone "-77 días para el pesaje", en rojo, cuando la fecha del pesaje ya pasó. | Mi Esquina → Peso | S | Bajo | ✅ Lote 1 |
 | R7 | **Aparece "IA" en textos que ve el usuario.** Por ejemplo "Coach IA" en la portada y en la página pública de Mi Esquina, "Pedir a la IA" en el temporizador y "Falta la clave de IA" en el Asesor. | Portada, `/esquina`, temporizador, Asesor, importar plan, panel admin y Creator Studio | S | Bajo | ✅ Lote 1 |
 | R8 | Si falla la conexión, los directorios públicos dicen "no hay peleadores/eventos/marcas" como si estuvieran vacíos, en vez de "no se ha podido cargar · Reintentar". | `/fighters`, `/eventos`, `/brands`, `/promotoras` | M | Bajo | ✅ Lote 1 |
+| R10 | **Privacidad: los peleadores ocultos seguían apareciendo a marcas y promotoras.** El botón "Ocultar" del panel solo los quitaba del directorio público. En los buscadores de talento de marcas y promotoras salían igual (55 en vez de 50). Encontrado durante el Lote 4. | Panel marca → Descubrir talento, panel organización → Buscar peleadores | S | Bajo | ✅ Lote 4 |
 | R9 | **Faltan 6 migraciones en la base de datos.** Sin ellas, varias funciones no guardan: la marca del material (0034), la hora del pesaje (0035), las fotos del plan del entrenador (0037), los alimentos habituales (0039), los días y el músculo de las rutinas (0040) y el objetivo de calorías diario (0059). | Supabase | S | Bajo | 👤 ver lista al final |
 
 ## 🟡 Amarillo
@@ -41,23 +42,23 @@ Auditoría del 16-12-2026, hecha con las 8 cuentas demo a 375 px de ancho
 | A7 | La pestaña del navegador conserva el título de la página anterior. Por ejemplo, el error 404 se llama "Mi Esquina — Tu diario…". Lo mismo pasa en login, paneles y legales. | 404, `/auth`, `/dashboard`, legales | S | Bajo | ✅ Lote 3 |
 | A8 | "Tu perfil está al 0%" en Ajustes del competidor, con el perfil relleno. Se refiere al perfil **físico** (altura, peso…). | `/dashboard/fighter` → Ajustes, Mi Esquina | S | Bajo | ✅ Lote 3 |
 | A9 | Peso: dice "Aún no hay suficientes datos para la gráfica" con varios pesajes en el historial. Están fuera del periodo elegido, pero el mensaje no lo explica. | Mi Esquina → Peso | S | Bajo | ✅ Lote 3 |
-| A10 | El gimnasio ve la cifra "0 eventos publicados", aunque los gimnasios no publican eventos. | `/dashboard/org` (gimnasio) | S | Bajo | ⏳ |
-| A11 | 11 botones solo de icono (cerrar, borrar…) y el enlace a Instagram no tienen nombre para lectores de pantalla. | 9 archivos | S | Bajo | ⏳ |
+| A10 | El gimnasio ve la cifra "0 eventos publicados", aunque su panel no tiene sección de eventos. Y la página pública de eventos le invitaba a "publicar sus eventos" con un botón que llevaba a un panel sin esa sección. Ahora ve "Mensajes sin leer" y no le sale la invitación. **Decide:** ¿deben poder publicar eventos los gimnasios? | `/dashboard/org` (gimnasio) | S | Bajo | ✅ Lote 4 |
+| A11 | 11 botones solo de icono (cerrar, borrar…) y el enlace a Instagram no tienen nombre para lectores de pantalla. | 9 archivos | S | Bajo | ✅ Lote 4 |
 | A12 | **Lentitud en la primera carga.** El archivo principal pesa 887 KB porque lleva todos los textos en español **y** en inglés. Cargar solo el idioma activo lo aligera mucho. | Carga inicial | M | Medio | ⏳ |
 | A13 | Los datos demo llevan 99 días parados: los paneles demo dicen "Llevas 99 días sin registrar nada". La promotora no tiene ni un evento y el entrenador por su cuenta se llama "Prueba Entrenador". | Cuentas demo | S | Bajo | 👤 volver a ejecutar `node scripts/seed-demo-accounts.mjs` |
 | A14 | La **Tienda** aparece en el menú principal con "En preparación". | `/tienda` | — | — | 👤 decide: ¿la dejamos o la quitamos del menú hasta que tenga productos? |
 | A16 | El directorio de peleadores filtra solo por el país de tu conexión. Si no hay peleadores de ese país, el visitante ve "Sin resultados" (comprobado desde una conexión alemana). | `/fighters` | S | Bajo | ✅ Lote 3 |
-| A15 | Decimales mezclados: "66.2 kg" junto a "63,5 kg". | Mi Esquina → Peso | S | Bajo | ⏳ |
+| A15 | Decimales mezclados: "66.2 kg" junto a "63,5 kg". | Mi Esquina → Peso | S | Bajo | ✅ Lote 4 |
 
 ## 🟢 Verde
 
 | # | Qué pasa | Dónde | Esf. | Riesgo | Estado |
 |---|---|---|---|---|---|
 | V1 | Etiquetas cortadas en la barra inferior ("Oportunida…", "Buscar Pel…"). Es diseño, así que se lo dejo a **Codex**. | `/dashboard/org` | — | — | 👤 Codex |
-| V2 | La portada tiene dos títulos principales (h1). A Google le gusta que haya uno. | `/` | S | Bajo | ⏳ |
+| V2 | La portada tiene dos títulos principales (h1). A Google le gusta que haya uno. | `/` | S | Bajo | ✅ Lote 4 |
 | V3 | La verificación de marca se llama "Premium" y suena a pago en una plataforma gratuita. | `/dashboard/brand` | S | Bajo | 👤 decide nombre |
 | V4 | Los textos legales mencionan "IA" y "proveedor de IA (Anthropic)". Por transparencia legal, **no los cambio sin tu visto bueno**. | `/terms`, `/privacy` | S | — | 👤 decide |
-| V5 | El directorio dice "50 peleadores" y la búsqueda de marcas "55 atletas" (cuentan cosas distintas). | `/fighters`, panel marca | S | Bajo | ⏳ |
+| V5 | El directorio dice "50 peleadores" y la búsqueda de marcas "55 atletas". La diferencia era R10. | `/fighters`, panel marca | S | Bajo | ✅ Lote 4 (ver R10) |
 
 ## Lo que está bien (comprobado)
 
@@ -74,7 +75,7 @@ Auditoría del 16-12-2026, hecha con las 8 cuentas demo a 375 px de ancho
 1. **Lote 1 · rojos:** R4, R5, R6, R7, R8
 2. **Lote 2 · amarillos de texto:** A1, A2, A3, A4, A5
 3. **Lote 3 · amarillos de pantalla:** A6, A7, A8, A9, A16
-4. **Lote 4:** A10, A11, A15, V2, V5
+4. **Lote 4:** A10, A11, A15, V2, R10 (+V5)
 5. **Lote 5 · rendimiento:** A12 (lo dejo para el final porque es el de más riesgo)
 
 ## Migraciones pendientes (las aplicas tú en Supabase → SQL Editor)

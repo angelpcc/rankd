@@ -400,6 +400,7 @@ export default {
   dash_org_type_gym: 'Gimnasio / Club',
   dash_org_type_organizer: 'Organizador',
   dash_org_events_published: 'Eventos publicados',
+  dash_org_unread_messages: 'Mensajes sin leer',
   dash_org_upcoming_events: 'Próximos eventos',
   dash_org_tickets_total_one: '{{n}} entrada reservada en total',
   dash_org_tickets_total_many: '{{n}} entradas reservadas en total',

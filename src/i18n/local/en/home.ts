@@ -397,6 +397,7 @@ export default {
   dash_org_type_gym: 'Gym / Club',
   dash_org_type_organizer: 'Organiser',
   dash_org_events_published: 'Published events',
+  dash_org_unread_messages: 'Unread messages',
   dash_org_upcoming_events: 'Upcoming events',
   dash_org_tickets_total_one: '{{n}} ticket booked in total',
   dash_org_tickets_total_many: '{{n}} tickets booked in total',

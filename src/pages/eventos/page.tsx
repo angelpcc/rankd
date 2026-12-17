@@ -81,7 +81,9 @@ export default function EventosPage() {
   const [query, setQuery] = useState('');
   const [city, setCity] = useState('all');
 
-  const canPublish = profile?.user_type === 'promoter' || profile?.user_type === 'gym';
+  // Solo la promotora tiene sección de eventos en su panel: al gimnasio se le
+  // invitaba a "publicar sus eventos" y el botón llevaba a un panel sin ella.
+  const canPublish = profile?.user_type === 'promoter';
 
   useEffect(() => {
     const load = async () => {
