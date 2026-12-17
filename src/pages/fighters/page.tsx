@@ -1,6 +1,3 @@
-import '@/design-system/ringside.css';
-import './fighters.css';
-import CountUp from '@/components/base/CountUp';
 import { useState, useEffect, useMemo } from 'react';
 import EmptyArt from '@/components/base/EmptyArt';
 import { SkeletonList } from '@/components/base/Skeleton';
@@ -9,6 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { supabase, Profile, Fighter } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useSEO } from '@/hooks/useSEO';
+import '@/design-system/ringside.css';
+import './fighters.css';
+import CountUp from '@/components/base/CountUp';
 import FighterCard from './components/FighterCard';
 import FightersFilters, { Filters } from './components/FightersFilters';
 import FeaturedFighters from './components/FeaturedFighters';

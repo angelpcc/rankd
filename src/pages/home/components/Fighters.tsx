@@ -13,6 +13,11 @@ const disciplineLabels: Record<string, string> = {
   wrestling: 'disc_wrestling', bjj: 'disc_bjj', other: 'disc_other',
 };
 
+const disciplineColors: Record<string, string> = {
+  boxing: 'var(--rs-red)', mma: 'var(--rs-gold)', kickboxing: 'var(--rs-highlight)',
+  muay_thai: 'var(--rs-highlight)', wrestling: 'var(--rs-body)', bjj: 'var(--rs-gold)', other: 'var(--rs-muted)',
+};
+
 export default function Fighters() {
   const [active, setActive] = useState('Todos');
   const [data, setData] = useState<FighterWithProfile[]>([]);
@@ -115,6 +120,7 @@ export default function Fighters() {
         ) : (
           <div className="ftr-grid rk-carrusel-m" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
             {filtered.map(({ fighter, profile }, i) => {
+              const color = disciplineColors[fighter.discipline || 'other'] || '#6b7280';
               const initials = (profile.full_name || 'F').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
               const total = fighter.wins + fighter.losses + fighter.draws;
               const rate = total > 0 ? Math.round((fighter.wins / total) * 100) : null;
@@ -132,7 +138,12 @@ export default function Fighters() {
                         <span className="rs-initials" aria-hidden>{initials.replace(/["“”«»]/g, '')}</span>
                       )}
                       <div>
-                        {fighter.discipline && <span>{t(disciplineLabels[fighter.discipline] || 'disc_other')}</span>}
+                        {fighter.discipline && (
+                          <span>
+                            <i aria-hidden className="inline-block w-1.5 h-1.5 mr-1.5 rounded-full align-middle" style={{ backgroundColor: color }} />
+                            {t(disciplineLabels[fighter.discipline] || 'disc_other')}
+                          </span>
+                        )}
                         <h3>{profile.full_name || t('fd_fighter_fallback')}</h3>
                         {fighter.nickname && <p>«{fighter.nickname}»</p>}
                       </div>
