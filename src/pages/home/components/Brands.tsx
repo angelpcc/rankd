@@ -18,83 +18,41 @@ export default function BrandsSection() {
   ];
 
   return (
-    <section id="brands" className="rk-viewport-section bg-[#0d0d0d] overflow-hidden relative">
-      <div className="absolute bottom-0 right-0 w-[500px] h-[500px] rounded-full pointer-events-none"
-        style={{ background: 'radial-gradient(circle, rgba(225,6,0,0.04) 0%, transparent 65%)' }} />
-
-      <div className="max-w-7xl mx-auto px-6 md:px-10 relative z-10">
-        {/* Header */}
+    <section id="brands" className="rk-viewport-section">
+      <div className="rs-wrap">
         <SectionHead eyebrow={t('brands_eyebrow')} title={t('brands_headline_1')} highlight={t('brands_headline_2')}
-          action={{ label: t('btn_view_directory'), onClick: () => navigate('/brands') }} />
+          action={{ label: t('brands_all_brands'), onClick: () => navigate('/brands') }} />
 
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <div className="w-8 h-8 border-2 border-[#E10600] border-t-transparent rounded-full animate-spin" />
           </div>
         ) : hasBrands ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+          <div className="rs-labels">
             {displayBrands.map((brand) => {
               const initials = brand.name.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
               return (
-                <div key={brand.id}
-                  className="group rounded-2xl overflow-hidden hover:-translate-y-0.5 transition-all duration-300"
-                  style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
-                  <div className="relative h-32 flex items-center justify-center"
-                    style={{ background: 'rgba(255,255,255,0.02)' }}>
-                    {brand.logo_url ? (
-                      <img src={brand.logo_url} alt={brand.name} className="w-16 h-16 object-contain" />
-                    ) : (
-                      <div className="w-14 h-14 rounded-xl flex items-center justify-center"
-                        style={{ background: 'rgba(225,6,0,0.1)', border: '1px solid rgba(225,6,0,0.15)' }}>
-                        <span className="tracking-tight font-bold text-[#E10600] text-lg">{initials}</span>
-                      </div>
-                    )}
-                    {brand.category && (
-                      <span className="absolute top-3 right-3 text-white/65 text-xs font-semibold px-2.5 py-1 rounded-full font-inter"
-                        style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                        {brand.category}
-                      </span>
-                    )}
+                <article key={brand.id}>
+                  {brand.logo_url ? (
+                    <img loading="lazy" src={brand.logo_url} alt={brand.name} width="68" height="68" />
+                  ) : <span className="rs-initials">{initials}</span>}
+                  <div>
+                    {brand.category && <span>{brand.category}</span>}
+                    <h3>{brand.name}</h3>
+                    <p className="line-clamp-2">{brand.description}</p>
                   </div>
-                  <div className="p-4" style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
-                    <h3 className="tracking-tight font-bold text-white text-xs mb-1">{brand.name}</h3>
-                    <p className="text-white/55 text-xs font-inter leading-relaxed line-clamp-2">{brand.description}</p>
-                  </div>
-                </div>
+                </article>
               );
             })}
           </div>
         ) : (
-          <div className="rounded-2xl flex flex-col items-center justify-center py-20 px-6 text-center mb-10"
-            style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
-            <div className="w-14 h-14 flex items-center justify-center rounded-2xl mb-5"
-              style={{ background: 'rgba(225,6,0,0.08)', border: '1px solid rgba(225,6,0,0.15)' }}>
-              <i className="ri-store-2-line text-2xl text-[#E10600]" />
-            </div>
-            <h3 className="tracking-tight font-bold text-white text-sm mb-3">{t('brands_empty_title')}</h3>
-            <p className="text-white/55 text-sm font-inter leading-relaxed max-w-sm mb-8">{t('brands_coming_soon_home')}</p>
-            <button onClick={() => navigate('/brands')}
-              className="inline-flex items-center gap-2 text-white/65 font-semibold text-sm px-6 py-3 rounded-full hover:text-white transition-colors cursor-pointer font-inter"
-              style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
-              {t('btn_know_more')} <i className="ri-arrow-right-line" />
-            </button>
-          </div>
+          <p className="rs-intro">{t('brands_coming_soon_home')}</p>
         )}
-
-        {/* Feature chips */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {features.map((item) => (
-            <div key={item.labelKey}
-              className="flex items-start gap-3 p-4 rounded-xl"
-              style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
-              <div className="w-9 h-9 flex items-center justify-center rounded-lg flex-shrink-0"
-                style={{ background: 'rgba(225,6,0,0.1)', border: '1px solid rgba(225,6,0,0.15)' }}>
-                <i className={`${item.icon} text-[#E10600] text-base`} />
-              </div>
-              <div>
-                <div className="text-white font-semibold text-xs font-inter mb-0.5">{t(item.labelKey)}</div>
-                <div className="text-white/55 text-xs font-inter">{t(item.descKey)}</div>
-              </div>
+        <div className="rs-brand-options">
+          {features.map(item => (
+            <div key={item.labelKey}>
+              <i className={item.icon} aria-hidden />
+              <div><h4>{t(item.labelKey)}</h4><p>{t(item.descKey)}</p></div>
             </div>
           ))}
         </div>
