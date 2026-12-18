@@ -1,3 +1,4 @@
+import EditorialArt from '@/design-system/EditorialArt';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -132,7 +133,7 @@ export default function OpportunitiesPage() {
     .filter((g) => g.items.length > 0);
 
   return (
-    <div className="min-h-screen bg-[#070707]">
+    <div className="min-h-screen ringside rs-public">
       <Navbar />
 
       {/* ── Cabecera ──
@@ -140,17 +141,14 @@ export default function OpportunitiesPage() {
           eran números sueltos ("0 Combate · 0 Sparring") que solo informaban;
           ahora tocas "Patrocinio" y la lista se queda en patrocinios. Van
           sincronizados con el desplegable de tipo de más abajo (mismo estado). */}
-      <div className="relative pt-24 sm:pt-28 pb-8 sm:pb-10 px-4 overflow-hidden" style={{ borderBottom: '1px solid var(--line)' }}>
-        <img src="/images/correr-2.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.14, objectPosition: 'center 30%' }} />
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(9,9,11,0.7) 0%, rgba(9,9,11,0.92) 70%, #09090B 100%)' }} />
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(700px 300px at 0% 0%, rgba(225,6,0,0.14), transparent 70%)' }} />
-
-        <div className="relative max-w-6xl mx-auto">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div className="rs-masthead">
+        <EditorialArt subject="correr-2" />
+        <div className="rs-wrap">
+          <div>
             <div className="min-w-0">
-              <p className="rk-head-eyebrow" style={{ color: 'var(--accent)' }}><span aria-hidden className="rk-head-dash" />{t('opp_eyebrow')}</p>
-              <h1 className="rk-head-title" style={{ fontSize: 'clamp(32px, 4.4vw, 52px)' }}>{t('opp_page_title')}</h1>
-              <p className="rk-head-sub">{t('opp_page_desc')}</p>
+              <p className="rs-kicker">{t('opp_eyebrow')}</p>
+              <h1 className="rs-title">{t('opp_page_title')}</h1>
+              <p className="rs-standfirst">{t('opp_page_desc')}</p>
             </div>
             <div className="flex items-center gap-3 flex-shrink-0">
               {profile && profile.user_type !== 'fighter' && (

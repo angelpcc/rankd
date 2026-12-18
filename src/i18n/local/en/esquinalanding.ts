@@ -1,5 +1,6 @@
 // Public "My Corner" landing (R13-T5 block 10). Prefix esl_.
 export default {
+  esl_sample: 'Sample training log',
   esl_members: 'Members only',
   esl_title_1: 'My',
   esl_title_2: 'corner',
