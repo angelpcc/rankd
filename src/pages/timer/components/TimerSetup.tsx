@@ -1,3 +1,4 @@
+import EditorialArt from '@/design-system/EditorialArt';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -100,11 +101,11 @@ export default function TimerSetup(props: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-[#070707] text-white rk-safe-top">
+    <div className="min-h-screen ringside rs-timer rk-safe-top">
       {/* Barra superior con el selector de modo */}
       <div className="sticky top-0 z-30 bg-[#070707]/92 backdrop-blur border-b border-white/8 rk-safe-top">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-          <button onClick={onBack} className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white cursor-pointer flex-shrink-0">
+          <button aria-label={t('tm_back')} onClick={onBack} className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white cursor-pointer flex-shrink-0">
             <i className="ri-arrow-left-line text-lg"></i><span className="hidden sm:inline">{t('tm_back')}</span>
           </button>
           <div className="flex items-center rounded-full bg-white/[0.05] border border-white/10 p-0.5 text-xs font-bold">
@@ -123,21 +124,21 @@ export default function TimerSetup(props: Props) {
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 pb-32 space-y-7">
-        {/* Titular */}
-        <div>
-          <p className="rk-eyebrow">{t('tm_setup_kicker')}</p>
-          <h1 className="rk-h1" style={{ margin: '4px 0 0', color: '#fff' }}>
-            {t('tm_setup_title')} <span className="rk-red-glow">{t('tm_setup_title_accent')}</span>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 pb-32 space-y-5">
+        <div className="rs-timer-title">
+          <EditorialArt subject="evento" />
+          <p className="rs-kicker">{t('tm_setup_kicker')}</p>
+          <h1 className="rs-title">
+            {t('tm_setup_title')} <em>{t('tm_setup_title_accent')}</em>
           </h1>
-          <p className="text-zinc-400 text-sm mt-2 max-w-md">{t('tm_setup_sub')}</p>
+          <p>{t('tm_setup_sub')}</p>
         </div>
 
         {/* Vista previa de la línea de tiempo */}
         <SessionTimeline schedule={schedule} />
 
         {/* Resumen numérico */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2 rs-rounds">
           <MiniStat value={String(config.rounds)} label={t('tm_rounds')} onClick={goToConfig} />
           <MiniStat value={fmt(config.roundSec)} label={t('tm_round_dur')} color="#E10600" onClick={goToConfig} />
           <MiniStat value={config.restSec > 0 ? fmt(config.restSec) : '—'} label={t('tm_rest_dur')} color="#22c55e" onClick={goToConfig} />
@@ -313,7 +314,7 @@ export default function TimerSetup(props: Props) {
         </Section>
 
         {/* ── IA de combinaciones ── */}
-        <Section icon="ri-sparkling-2-line" title={t('tm_ai_title')} sub={t('tm_ai_sub')}>
+        <Section icon="ri-boxing-line" title={t('tm_ai_title')} sub={t('tm_ai_sub')}>
           {aiChecking ? (
             <div className="flex justify-center py-4"><div className="w-6 h-6 border-2 border-red-500 border-t-transparent rounded-full animate-spin" /></div>
           ) : aiAvailable ? (
@@ -370,7 +371,7 @@ export default function TimerSetup(props: Props) {
 
 function Section({ icon, title, sub, children }: { icon: string; title: string; sub?: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl bg-white/[0.02] border border-white/8 p-4 sm:p-5">
+    <div className="rk-card p-4 sm:p-5">
       {/* El icono de cada sección iba en rojo. Con cinco secciones seguidas eran
           cinco rojos decorativos compitiendo con el botón de empezar, que es lo
           único que hay que pulsar. En gris, el rojo vuelve a significar algo. */}
@@ -403,7 +404,7 @@ function MiniStat({ value, label, color = '#fff', onClick }: { value: string; la
   const inner = (
     <>
       <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, lineHeight: 1, color }}>{value}</p>
-      <p className="text-[10px] text-zinc-500 uppercase tracking-wider mt-1 truncate">{label}</p>
+      <p className="text-xs text-zinc-400 mt-1 leading-tight">{label}</p>
     </>
   );
   if (!onClick) {
