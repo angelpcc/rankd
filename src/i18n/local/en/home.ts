@@ -679,12 +679,13 @@ export default {
   brands_coming_soon_home: 'Soon you\'ll be able to discover gear and brands inside RANKD.',
 
   // Benefits (R12-T10)
+  ben_corner_summary: 'Plan your week, log your sets and track your weight in one place.',
   ben_eyebrow: 'Train with RANKD',
   ben_headline_1: 'One platform,',
   ben_headline_2: 'all of combat',
   ben_subtext: 'Five pieces that work together: you train, connect, discover events, find brands and follow the news.',
   ben_corner_t: 'My Corner',
-  ben_corner_d: 'Plan your week, log your sets and track your weight in one place.',
+  ben_corner_d: 'Your training space: planner, sparring, weight, nutrition and a personal Advisor. Watch your progress.',
   ben_connect_t: 'Connections',
   ben_connect_d: 'Find fights, sponsorships and partnerships.',
   ben_events_t: 'Events',

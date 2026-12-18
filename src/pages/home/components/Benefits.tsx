@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 const BENEFITS = [
-  { icon: 'ri-boxing-line', href: '/esquina', t: 'ben_corner_t', d: 'ben_corner_d' },
+  { icon: 'ri-boxing-line', href: '/esquina', t: 'ben_corner_t', d: 'ben_corner_summary' },
   { icon: 'ri-links-line', href: '/opportunities', t: 'ben_connect_t', d: 'ben_connect_d' },
   { icon: 'ri-calendar-event-line', href: '/eventos', t: 'ben_events_t', d: 'ben_events_d' },
   { icon: 'ri-store-2-line', href: '/brands', t: 'ben_brands_t', d: 'ben_brands_d' },

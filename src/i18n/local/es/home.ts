@@ -682,12 +682,13 @@ export default {
   brands_coming_soon_home: 'Próximamente podrás descubrir equipamiento y marcas dentro de RANKD.',
 
   // Beneficios (R12-T10)
+  ben_corner_summary: 'Planifica tu semana, registra tus series y sigue tu peso desde el mismo sitio.',
   ben_eyebrow: 'Entrena con RANKD',
   ben_headline_1: 'Una plataforma,',
   ben_headline_2: 'todo el combate',
   ben_subtext: 'Cinco piezas que trabajan juntas: entrenas, conectas, descubres eventos, encuentras marcas y sigues la actualidad.',
   ben_corner_t: 'Mi Esquina',
-  ben_corner_d: 'Planifica tu semana, registra tus series y sigue tu peso desde el mismo sitio.',
+  ben_corner_d: 'Tu espacio de entrenamiento: agenda, sparrings, peso, nutrición y un Asesor personal. Mira tu evolución.',
   ben_connect_t: 'Conexiones',
   ben_connect_d: 'Encuentra combates, patrocinios y colaboraciones.',
   ben_events_t: 'Eventos',
