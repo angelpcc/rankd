@@ -1,3 +1,5 @@
+import EditorialArt from '@/design-system/EditorialArt';
+import '@/design-system/account.css';
 import { Profile, Fighter } from '@/lib/supabase';
 import VerifiedBadge from '@/components/base/VerifiedBadge';
 
@@ -30,13 +32,8 @@ export default function FighterProfileHero({ profile, fighter, views, onContact,
   const winRate = totalFights > 0 ? Math.round((fighter!.wins / totalFights) * 100) : null;
 
   return (
-    <div className="relative w-full overflow-hidden bg-[#050505] rk-grid-bg">
-      {/* Background: tratamiento cinematográfico (sin imágenes de relleno) */}
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 78% 42%, rgba(225,6,0,0.18) 0%, transparent 55%)' }} />
-      <div className="absolute top-0 right-0 w-1/2 h-full" style={{ background: 'radial-gradient(ellipse at 100% 0%, rgba(201,168,76,0.06) 0%, transparent 60%)' }} />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#050505] via-[#050505]/85 to-[#050505]/40" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent" />
-      <div className="rk-topline" />
+    <div className="ringside rs-bio rs-athlete">
+      <EditorialArt subject="silueta" />
 
       {/* Views badge */}
       {views !== undefined && views > 0 && (
@@ -52,7 +49,6 @@ export default function FighterProfileHero({ profile, fighter, views, onContact,
 
           {/* ── AVATAR ── */}
           <div className="flex-shrink-0 relative">
-            <div className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-red-600/40 to-transparent blur-md"></div>
             {profile.avatar_url ? (
               <img
                 src={profile.avatar_url}
@@ -97,7 +93,7 @@ export default function FighterProfileHero({ profile, fighter, views, onContact,
 
             {/* Name */}
             <div className="flex items-start gap-3 flex-wrap mb-1">
-              <h1 className="text-2xl sm:text-4xl md:text-6xl font-black text-white leading-none tracking-tight break-words">
+              <h1 className="rs-title break-words">
                 {profile.full_name || 'Peleador'}
               </h1>
               {profile.verified && (
@@ -114,7 +110,7 @@ export default function FighterProfileHero({ profile, fighter, views, onContact,
             )}
 
             {/* Location + gym */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm text-white/50 mb-4">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm text-zinc-300 mb-4">
               {profile.location && (
                 <span className="flex items-center gap-1.5">
                   <i className="ri-map-pin-line text-white/30"></i>
@@ -143,7 +139,7 @@ export default function FighterProfileHero({ profile, fighter, views, onContact,
 
             {/* ── RECORD BLOCK ── */}
             {fighter && (
-              <div className="flex items-stretch gap-0 mb-5 w-full sm:w-fit overflow-x-auto">
+              <div className="rs-record flex items-stretch gap-0 mb-5 w-full sm:w-fit overflow-x-auto">
                 {[
                   { label: 'Victorias', value: fighter.wins, color: 'text-green-400', border: 'border-green-500/20', bg: 'bg-green-500/8' },
                   { label: 'Derrotas', value: fighter.losses, color: 'text-red-400', border: 'border-red-500/20', bg: 'bg-red-500/8' },

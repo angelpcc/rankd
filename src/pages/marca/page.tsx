@@ -1,3 +1,5 @@
+import EditorialArt from '@/design-system/EditorialArt';
+import '@/design-system/account.css';
 import { useState, useEffect } from 'react';
 import { SkeletonProfile } from '@/components/base/Skeleton';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -77,11 +79,10 @@ export default function MarcaPublicPage() {
   const showServices = brand?.type === 'service' || brand?.type === 'both';
 
   return (
-    <div className="min-h-screen bg-[#070707]">
+    <div className="min-h-screen ringside rs-public rs-profile">
       <Navbar />
-      <div className="relative overflow-hidden rk-grid-bg" style={{ background: '#050505', paddingTop: 'calc(60px + env(safe-area-inset-top,0px))' }}>
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 82% 28%, rgba(201,168,76,0.16) 0%, transparent 58%)' }} />
-        <div className="rk-topline" />
+      <div className="rs-bio">
+        <EditorialArt subject="vendas" />
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 md:px-10 pt-6 pb-8">
           <button onClick={() => navigate('/brands')} className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors cursor-pointer mb-6"><i className="ri-arrow-left-line" />{t('pp_back')}</button>
           <div className="flex items-start gap-4 flex-wrap">
@@ -133,18 +134,18 @@ export default function MarcaPublicPage() {
             {products.length === 0 ? (
               <p className="text-sm text-zinc-500">{t('pp_no_products')}</p>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="rs-products grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {products.map((p) => {
                   const inner = (
                     <>
-                      <div className="relative h-36 bg-zinc-800 overflow-hidden">
-                        {p.image_url ? <img src={p.image_url} alt={p.name} className="w-full h-full object-cover object-top" /> : <div className="w-full h-full flex items-center justify-center"><i className="ri-image-line text-3xl text-zinc-600" /></div>}
+                      <div className="relative h-36 bg-zinc-800 overflow-hidden rs-product-art">
+                        {p.image_url ? <img src={p.image_url} alt={p.name} className="w-full h-full object-cover object-top" /> : <div className="w-full h-full flex items-center justify-center"><i className="ri-shopping-bag-3-line text-3xl text-zinc-400" /></div>}
                         {p.category && <span className="absolute top-2 left-2 bg-zinc-900/80 text-[#C9A84C] text-[10px] font-semibold px-2 py-0.5 rounded-full border border-[#C9A84C]/20">{p.category}</span>}
                       </div>
                       <div className="p-3">
-                        <h3 className="text-sm font-bold text-white truncate">{p.name}</h3>
+                        <h3 className="text-sm font-bold text-white break-words">{p.name}</h3>
                         {p.description && <p className="text-[11px] text-zinc-500 line-clamp-2 mt-0.5">{p.description}</p>}
-                        <div className="flex items-center justify-between mt-2">
+                        <div className="flex items-center flex-wrap gap-2 justify-between mt-2">
                           {p.price ? <span className="text-[#C9A84C] font-bold text-sm">{p.price}</span> : <span />}
                           {p.external_link && <span className="text-[11px] font-bold text-zinc-900 bg-[#C9A84C] px-2 py-1 rounded-lg inline-flex items-center gap-1"><i className="ri-shopping-cart-line" />{t('pp_buy')}</span>}
                         </div>
