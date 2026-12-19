@@ -1,3 +1,4 @@
+import EditorialArt from '@/design-system/EditorialArt';
 import { useState, useEffect, useMemo } from 'react';
 import EmptyArt from '@/components/base/EmptyArt';
 import StateBlock from '@/components/base/StateBlock';
@@ -128,30 +129,16 @@ export default function PromotorasPage() {
   const clearAll = () => { setTypeFilter('all'); setLocation(''); setOnlyVerified(false); setOnlyWithEvents(false); setSearch(''); };
 
   return (
-    <div className="min-h-screen bg-[#070707]">
+    <div className="min-h-screen ringside rs-public">
       <Navbar />
 
       {/* Hero */}
-      <div className="relative overflow-hidden rk-grid-bg" style={{ background: '#050505', paddingTop: 'calc(60px + env(safe-area-inset-top,0px))' }}>
-        {/* Foto de fondo (Unsplash, licencia libre, uso comercial) + oscurecido para legibilidad */}
-        <img src="/images/evento.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.19, objectPosition: 'center 55%' }} />
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(5,5,5,0.83) 0%, rgba(5,5,5,0.6) 45%, rgba(5,5,5,0.96) 100%)' }} />
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 74% 42%, rgba(225,6,0,0.15) 0%, transparent 56%)' }} />
-        <div className="rk-topline" />
-        <span aria-hidden="true" className="pointer-events-none select-none absolute -right-6 bottom-0 hidden md:block" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(110px,15vw,220px)', lineHeight: 0.7, color: 'transparent', WebkitTextStroke: '1px rgba(255,255,255,0.04)' }}>CLUBS</span>
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-14 md:py-20">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="rk-index">{t('prm_index')}</span>
-            <span style={{ flex: '0 0 30px', height: 1, background: 'rgba(255,255,255,0.16)' }} />
-            <span className="rk-eyebrow">{t('prm_eyebrow')}</span>
-          </div>
-          <h1 className="rk-head-title" style={{ fontSize: 'clamp(32px, 4.4vw, 52px)', maxWidth: 'none' }}>
-            {t('prm_title')} <span style={{ color: 'var(--accent)' }}>{t('prm_title_2')}</span>
-          </h1>
-          <div style={{ height: 14 }} />
-          <p className="rk-body max-w-xl" style={{ margin: 0 }}>
-            {t('prm_hero_sub')}
-          </p>
+      <div className="rs-masthead">
+        <EditorialArt subject="saco" />
+        <div className="rs-wrap">
+          <p className="rs-kicker">{t('prm_eyebrow')}</p>
+          <h1 className="rs-title">{t('prm_title')} <em>{t('prm_title_2')}</em></h1>
+          <p className="rs-standfirst">{t('prm_hero_sub')}</p>
         </div>
       </div>
 

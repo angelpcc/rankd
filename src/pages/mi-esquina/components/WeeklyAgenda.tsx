@@ -1,3 +1,4 @@
+import TrainingPhoto from '@/design-system/TrainingPhoto';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, Profile } from '@/lib/supabase';
@@ -629,12 +630,11 @@ export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoAct
   // pestañas y de "Plan de mi entrenador".
   const header = (
     <div className="flex items-center justify-between gap-3 flex-wrap">
-      <div role="tablist" className="inline-flex gap-1 p-1 rounded-xl" style={{ background: 'rgba(255,255,255,0.035)', border: '1px solid var(--line)' }}>
+      <div role="tablist" className="rs-periods">
         {(['day', 'week', 'month'] as const).map((v) => (
           <button key={v} role="tab" aria-selected={view === v}
             onClick={() => { if (v === 'day') setDayISO((d) => d || todayISO()); setView(v); }}
-            className={`rk-press px-3.5 py-1.5 rounded-lg text-sm transition-colors cursor-pointer ${view === v ? 'text-white font-semibold' : 'text-zinc-400 font-medium hover:text-white'}`}
-            style={{ minHeight: 36, background: view === v ? 'rgba(255,255,255,0.1)' : 'transparent' }}>
+            type="button">
             {v === 'day' ? t('mc_ag_view_day') : v === 'week' ? t('mc_ag_view_week') : t('mc_ag_view_month')}
           </button>
         ))}
@@ -734,9 +734,9 @@ export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoAct
                 { v: String(minutesWeek), l: t('mc_ag_week_minutes') },
                 { v: String(strDaysWeek), l: t('mc_ag_week_strength_days') },
               ].map((s) => (
-                <div key={s.l} className="rk-surface-2 text-center" style={{ padding: '10px 6px' }}>
+                <div key={s.l} className="rs-ag-stat text-center" style={{ padding: '10px 6px' }}>
                   <p className="rk-num" style={{ fontSize: 22 }}>{s.v}</p>
-                  <p className="rk-label" style={{ fontSize: 9, marginTop: 4 }}>{s.l}</p>
+                  <p className="rk-label" style={{ marginTop: 4 }}>{s.l}</p>
                 </div>
               ))}
             </div>
@@ -748,7 +748,7 @@ export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoAct
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-7 gap-2">
+          <div className="rs-week-list grid grid-cols-1 md:grid-cols-7 gap-2">
             {days.map((d) => {
               const dISO = iso(d);
               const list = itemsByDate.get(dISO) || [];
@@ -878,7 +878,7 @@ export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoAct
           <i className="ri-arrow-right-s-line text-xl"></i>
         </button>
       </div>
-      <div className="rk-card" style={{ padding: '14px', transform: 'none' }}>
+      <div className="rk-card rs-month">
         <div className="grid grid-cols-7 gap-1 mb-1">
           {WEEKDAYS_N.map((w, i) => <div key={i} className="text-center text-[11px] font-bold text-zinc-600 uppercase tracking-wider py-1">{w}</div>)}
         </div>
@@ -1010,7 +1010,7 @@ function DayView({ supps, suppNames, date, locale, items, comp, logged, mode, un
           </h3>
           <p className="text-zinc-500 text-xs mt-1">
             {isToday && <span className="text-red-400 font-bold">{t('mc_today')}</span>}
-            {isToday && rel && ' · '}{!isToday && rel}
+            {!isToday && rel}
           </p>
         </div>
         <button onClick={onNext} aria-label={t('mc_ag_next_day')} className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer flex-shrink-0">
@@ -1157,20 +1157,20 @@ function DayView({ supps, suppNames, date, locale, items, comp, logged, mode, un
           que está sin planificar sería mentir y tapaba lo que sí hiciste. */}
       <div className="xl:order-1 min-w-0">
       {empty && !hasLog ? (
-        <div className="rk-card text-center" style={{ padding: '44px 24px' }}>
-          <div className="w-14 h-14 mx-auto mb-4 flex items-center justify-center rounded-2xl bg-white/[0.04] border border-white/10">
-            <i className="ri-calendar-line text-2xl text-zinc-600"></i>
-          </div>
-          <p className="text-white font-bold">{t('mc_ag_day_empty_title')}</p>
-          <p className="text-sm text-zinc-400 mt-1.5 max-w-xs mx-auto leading-relaxed">{t('mc_ag_day_empty_desc')}</p>
-          <button onClick={onPlanThisDay} className="rk-btn rk-btn-primary mt-5" style={{ fontSize: '0.85rem', padding: '0.7rem 1.5rem' }}>
-            <i className="ri-add-line mr-1"></i> {t('mc_ag_day_plan_this')}
-          </button>
-          {onPlanWeek && (
-            <button onClick={onPlanWeek} className="block mx-auto mt-3 text-xs text-zinc-500 hover:text-white transition-colors cursor-pointer">
-              {t('mc_pl_btn')} →
+        <div className="rs-blank-day">
+          <TrainingPhoto subject="saco" sizes="(max-width: 700px) 92vw, 620px" />
+          <div>
+            <p className="rs-kicker">{t('mc_ag_day_empty_title')}</p>
+            <p className="rs-day-lead">{t('mc_ag_day_empty_desc')}</p>
+            <button type="button" onClick={onPlanThisDay} className="rs-action">
+              <i aria-hidden className="ri-add-line" />{t('mc_ag_day_plan_this')}
             </button>
-          )}
+            {onPlanWeek && (
+              <button type="button" onClick={onPlanWeek} className="rs-link">
+                {t('mc_ag_day_plan_week')}<i aria-hidden className="ri-arrow-right-line" />
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div className="space-y-4">

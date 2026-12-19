@@ -1,3 +1,4 @@
+import EditorialArt from '@/design-system/EditorialArt';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -87,26 +88,10 @@ export default function RegistroPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0B0B] flex flex-col lg:flex-row overflow-hidden">
+    <div className="min-h-screen ringside rs-signup flex flex-col lg:flex-row overflow-hidden">
       {/* LEFT PANEL — value props (hidden on small mobile, shown from sm up) */}
       <div className="relative flex-col justify-between lg:w-[52%] px-5 sm:px-8 md:px-16 pt-8 sm:pt-10 pb-8 sm:pb-12 lg:pt-14 lg:pb-16 overflow-hidden hidden sm:flex">
-        {/* Background texture */}
-        <div
-          className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
-            backgroundSize: '60px 60px',
-          }}
-        />
-        <div
-          className="absolute -top-32 -left-32 w-[600px] h-[600px] rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(225,6,0,0.1) 0%, transparent 65%)' }}
-        />
-        <div
-          className="absolute bottom-0 right-0 w-[400px] h-[400px] rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(225,6,0,0.05) 0%, transparent 70%)' }}
-        />
+        <EditorialArt subject="vendas" />
 
         {/* Logo */}
         <div className="relative z-10">
@@ -165,6 +150,7 @@ export default function RegistroPage() {
 
       {/* RIGHT PANEL — form (full width on mobile) */}
       <div className="relative flex flex-col items-center justify-center w-full lg:w-[48%] px-5 sm:px-6 md:px-12 py-8 sm:py-12 lg:py-0">
+        <div className="sm:hidden rs-mobile-logo"><EditorialArt subject="vendas" /></div>
         {/* Subtle separator */}
         <div className="hidden lg:block absolute left-0 top-12 bottom-12 w-px bg-white/[0.05]" />
 

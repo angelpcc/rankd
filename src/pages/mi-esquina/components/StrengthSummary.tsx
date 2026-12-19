@@ -243,25 +243,13 @@ export default function StrengthSummary({ profile, onEnter, onGoAsesor, refreshK
               <button onClick={onGoAsesor} className="rk-nav-btn text-xs inline-flex items-center gap-1.5" style={{ padding: '0.5rem 1rem' }}>
                 <i className="ri-compass-3-line" />{t('mc_nav_advisor')}
               </button>
-              <button onClick={() => onEnter('registrar')} className="rk-nav-btn text-xs inline-flex items-center gap-1.5" style={{ padding: '0.5rem 1rem' }}>
-                <i className="ri-add-line" />{t('mc_str_new')}
-              </button>
             </div>
           </div>
         )}
       </Reveal>
 
-      {/* ── ENTRAR AL NIVEL 2 ── (tras la card destacada: visible nada más entrar)
-          Cuando hay entreno hoy, la card ya lleva su propio botón rojo
-          "Empezar". Dos botones rojos idénticos y pegados no dicen cuál es la
-          acción principal, así que este pasa a segundo plano. Sin entreno hoy
-          es la única acción de la pantalla y sí va en rojo. */}
-      <button onClick={() => onEnter()}
-        className={todayItems.length > 0
-          ? 'rk-nav-btn w-full flex items-center justify-center gap-2'
-          : 'rk-cta w-full flex items-center justify-center gap-2'}
-        style={todayItems.length > 0 ? { minHeight: 44 } : undefined}>
-        <i className="ri-hammer-line text-lg" />{t('mc_strs_enter')}
+      <button onClick={() => onEnter()} className="rs-link w-full">
+        {t('mc_strs_enter')}<i aria-hidden className="ri-arrow-right-line" />
       </button>
 
       {/* ── VOLUMEN SEMANAL ── */}

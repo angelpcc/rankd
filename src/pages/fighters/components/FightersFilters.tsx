@@ -81,8 +81,8 @@ function FilterGroups({ filters, set, locations, sortBy, onSortChange, total, fi
   const { t } = useTranslation();
   return (
     <>
-      {/* Search */}
-      <div className="bg-white/[0.03] border border-white/[0.08] rounded-xl p-4">
+      {/* En escritorio la búsqueda ya permanece fija sobre los resultados. */}
+      <div className="lg:hidden bg-white/[0.03] border border-white/[0.08] rounded-xl p-4">
         <div className="relative">
           <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
           <input
@@ -265,7 +265,7 @@ export default function FightersFilters({
       <button
         onClick={onToggle}
         style={{ minHeight: 44 }}
-        className="lg:hidden w-full flex items-center justify-between bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 mb-3 cursor-pointer"
+        className="rs-more-filters lg:hidden w-full flex items-center justify-between bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 mb-3 cursor-pointer"
       >
         <span className="flex items-center gap-2 text-sm font-semibold text-white">
           <i className="ri-filter-3-line text-[#C9A84C]"></i>

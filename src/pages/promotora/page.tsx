@@ -1,3 +1,5 @@
+import EditorialArt from '@/design-system/EditorialArt';
+import '@/design-system/account.css';
 import { useState, useEffect } from 'react';
 import { SkeletonProfile } from '@/components/base/Skeleton';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -87,11 +89,10 @@ export default function PromotoraPublicPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#070707]">
+    <div className="min-h-screen ringside rs-public rs-profile">
       <Navbar />
-      <div className="relative overflow-hidden rk-grid-bg" style={{ background: '#050505', paddingTop: 'calc(60px + env(safe-area-inset-top,0px))' }}>
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 80% 30%, rgba(225,6,0,0.14) 0%, transparent 58%)' }} />
-        <div className="rk-topline" />
+      <div className="rs-bio">
+        <EditorialArt subject="evento" />
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 md:px-10 pt-6 pb-8">
           <button onClick={() => navigate('/promotoras')} className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors cursor-pointer mb-6"><i className="ri-arrow-left-line" />{t('pp_back')}</button>
           <div className="flex items-start gap-4 flex-wrap">

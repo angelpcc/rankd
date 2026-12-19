@@ -37,8 +37,8 @@ export default function GreetingLine({ name, streak, totalSessions, isHobby }: P
   return (
     <div className="rk-enter flex items-end justify-between gap-4 flex-wrap">
       <div className="min-w-0">
-        <p className="rk-label first-letter:uppercase" style={{ letterSpacing: '0.06em' }}>{fecha}</p>
-        <h1 className="rk-screen-title mt-1" style={{ fontSize: 'clamp(26px,5vw,34px)' }}>
+        <p className="rs-kicker">{fecha}</p>
+        <h1 className="rs-title">
           {t(`mc_greet_${slot}`, { name })}
         </h1>
         {streak === 0 && (
@@ -56,7 +56,7 @@ export default function GreetingLine({ name, streak, totalSessions, isHobby }: P
           <i className="ri-fire-fill" style={{ color: 'var(--accent)' }} />
           <CountUp
             value={streak}
-            duration={700}
+            duration={340}
             style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, color: '#fff', lineHeight: 1 }}
           />
           <span className="font-medium">{t('mc_greet_pill', { count: streak })}</span>

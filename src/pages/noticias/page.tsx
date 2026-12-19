@@ -1,3 +1,4 @@
+import EditorialArt from '@/design-system/EditorialArt';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -178,28 +179,16 @@ export default function NewsPage() {
   ].filter((f) => f.id === 'all' || f.n > 0) as { id: typeof cat; label: string; icon: string; n: number }[];
 
   return (
-    <div className="min-h-screen bg-[#050505]">
+    <div className="min-h-screen ringside rs-public">
       <Navbar />
 
       {/* ══════ CABECERA ══════ */}
-      <section className="relative pb-7 overflow-hidden" style={{ paddingTop: 'calc(7rem + env(safe-area-inset-top, 0px))' }}>
-        {/* Foto de fondo (Unsplash, licencia libre, uso comercial) + oscurecido para legibilidad */}
-        <img src="/images/silueta.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.16, objectPosition: 'center 30%' }} />
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(5,5,5,0.8) 0%, rgba(5,5,5,0.6) 45%, rgba(5,5,5,0.97) 100%)' }} />
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(225,6,0,0.11) 0%, transparent 55%)' }} />
-        <div className="absolute inset-0 rk-grid-bg pointer-events-none opacity-40" />
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: 'linear-gradient(90deg, transparent, #E10600 50%, transparent)' }} />
-        <div className="relative max-w-6xl mx-auto px-5">
-          <div className="inline-flex items-center gap-2.5 mb-4 px-4 py-1.5 rounded-full border border-[#E10600]/40 bg-[#E10600]/[0.08]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E10600] animate-pulse"></span>
-            <span className="text-[#E10600] text-xs font-bold tracking-[0.25em] uppercase" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>{t('news_live')}</span>
-          </div>
-          <h1 className="rk-head-title" style={{ fontSize: 'clamp(32px, 4.4vw, 52px)', maxWidth: 'none' }}>
-            {t('news_title_pre')} <span style={{ color: 'var(--accent)' }}>{t('news_title_hl')}</span>
-          </h1>
-          <p className="mt-3 text-base sm:text-lg max-w-xl" style={{ color: 'var(--t-2)' }}>
-            {t('news_sub')}
-          </p>
+      <section className="rs-masthead">
+        <EditorialArt subject="silueta" />
+        <div className="rs-wrap">
+          <p className="rs-kicker">{t('news_live')}</p>
+          <h1 className="rs-title">{t('news_title_pre')} <em>{t('news_title_hl')}</em></h1>
+          <p className="rs-standfirst">{t('news_sub')}</p>
 
           {/* Ficha técnica: qué estás viendo exactamente */}
           {!loading && !error && (

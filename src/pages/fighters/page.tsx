@@ -7,6 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { supabase, Profile, Fighter } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useSEO } from '@/hooks/useSEO';
+import '@/design-system/ringside.css';
+import './fighters.css';
+import CountUp from '@/components/base/CountUp';
 import FighterCard from './components/FighterCard';
 import FightersFilters, { Filters } from './components/FightersFilters';
 import FeaturedFighters from './components/FeaturedFighters';
@@ -292,12 +295,12 @@ export default function FightersDirectoryPage() {
 
   // Explorar por disciplina: entradas visuales con recuento real
   const DISCIPLINE_TILES = [
-    { value: 'boxing', label: t('disc_boxing'), icon: 'ri-boxing-line' },
-    { value: 'mma', label: t('disc_mma'), icon: 'ri-sword-line' },
-    { value: 'kickboxing', label: t('disc_kickboxing'), icon: 'ri-run-line' },
-    { value: 'muay_thai', label: t('disc_muay_thai'), icon: 'ri-boxing-fill' },
-    { value: 'bjj', label: t('disc_bjj'), icon: 'ri-shirt-line' },
-    { value: 'wrestling', label: t('disc_wrestling'), icon: 'ri-shake-hands-line' },
+    { value: 'boxing', label: t('disc_boxing') },
+    { value: 'mma', label: t('disc_mma') },
+    { value: 'kickboxing', label: t('disc_kickboxing') },
+    { value: 'muay_thai', label: t('disc_muay_thai') },
+    { value: 'bjj', label: t('disc_bjj') },
+    { value: 'wrestling', label: t('disc_wrestling') },
   ];
   const disciplineCounts = useMemo(() => {
     const m: Record<string, number> = {};
@@ -307,7 +310,7 @@ export default function FightersDirectoryPage() {
   const availableCount = useMemo(() => data.filter((d) => d.fighter.is_available).length, [data]);
 
   return (
-    <div className="min-h-screen bg-[#070707]">
+    <div className="min-h-screen ringside rs-directory">
       {/* Top bar */}
       <div className="fixed top-0 left-0 w-full z-40 bg-zinc-950/95 backdrop-blur-sm border-b border-zinc-800 rk-safe-top">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 h-16 flex items-center justify-between">
@@ -322,7 +325,7 @@ export default function FightersDirectoryPage() {
           <div className="flex items-center gap-2 sm:gap-3">
             {userProfile ? (
               <button onClick={() => navigate('/dashboard')} className="bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl cursor-pointer whitespace-nowrap transition-colors">
-                Mi perfil
+                {t('fd_profile')}
               </button>
             ) : (
               <>
@@ -338,51 +341,31 @@ export default function FightersDirectoryPage() {
         </div>
       </div>
 
-      <div className="pt-16">
-        {/* Hero */}
-        <div className="relative bg-[#050505] overflow-hidden rk-grid-bg">
-          {/* Foto de fondo (Unsplash, licencia libre, uso comercial) + oscurecido para legibilidad */}
-          <img src="/images/guantes.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.2, objectPosition: 'center 35%' }} />
-          <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(5,5,5,0.8) 0%, rgba(5,5,5,0.55) 45%, rgba(5,5,5,0.97) 100%)' }} />
-          <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 72% 45%, rgba(225,6,0,0.16) 0%, transparent 55%)' }} />
-          <div className="absolute top-0 right-0 w-1/2 h-full" style={{ background: 'radial-gradient(ellipse at 100% 0%, rgba(201,168,76,0.06) 0%, transparent 60%)' }} />
-          <div className="absolute inset-0" style={{ maskImage: 'linear-gradient(to bottom, black, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, black, transparent)' }} />
-          <div className="rk-topline" />
-          <span aria-hidden="true" className="pointer-events-none select-none absolute -right-6 bottom-0 hidden md:block" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(120px,16vw,260px)', lineHeight: 0.7, color: 'transparent', WebkitTextStroke: '1px rgba(255,255,255,0.04)' }}>RANKD</span>
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 md:px-10 py-12 sm:py-16 md:py-24">
-            <div className="max-w-2xl">
-              <div className="flex items-center gap-3 mb-4">
-                <span className="rk-index">{t('fd_roster')}</span>
-                <span style={{ flex: '0 0 34px', height: 1, background: 'rgba(255,255,255,0.16)' }} />
-                <span className="rk-eyebrow">{t('fd_directory')}</span>
-                {data.length > 0 && (
-                  <span className="text-xs text-zinc-400">· {data.length} {t('fighters_dir_registered')}</span>
-                )}
-              </div>
-              <h1 className="rk-head-title" style={{ fontSize: 'clamp(32px, 4.4vw, 52px)', maxWidth: 'none' }}>
-                {t('fighters_dir_discover')} <span style={{ color: 'var(--accent)' }}>{t('fighters_dir_champion')}</span>
-              </h1>
-              <div style={{ height: 16 }} />
-              <p className="rk-body max-w-lg" style={{ margin: 0 }}>
-                {t('fighters_dir_desc')}
-              </p>
-            </div>
+      <div className="rs-directory-body">
+        <header className="rs-roster">
+          <div className="rs-roster-image">
+            <img src="/images/evento.webp" width={800} height={533} alt={t('fd_photo_alt')} />
+            <span className="rs-stripes" aria-hidden />
           </div>
-        </div>
-
-        {/* Destacados — zona a seguir, distinta del grid (regla: nada de scroll plano).
-            Se oculta si el usuario filtra o busca (el país autodetectado NO cuenta:
-            es un valor por defecto, no una elección). */}
-        {!loading && data.length > 0 && !filters.search && sortBy === 'recent'
-          && !filters.discipline && !filters.weightClass && !filters.expLevel
-          && !filters.available && !filters.hasSocial && !filters.popularity && (
-          <FeaturedFighters items={data} />
-        )}
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
+            <p className="rs-kicker">{t('fd_directory')}</p>
+            <h1 className="rs-title">{t('fighters_dir_directory')}</h1>
+            <p className="sr-only">{t('fighters_dir_desc')}</p>
+            {loading ? (
+              <div className="rs-roster-loading" role="status" aria-label={t('fighters_dir_loading')} />
+            ) : (
+              <div className="rs-roster-count">
+                <span><CountUp value={data.length} duration={350} /> {t('fd_registered')}</span>
+                <span><i aria-hidden /><CountUp value={availableCount} duration={350} /> {t('fd_active')}</span>
+              </div>
+            )}
+          </div>
+        </header>
 
         {/* Búsqueda sticky — siempre visible al scrollear (D.1) */}
         {!loading && data.length > 0 && (
           <div
-            className="sticky z-30 bg-[#070707]/95 backdrop-blur border-b border-white/[0.06]"
+            className="sticky z-30 rs-search"
             style={{ top: 'calc(4rem + env(safe-area-inset-top, 0px))' }}
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 py-3">
@@ -392,14 +375,15 @@ export default function FightersDirectoryPage() {
                   <input
                     value={filters.search}
                     onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
-                    placeholder={t('fighters_dir_search_ph')}
+                    placeholder={t('fd_find')}
+                    aria-label={t('fighters_dir_search_ph')}
                     style={{ fontSize: 16, minHeight: 44 }}
                     className="w-full bg-white/[0.04] border border-white/10 text-white rounded-xl pl-10 pr-10 focus:outline-none focus:border-red-500 placeholder-zinc-500"
                   />
                   {filters.search && (
                     <button
                       onClick={() => setFilters((f) => ({ ...f, search: '' }))}
-                      aria-label={t('mc_clear') || 'Limpiar'}
+                      aria-label={t('mc_clear')}
                       className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-white cursor-pointer"
                     >
                       <i className="ri-close-line"></i>
@@ -409,6 +393,7 @@ export default function FightersDirectoryPage() {
                 {/* Botón "Filtros" solo en móvil: en desktop el sidebar ya se ve */}
                 <button
                   onClick={() => setFiltersOpen(true)}
+                  aria-label={t('fd_filters')}
                   style={{ minHeight: 44 }}
                   className="lg:hidden flex-shrink-0 flex items-center gap-1.5 px-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm font-semibold text-zinc-300 hover:text-white cursor-pointer relative"
                 >
@@ -424,46 +409,38 @@ export default function FightersDirectoryPage() {
           </div>
         )}
 
-        {/* Explorar por disciplina — entrada visual, no lista plana */}
         {!loading && data.length > 0 && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 pt-7">
-            <div className="flex items-center gap-3 mb-3">
-              <span className="rk-eyebrow">{t('fd_explore_by')}</span>
-              <span style={{ flex: '0 0 28px', height: 1, background: 'rgba(255,255,255,0.14)' }} />
-              <span className="text-xs text-zinc-500">{t('fd_discipline')}</span>
-            </div>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10">
+            <div className="rs-disciplines" role="group" aria-label={t('fd_discipline')}>
               {DISCIPLINE_TILES.map((d) => {
                 const count = disciplineCounts[d.value] || 0;
                 const active = filters.discipline === d.value;
                 return (
                   <button key={d.value} onClick={() => setFilters((f) => ({ ...f, discipline: active ? '' : d.value }))}
-                    className={`group relative rounded-2xl border p-3.5 text-left transition-all cursor-pointer overflow-hidden ${active ? 'border-red-500/50 bg-red-600/[0.1]' : 'border-white/[0.08] bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.04]'}`}>
-                    <div className="absolute -right-2 -top-3 opacity-[0.06] group-hover:opacity-10 transition-opacity" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 60, lineHeight: 1 }}>{count}</div>
-                    <i className={`${d.icon} text-xl ${active ? 'text-red-400' : 'text-zinc-400 group-hover:text-white'} transition-colors`}></i>
-                    <p className="text-sm font-bold text-white mt-2 leading-tight">{d.label}</p>
-                    <p className="text-[11px] text-zinc-500 mt-0.5">{count} {count === 1 ? t('fd_fighter_one') : t('fd_fighter_other')}</p>
+                    aria-pressed={active}>
+                    {d.label}
+                    <span>{count}<span className="sr-only"> {count === 1 ? t('fd_fighter_one') : t('fd_fighter_other')}</span></span>
                   </button>
                 );
               })}
             </div>
             {/* Atajos rápidos */}
-            <div className="flex flex-wrap gap-2 mt-3">
-              <button onClick={() => setFilters((f) => ({ ...f, available: !f.available }))}
-                className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${filters.available ? 'bg-green-500/15 border-green-500/35 text-green-300' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/25'}`}>
-                <span className="w-1.5 h-1.5 rounded-full bg-green-400"></span>{t('fd_available_now')} · {availableCount}
+            <div className="rs-shortcuts">
+              <button aria-pressed={filters.available} onClick={() => setFilters((f) => ({ ...f, available: !f.available }))}
+                className="rs-shortcut">
+                <span className="rs-available" />{t('fd_active')}
               </button>
-              <button onClick={() => setSortBy('wins')}
-                className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${sortBy === 'wins' ? 'bg-red-600/15 border-red-500/35 text-red-300' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/25'}`}>
+              <button aria-pressed={sortBy === 'wins'} onClick={() => setSortBy('wins')}
+                className="rs-shortcut">
                 <i className="ri-trophy-line"></i>{t('fd_most_wins')}
               </button>
-              <button onClick={() => setSortBy('social')}
-                className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${sortBy === 'social' ? 'bg-[#C9A84C]/15 border-[#C9A84C]/35 text-[#C9A84C]' : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-white/25'}`}>
-                <i className="ri-global-line"></i>{t('fd_most_social')}
+              <button aria-pressed={sortBy === 'social'} onClick={() => setSortBy('social')}
+                className="rs-shortcut">
+                <i className="ri-global-line"></i>{t('fd_social_short')}
               </button>
               {(filters.discipline || filters.available || sortBy !== 'recent') && (
                 <button onClick={() => { setFilters(defaultFilters); setSortBy('recent'); }}
-                  className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-white/10 text-zinc-500 hover:text-red-400 transition-colors cursor-pointer">
+                  className="rs-shortcut rs-reset">
                   <i className="ri-close-line"></i>{t('fd_clear')}
                 </button>
               )}
@@ -471,9 +448,18 @@ export default function FightersDirectoryPage() {
           </div>
         )}
 
+        {/* Destacados — zona a seguir, distinta del grid (regla: nada de scroll plano).
+            Se oculta si el usuario filtra o busca (el país autodetectado NO cuenta:
+            es un valor por defecto, no una elección). */}
+        {!loading && data.length > 0 && !filters.search && sortBy === 'recent'
+          && !filters.discipline && !filters.weightClass && !filters.expLevel
+          && !filters.available && !filters.hasSocial && !filters.popularity && (
+          <FeaturedFighters items={data} />
+        )}
+
         {/* Main content */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 py-6 sm:py-8">
-          <div className="flex flex-col lg:flex-row gap-6">
+        <div className="rs-results max-w-7xl mx-auto px-4 sm:px-6 md:px-10 py-6 sm:py-8">
+          <div className="flex flex-col lg:flex-row lg:gap-6">
 
             {/* Sidebar filters */}
             <FightersFilters
@@ -492,7 +478,7 @@ export default function FightersDirectoryPage() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-3 sm:mb-4 flex-wrap gap-2 sm:gap-3">
                 <div>
-                  <p className="text-sm font-semibold text-white">
+                  <p className="rs-results-title" aria-live="polite">
                     {loading ? t('fighters_dir_loading') : (
                       filtered.length === 0 ? t('fighters_dir_no_results') :
                       `${filtered.length} ${filtered.length === 1 ? t('fighters_dir_count_single') : t('fighters_dir_count_plural')}`
@@ -503,44 +489,44 @@ export default function FightersDirectoryPage() {
                       {filters.discipline && (
                         <span className="flex items-center gap-1 text-xs bg-red-600/15 border border-red-500/30 text-red-400 px-2.5 py-1 rounded-full">
                           {disciplineLabels[filters.discipline] || filters.discipline}
-                          <button onClick={() => setFilters((f) => ({ ...f, discipline: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button onClick={() => setFilters((f) => ({ ...f, discipline: '' }))} aria-label={t('fd_clear')} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                       {filters.weightClass && (
                         <span className="flex items-center gap-1 text-xs bg-white/[0.06] border border-white/12 text-zinc-300 px-2.5 py-1 rounded-full">
                           {filters.weightClass}
-                          <button onClick={() => setFilters((f) => ({ ...f, weightClass: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button onClick={() => setFilters((f) => ({ ...f, weightClass: '' }))} aria-label={t('fd_clear')} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                       {filters.expLevel && (
                         <span className="flex items-center gap-1 text-xs bg-white/[0.06] border border-white/12 text-zinc-300 px-2.5 py-1 rounded-full">
                           {expLabels[filters.expLevel] || filters.expLevel}
-                          <button onClick={() => setFilters((f) => ({ ...f, expLevel: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button onClick={() => setFilters((f) => ({ ...f, expLevel: '' }))} aria-label={t('fd_clear')} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                       {filters.location && (
                         <span className="flex items-center gap-1 text-xs bg-white/[0.06] border border-white/12 text-zinc-300 px-2.5 py-1 rounded-full">
                           <i className="ri-map-pin-line text-xs"></i>{filters.location}
-                          <button onClick={() => setFilters((f) => ({ ...f, location: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button onClick={() => setFilters((f) => ({ ...f, location: '' }))} aria-label={`${t('fd_clear')} ${filters.location}`} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                       {filters.available && (
                         <span className="flex items-center gap-1 text-xs bg-green-500/12 border border-green-500/30 text-green-400 px-2.5 py-1 rounded-full">
                           {t('fighters_dir_available')}
-                          <button onClick={() => setFilters((f) => ({ ...f, available: false }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button onClick={() => setFilters((f) => ({ ...f, available: false }))} aria-label={t('fd_clear')} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                       {filters.hasSocial && (
                         <span className="flex items-center gap-1 text-xs bg-pink-500/12 border border-pink-500/30 text-pink-400 px-2.5 py-1 rounded-full">
                           {t('fighters_dir_with_social')}
-                          <button onClick={() => setFilters((f) => ({ ...f, hasSocial: false }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button onClick={() => setFilters((f) => ({ ...f, hasSocial: false }))} aria-label={t('fd_clear')} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                       {filters.popularity && (
                         <span className="flex items-center gap-1 text-xs bg-orange-500/12 border border-orange-500/30 text-orange-400 px-2.5 py-1 rounded-full">
                           <i className="ri-star-line text-xs"></i>
                           {filters.popularity === 'high' ? t('fighters_dir_high_pop') : filters.popularity === 'medium' ? t('fighters_dir_med_pop') : t('fighters_dir_no_social')}
-                          <button onClick={() => setFilters((f) => ({ ...f, popularity: '' }))} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
+                          <button onClick={() => setFilters((f) => ({ ...f, popularity: '' }))} aria-label={t('fd_clear')} className="cursor-pointer hover:text-white -mr-1 p-1.5 inline-flex items-center justify-center"><i className="ri-close-line text-xs"></i></button>
                         </span>
                       )}
                     </div>
@@ -549,12 +535,14 @@ export default function FightersDirectoryPage() {
 
                 <div className="flex items-center gap-1 bg-white/[0.04] border border-white/10 rounded-lg p-1">
                   <button
+                    aria-label={t('fd_grid')} aria-pressed={viewMode === 'grid'}
                     onClick={() => setViewMode('grid')}
                     className={`w-8 h-8 flex items-center justify-center rounded-md transition-colors cursor-pointer ${viewMode === 'grid' ? 'bg-red-600 text-white' : 'text-zinc-500 hover:text-white'}`}
                   >
                     <i className="ri-grid-line text-sm"></i>
                   </button>
                   <button
+                    aria-label={t('fd_list')} aria-pressed={viewMode === 'list'}
                     onClick={() => setViewMode('list')}
                     className={`w-8 h-8 flex items-center justify-center rounded-md transition-colors cursor-pointer ${viewMode === 'list' ? 'bg-red-600 text-white' : 'text-zinc-500 hover:text-white'}`}
                   >
@@ -577,7 +565,7 @@ export default function FightersDirectoryPage() {
                   </button>
                 </div>
               ) : filtered.length === 0 ? (
-                <div className="text-center py-24 rk-card">
+                <div className="text-center rk-card">
                   <div className="flex justify-center mb-5"><EmptyArt kind="search" size={112} /></div>
                   <h2 className="rk-h3 text-white mb-2">{t('fighters_dir_no_filter_title')}</h2>
                   <p className="text-sm text-zinc-400 mb-4 max-w-sm mx-auto">{t('fighters_dir_no_filter_desc')}</p>
@@ -595,13 +583,13 @@ export default function FightersDirectoryPage() {
                 // sentía como un salto seco.
                 <div key={resultsKey} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                   {filtered.map(({ fighter, profile }, i) => (
-                    <div key={fighter.id} className="anim-fade-up" style={{ animationDelay: `${Math.min(i * 0.06, 0.5)}s` }}>
+                    <div key={fighter.id} className="rs-result" style={{ animationDelay: `${Math.min(i * 35, 120)}ms` }}>
                       <FighterCard fighter={fighter} profile={profile} />
                     </div>
                   ))}
                 </div>
               ) : (
-                <div key={resultsKey} className="space-y-3">
+                <div key={resultsKey} className="space-y-3 rs-list">
                   {filtered.map(({ fighter, profile }) => {
                     const initials = initialsOf(profile.full_name, 'F');
                     const socialCount = getSocialCount(profile);
@@ -609,13 +597,13 @@ export default function FightersDirectoryPage() {
                       <article
                         key={fighter.id}
                         onClick={() => navigate(`/fighter/${fighter.id}`)}
-                        className="bg-white/[0.03] border border-white/[0.08] rounded-xl p-4 flex items-center gap-4 hover:border-red-500/40 hover:bg-white/[0.05] transition-all cursor-pointer group"
+                        className="p-4 flex items-center gap-4 hover:border-red-500/40 hover:bg-white/[0.05] group"
                       >
                         {profile.avatar_url ? (
-                          <img src={profile.avatar_url} alt={profile.full_name || ''} className="w-14 h-14 rounded-xl object-cover object-top flex-shrink-0" />
+                          <img loading="lazy" src={profile.avatar_url} alt={profile.full_name || ''} className="w-14 h-14 rounded-xl object-cover object-top flex-shrink-0" />
                         ) : (
-                          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center text-white flex-shrink-0" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20 }}>
-                            {initials}
+                          <div className="rs-initials" aria-hidden>
+                            {initials.replace(/["“”«»]/g, '')}
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
@@ -629,7 +617,7 @@ export default function FightersDirectoryPage() {
                             {fighter.is_available && (
                               <span className="flex items-center gap-1 text-xs bg-green-500/12 text-green-400 border border-green-500/30 px-2 py-0.5 rounded-full whitespace-nowrap">
                                 <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                                Disponible
+                                {t('fc_available')}
                               </span>
                             )}
                           </div>
@@ -646,8 +634,8 @@ export default function FightersDirectoryPage() {
                           </div>
                         </div>
                         <div className="hidden sm:flex items-center gap-3 flex-shrink-0" style={{ fontFamily: "'Bebas Neue', sans-serif" }}>
-                          <div className="text-center"><p className="text-lg text-green-400 leading-none">{fighter.wins}</p><p className="text-[10px] text-zinc-500 mt-0.5">V</p></div>
-                          <div className="text-center"><p className="text-lg text-red-400 leading-none">{fighter.losses}</p><p className="text-[10px] text-zinc-500 mt-0.5">D</p></div>
+                          <div className="text-center"><p className="text-lg text-green-400 leading-none">{fighter.wins}</p><p className="text-[10px] text-zinc-500 mt-0.5">{t('fd_record_win')}</p></div>
+                          <div className="text-center"><p className="text-lg text-red-400 leading-none">{fighter.losses}</p><p className="text-[10px] text-zinc-500 mt-0.5">{t('fd_record_loss')}</p></div>
                           <div className="text-center"><p className="text-lg text-orange-400 leading-none">{fighter.kos}</p><p className="text-[10px] text-zinc-500 mt-0.5">KO</p></div>
                         </div>
                         {socialCount > 0 && (

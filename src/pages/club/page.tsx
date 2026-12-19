@@ -1,3 +1,5 @@
+import EditorialArt from '@/design-system/EditorialArt';
+import '@/design-system/account.css';
 import { useState, useEffect, useCallback } from 'react';
 import { SkeletonDashboard } from '@/components/base/Skeleton';
 import { useNavigate } from 'react-router-dom';
@@ -215,7 +217,7 @@ export default function ClubPage() {
   const SECTIONS = sectionsFor(freelance);
 
   return (
-    <div className="min-h-screen bg-[#070707] text-white">
+    <div className="min-h-screen text-white ringside rs-account">
       {/* Top bar */}
       <div className="fixed top-0 left-0 w-full z-40 bg-zinc-950/95 backdrop-blur-sm border-b border-zinc-800 rk-safe-top">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
@@ -289,7 +291,8 @@ export default function ClubPage() {
             <div className="space-y-6 max-w-3xl">
               {/* Quien trabaja por su cuenta no tiene "club": tiene alumnos.
                   Hablarle de gimnasio sería hablarle de algo que no existe. */}
-              <div>
+              <div className="rs-account-hero rs-gym-greeting">
+                <EditorialArt subject="barra" />
                 <p className="rk-eyebrow">
                   {freelance ? t('cl_sum_eyebrow_own') : t('cl_sum_eyebrow')}
                   {!freelance && orgName ? ` · ${orgName}` : ''}
@@ -305,7 +308,7 @@ export default function ClubPage() {
                 <p className="text-zinc-400 text-sm mt-2 max-w-md">{freelance ? t('cl_sum_sub_own') : t('cl_sum_sub')}</p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="rs-metrics grid grid-cols-2">
                 <button onClick={() => setSection('roster')} className="rk-card text-left cursor-pointer" style={{ padding: '22px 18px' }}>
                   <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-red-600/10 border border-red-500/25 text-red-400 mb-3"><i className="ri-group-line text-lg" /></div>
                   <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(28px,5vw,40px)', lineHeight: 1, color: '#fff' }}>{stats.boxers}</p>

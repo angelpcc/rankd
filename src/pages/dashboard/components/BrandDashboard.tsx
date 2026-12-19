@@ -1,3 +1,5 @@
+import EditorialArt from '@/design-system/EditorialArt';
+import '@/design-system/account.css';
 import { useState, useEffect, useCallback } from 'react';
 import { SkeletonDashboard } from '@/components/base/Skeleton';
 import { useTranslation } from 'react-i18next';
@@ -262,7 +264,7 @@ export default function BrandDashboard({ profile }: Props) {
   ].filter((g) => g.items.length > 0);
 
   return (
-    <div className="min-h-screen text-white rk-screen-bg">
+    <div className="min-h-screen text-white rk-screen-bg ringside rs-account">
       <DashboardNav profile={profile} />
 
       {/* Toast */}
@@ -331,14 +333,10 @@ export default function BrandDashboard({ profile }: Props) {
 
           {/* ── OVERVIEW ── */}
           {activeTab === 'overview' && (
-            <div className="space-y-6 max-w-5xl xl:max-w-[1120px]">
+            <div className="rs-overview space-y-5 max-w-4xl xl:max-w-[1120px]">
               {/* Hero cinematográfico con acento oro (identidad de marca) */}
-              <div className="rk-card relative overflow-hidden anim-fade-up" style={{ padding: 0, transform: 'none' }}>
-                {/* Foto de fondo (Unsplash, licencia libre, uso comercial) + oscurecido para legibilidad */}
-                <img src="/images/marca.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.12, objectPosition: 'center 45%' }} />
-                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(10,10,11,0.9) 0%, rgba(10,10,11,0.72) 55%, rgba(10,10,11,0.92) 100%)' }} />
-                <div className="rk-glow-red" style={{ width: 340, height: 340, top: -160, right: -80, borderRadius: '50%', background: 'radial-gradient(circle, rgba(201,168,76,0.16) 0%, transparent 68%)' }} />
-                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(201,168,76,0.10) 0%, transparent 42%)' }} />
+              <div className="rs-account-hero">
+                <EditorialArt subject="vendas" />
                 <div className="relative flex items-center gap-4 sm:gap-5 p-5 sm:p-7">
                   <div className="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center rounded-2xl bg-[#C9A84C]/12 border-2 border-[#C9A84C]/35 text-[#C9A84C] flex-shrink-0" style={{ fontSize: 40 }}>
                     <i className="ri-store-2-line"></i>
@@ -403,7 +401,7 @@ export default function BrandDashboard({ profile }: Props) {
               )}
 
               {/* KPIs */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="rs-metrics grid grid-cols-2 lg:grid-cols-4">
                 {[
                   { label: t('dash_brand_sponsorships'), value: parseInt(sponsorshipsCount, 10) || 0, icon: 'ri-hand-coin-line', color: 'text-[#C9A84C]', bg: 'bg-[#C9A84C]/12 border-[#C9A84C]/28', action: () => setActiveTab('sponsorships') },
                   { label: t('dash_brand_opps_published'), value: openOpps.length, icon: 'ri-megaphone-line', color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20', action: () => setActiveTab('sponsorships') },

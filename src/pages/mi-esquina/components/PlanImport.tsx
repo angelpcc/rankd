@@ -281,11 +281,12 @@ export default function PlanImport({ profile, showToast, onImported, onWeekText,
         <textarea
           value={text}
           onChange={(e) => { setText(e.target.value); setForced(null); setActivityKind(null); setVerTodos(false); }}
+          aria-label={t('mc_imp_placeholder')}
           placeholder={t('mc_imp_placeholder')}
           rows={7}
           className="w-full rounded-xl bg-white/[0.03] border border-white/10 text-sm text-white p-3 resize-y focus:outline-none focus:border-white/25"
         />
-        <div className="absolute right-2 bottom-3">
+        <div className="mt-1 flex justify-end">
           <VoiceButton onResult={(s) => setText((p) => (p ? `${p}\n${s}` : s))} />
         </div>
       </div>

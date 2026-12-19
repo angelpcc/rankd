@@ -64,7 +64,7 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="rs-thread flex flex-col flex-1 min-h-0">
       {/* Header */}
       <div className="flex items-center gap-3 px-5 py-4 border-b border-zinc-800 flex-shrink-0">
         <div className="relative flex-shrink-0">
@@ -116,11 +116,11 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
                     </div>
                   )}
                   <div className={`flex ${isMine ? 'justify-end' : 'justify-start'} ${prevSameSender ? 'mt-0.5' : 'mt-3'}`}>
-                    <div className={`max-w-[72%] ${isMine ? 'items-end' : 'items-start'} flex flex-col`}>
+                    <div className={`min-w-0 max-w-[86%] sm:max-w-[76%] ${isMine ? 'items-end' : 'items-start'} flex flex-col`}>
                       <div
                         className={`px-4 py-2.5 text-sm leading-relaxed break-words ${
                           isMine
-                            ? 'bg-red-600 text-white rounded-2xl rounded-br-md'
+                            ? 'rs-outgoing text-white rounded-2xl rounded-br-md'
                             : 'bg-zinc-800 text-zinc-100 rounded-2xl rounded-bl-md'
                         }`}
                       >
@@ -144,7 +144,7 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
 
       {/* Input area */}
       <div className="flex-shrink-0 px-4 py-3 border-t border-zinc-800">
-        <div className="flex items-end gap-3 bg-zinc-800 rounded-2xl px-4 py-2.5">
+        <div className="rs-write flex items-end gap-2 rounded-xl p-2">
           <textarea
             ref={inputRef}
             value={input}
@@ -152,11 +152,12 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
             onKeyDown={handleKeyDown}
             placeholder={t('msg_input_ph', { name: other.full_name?.split(' ')[0] || t('msg_input_name_fallback') })}
             rows={1}
-            className="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 resize-none focus:outline-none max-h-32 leading-relaxed"
+            className="flex-1 min-w-0 px-2 py-2 bg-transparent text-base text-white placeholder-zinc-400 resize-none focus:outline-none max-h-32 leading-relaxed"
             style={{ minHeight: '24px' }}
           />
           <button
             onClick={handleSend}
+            aria-label={t('mc_ai_send_btn')}
             disabled={!input.trim() || sending}
             className={`flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-xl transition-all cursor-pointer ${
               input.trim() && !sending

@@ -113,6 +113,32 @@ function Glyph({ kind }: { kind: string }) {
           <path d="M13 18h6" {...common} />
         </>
       );
+    case 'caminar':
+      return (
+        <g {...common}>
+          <circle cx="18" cy="5" r="2.5" />
+          <path d="M7 17l3-5 6-2 4 5 5 1M16 10l-2 9 6 4 2 6M13 21l-2 5-5 3" />
+        </g>
+      );
+    case 'crossfit':
+      return (
+        <g {...common}>
+          <path d="M8 16h16M3 13v6M29 13v6" />
+          <rect x="5" y="9" width="4" height="14" rx="1" />
+          <rect x="23" y="9" width="4" height="14" rx="1" />
+        </g>
+      );
+    case 'hyrox':
+      return <path {...common} d="M3 25h23l3-3M6 22V6M12 22V6M16 22v-4h10v4zM18 18v-4h6v4z" />;
+    case 'funcional':
+      return <path {...common} d="M11 12C3 1 29 1 21 12M12 12h8C27 12 28 27 21 27H11C4 27 5 12 12 12Z" />;
+    case 'calistenia':
+      return (
+        <g {...common}>
+          <path d="M3 5h26M9 5v8l7 4 7-4V5M16 17v6l-4 5M16 23l4 5" />
+          <circle cx="16" cy="11" r="2.5" />
+        </g>
+      );
     // Otro: un destello, para lo que no encaja en ningún tipo.
     default:
       return (

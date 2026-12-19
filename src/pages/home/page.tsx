@@ -1,3 +1,5 @@
+import '@/design-system/ringside.css';
+import './home.css';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
@@ -32,7 +34,7 @@ export default function HomePage() {
   });
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen ringside rk-home">
       {/* Contenido indexable por Google — invisible visualmente */}
       <SEOContent />
       <Navbar />

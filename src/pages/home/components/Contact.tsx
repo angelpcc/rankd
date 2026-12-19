@@ -35,43 +35,26 @@ export default function Contact() {
   });
 
   return (
-    <section id="contact" className="rk-viewport-section" style={{ background: '#050505', position: 'relative', overflow: 'hidden' }}>
-      {/* BG imagen muay thai */}
-      <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
-        <img src="https://images.unsplash.com/photo-1540496905036-5937c10647cc?w=1920&q=80&fit=crop" alt="Muay Thai" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.08 }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, #050505 40%, rgba(5,5,5,0.85) 100%)' }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, #050505 0%, transparent 20%, transparent 80%, #050505 100%)' }} />
-      </div>
-
-      <div style={{ position: 'relative', zIndex: 1, maxWidth: 1280, margin: '0 auto', padding: '0 40px' }}>
+    <section id="contact" className="rk-viewport-section">
+      <div className="rs-wrap">
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 80, alignItems: 'start' }} className="contact-grid">
           {/* Left */}
           <div>
             {/* v4: la cabecera común de las páginas públicas */}
             <SectionHead eyebrow={t('contact_eyebrow')} title={t('contact_headline_1')}
-              highlight={`${t('contact_headline_2')} ${t('contact_headline_3')}`} sub={t('contact_subtext')} />
+              highlight={t('contact_headline_2')} sub={t('contact_subtext')} />
 
             {/* Contacto info */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 24 }}>
-              <a href="tel:638933153" style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '18px 20px', borderRadius: 12, background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)', textDecoration: 'none', transition: 'all 0.2s', cursor: 'pointer' }}
-                onMouseEnter={(e) => (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(201,168,76,0.3)'}
-                onMouseLeave={(e) => (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(255,255,255,0.06)'}>
-                <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <i className="ri-phone-line" style={{ color: '#C9A84C', fontSize: 16 }} />
-                </div>
-                <div>
-                  <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 11, color: 'rgba(255,255,255,0.72)', letterSpacing: 3, textTransform: 'uppercase', marginBottom: 2 }}>{t('contact_phone_label')}</div>
-                  <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 17, fontWeight: 600, color: 'white' }}>638 933 153</div>
-                </div>
+            <div className="rs-lines">
+              <a href="tel:638933153">
+                <i className="ri-phone-line" aria-hidden />
+                <span>{t('contact_phone_label')}</span>
+                <b>638 933 153</b>
               </a>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '18px 20px', borderRadius: 12, background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}>
-                <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <i className="ri-map-pin-line" style={{ color: '#C9A84C', fontSize: 16 }} />
-                </div>
-                <div>
-                  <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 11, color: 'rgba(255,255,255,0.72)', letterSpacing: 3, textTransform: 'uppercase', marginBottom: 2 }}>{t('footer_headquarters')}</div>
-                  <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 17, fontWeight: 600, color: 'white' }}>Madrid, España</div>
-                </div>
+              <div>
+                <i className="ri-map-pin-line" aria-hidden />
+                <span>{t('footer_headquarters')}</span>
+                <b>{t('contact_city')}</b>
               </div>
             </div>
 
@@ -132,7 +115,7 @@ export default function Contact() {
                     <div style={{ height: '100%', width: `${(charCount / 500) * 100}%`, background: charCount > 450 ? '#E10600' : '#C9A84C', transition: 'width 0.2s, background 0.2s', borderRadius: 1 }} />
                   </div>
                 </div>
-                <button type="submit" disabled={loading} style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 15, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: 'white', background: '#E10600', border: 'none', borderRadius: 10, padding: '16px', cursor: 'pointer', boxShadow: '0 0 30px rgba(225,6,0,0.2)', transition: 'all 0.2s', opacity: loading ? 0.6 : 1 }}>
+                <button type="submit" disabled={loading} className="rs-action disabled:opacity-60">
                   {loading ? <><i className="ri-loader-4-line" /> {t('btn_sending')}</> : <>{t('btn_send_message')} →</>}
                 </button>
               </form>

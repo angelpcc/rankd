@@ -136,10 +136,10 @@ export default function SummaryMetrics({ profile, onOpenWeight, onOpenNutrition,
   const Card = ({ onClick, children }: { onClick?: () => void; children: React.ReactNode }) => (
     <button
       onClick={onClick}
-      className="w-full text-left cursor-pointer rk-press rk-lift flex flex-col"
-      style={{ background: 'var(--s-2)', border: '1px solid var(--s-3)', borderRadius: 'var(--r-cta)', padding: 16, minHeight: 104 }}
+      className="rs-metric"
     >
       {children}
+      <i className="ri-arrow-right-s-line rs-metric-open" aria-hidden />
     </button>
   );
 
@@ -170,13 +170,14 @@ export default function SummaryMetrics({ profile, onOpenWeight, onOpenNutrition,
   };
 
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <section className="rs-metrics">
+      <h2 className="rs-kicker">{t('mc_navgrp_track')}</h2>
       {/* ── PESO ── */}
       <Card onClick={onOpenWeight}>
         <p className="rk-label">{t('mc_metric_weight')}</p>
         {weightCurrent !== null ? (
           <>
-            <CountUp value={weightCurrent} decimals={1} suffix="kg" className="rk-num mt-1.5" style={{ display: 'block' }} />
+            <CountUp duration={340} value={weightCurrent} decimals={1} suffix="kg" className="rk-num mt-1.5" style={{ display: 'block' }} />
             {weightDelta !== null && weightDelta !== 0 && (
               <p className="mt-0.5 text-xs font-semibold" style={{ color: weightDelta < 0 ? '#4ade80' : '#fb923c' }}>
                 {weightDelta < 0 ? '▼' : '▲'} {Math.abs(weightDelta)} kg
@@ -190,7 +191,7 @@ export default function SummaryMetrics({ profile, onOpenWeight, onOpenNutrition,
                         salía plana pegada arriba y parecía un punto. Del mínimo al
                         máximo, que es lo que se quiere ver: hacia dónde va. */}
                     <YAxis hide domain={['dataMin', 'dataMax']} />
-                    <Line type="monotone" dataKey="value" stroke="var(--t-2)" strokeWidth={2} dot={false} isAnimationActive={false} />
+                    <Line type="monotone" dataKey="value" stroke="var(--rs-highlight)" strokeWidth={2} dot={false} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -206,7 +207,7 @@ export default function SummaryMetrics({ profile, onOpenWeight, onOpenNutrition,
         <p className="rk-label">{t('mc_metric_goal')}</p>
         {targetWeight != null ? (
           <>
-            <CountUp value={targetWeight} decimals={1} suffix="kg" delay={80} className="rk-num mt-1.5" style={{ display: 'block' }} />
+            <CountUp duration={340} value={targetWeight} decimals={1} suffix="kg" delay={40} className="rk-num mt-1.5" style={{ display: 'block' }} />
             {toGo !== null && toGo !== 0 && (
               <p className="mt-0.5 text-xs" style={{ color: 'var(--t-3)' }}>
                 {t('mc_metric_goal_togo', { n: Math.abs(toGo) })}
@@ -220,11 +221,11 @@ export default function SummaryMetrics({ profile, onOpenWeight, onOpenNutrition,
 
       {/* ── COMIDA DE HOY ── */}
       <Card onClick={onOpenNutrition}>
-        <p className="rk-label">{t('mc_metric_food')}</p>
+        <p className="rk-label"><i className="ri-restaurant-line" aria-hidden /> {t('mc_metric_food')}</p>
         {comido ? (
           <>
             <p className="rk-num mt-1.5">
-              <CountUp value={Math.round(comido.kcal)} delay={160} />
+              <CountUp duration={340} value={Math.round(comido.kcal)} delay={60} />
               <span style={{ fontSize: 14, color: 'var(--t-3)', marginLeft: 4 }}>
                 {objetivo ? t('mc_metric_food_of', { n: objetivo.kcal }) : 'kcal'}
               </span>
@@ -255,7 +256,7 @@ export default function SummaryMetrics({ profile, onOpenWeight, onOpenNutrition,
 
       {/* ── PRÓXIMO ENTRENO ── */}
       <Card onClick={onOpenAgenda}>
-        <p className="rk-label">{t('mc_metric_next')}</p>
+        <p className="rk-label"><i className="ri-calendar-event-line" aria-hidden /> {t('mc_metric_next')}</p>
         {proximo ? (
           <>
             <p className="mt-1.5 text-xs font-semibold" style={{ color: 'var(--t-2)' }}>
@@ -271,6 +272,6 @@ export default function SummaryMetrics({ profile, onOpenWeight, onOpenNutrition,
           <p className="mt-2 text-xs" style={{ color: 'var(--t-3)' }}>{t('mc_metric_next_empty')}</p>
         )}
       </Card>
-    </div>
+    </section>
   );
 }

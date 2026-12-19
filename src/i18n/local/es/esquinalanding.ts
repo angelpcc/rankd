@@ -1,5 +1,6 @@
 // Landing pública de "Mi Esquina" (R13-T5 bloque 10). Prefijo esl_.
 export default {
+  esl_sample: 'Ejemplo de diario',
   esl_members: 'Exclusivo para miembros',
   esl_title_1: 'Mi',
   esl_title_2: 'esquina',

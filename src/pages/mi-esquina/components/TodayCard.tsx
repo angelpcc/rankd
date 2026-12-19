@@ -179,17 +179,12 @@ export default function TodayCard({ profile, mode, onStart, onCreatePlan, onLogW
   }
 
   const pill = (text: string, tone: 'accent' | 'ghost' = 'accent') => (
-    <span style={{
-      background: tone === 'accent' ? 'var(--accent)' : 'rgba(255,255,255,0.14)',
-      color: '#fff',
-      borderRadius: 'var(--r-pill)', padding: '4px 12px', fontSize: 12, fontWeight: 700,
-      textTransform: 'uppercase', letterSpacing: '0.04em',
-    }}>{text}</span>
+    <span className={`rs-today-tag rs-today-tag--${tone}`}>{text}</span>
   );
 
   const cta = (label: string, icon: string, onClick: () => void) => (
-    <button onClick={onClick} className="rk-cta rk-press w-full flex items-center justify-center gap-2" style={{ minHeight: 48 }}>
-      <i className={`${icon} text-lg`} /> {label}
+    <button onClick={onClick} className="rs-action">
+      <i className={icon} aria-hidden /> {label}
     </button>
   );
 
@@ -236,8 +231,8 @@ export default function TodayCard({ profile, mode, onStart, onCreatePlan, onLogW
       : t('mc_hoy_fight_desc');
     return con(
       <PhotoCard
-        primary
-        image="/images/sparring.webp"
+        className="rs-today"
+        image="/images/silueta.webp"
         icon="ri-sword-line"
         chips={pill(fightDays <= 0 ? t('mc_hoy_fight_today') : t('mc_hoy_fight_in', { n: fightDays }))}
         title={nextFight.title.toUpperCase()}
@@ -277,8 +272,8 @@ export default function TodayCard({ profile, mode, onStart, onCreatePlan, onLogW
 
     return con(
       <PhotoCard
-        primary
-        image={hero.tipo === 'str' ? '/images/fuerza.webp' : '/images/correr.webp'}
+        className="rs-today"
+        image={hero.tipo === 'str' ? '/images/guantes.webp' : '/images/correr.webp'}
         icon={hero.icon}
         chips={<>
           {pill(t(hero.tipo === 'str' ? 'mc_hoy_p_str' : 'mc_hoy_p_act'))}
@@ -316,8 +311,8 @@ export default function TodayCard({ profile, mode, onStart, onCreatePlan, onLogW
   if (daysSinceWeight != null && daysSinceWeight >= 4) {
     return con(
       <PhotoCard
-        primary
-        art="weight"
+        className="rs-today"
+        image="/images/guantes.webp"
         icon="ri-scales-2-line"
         chips={pill(t('mc_hoy_weight_chip'))}
         title={t('mc_hoy_weight_title').toUpperCase()}
@@ -335,8 +330,8 @@ export default function TodayCard({ profile, mode, onStart, onCreatePlan, onLogW
   if (doneLabel) {
     return con(
       <PhotoCard
-        primary
-        image="/images/fuerza.webp"
+        className="rs-today"
+        image="/images/guantes.webp"
         icon="ri-check-double-line"
         chips={pill(t('mc_hoy_done_chip'))}
         title={t('mc_hoy_done_title', { what: doneLabel }).toUpperCase()}
@@ -361,8 +356,8 @@ export default function TodayCard({ profile, mode, onStart, onCreatePlan, onLogW
   if (hasPlan) {
     return con(
       <PhotoCard
-        primary
-        art="agenda"
+        className="rs-today"
+        image="/images/guantes.webp"
         icon="ri-heart-pulse-line"
         chips={pill(t('mc_hoy_eyebrow'), 'ghost')}
         title={t('mc_hoy_rest_title').toUpperCase()}
@@ -375,8 +370,8 @@ export default function TodayCard({ profile, mode, onStart, onCreatePlan, onLogW
   // ── Estado 6: sin plan ──
   return con(
     <PhotoCard
-      primary
-      art="agenda"
+      className="rs-today"
+      image="/images/guantes.webp"
       icon="ri-sparkling-2-line"
       chips={pill(t('mc_hoy_eyebrow'), 'ghost')}
       title={t('mc_hoy_noplan_title').toUpperCase()}

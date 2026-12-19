@@ -1,3 +1,4 @@
+import EditorialArt from '@/design-system/EditorialArt';
 import { useState, useMemo, useEffect } from 'react';
 import EmptyArt from '@/components/base/EmptyArt';
 import StateBlock from '@/components/base/StateBlock';
@@ -140,37 +141,19 @@ export default function BrandsPage() {
     : [...PRODUCT_CATEGORIES, ...SERVICE_CATEGORIES.filter((c) => !PRODUCT_CATEGORIES.includes(c))];
 
   return (
-    <div className="min-h-screen bg-[#070707]">
+    <div className="min-h-screen ringside rs-public">
       <Navbar />
 
       {/* ── HERO ── */}
-      <section className="relative pt-24 pb-16 bg-[#0B0B0B] overflow-hidden rk-grid-bg">
-        {/* Foto de fondo (Unsplash, licencia libre, uso comercial) + oscurecido para legibilidad */}
-        <img src="/images/marca.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.16, objectPosition: 'center 40%' }} />
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(11,11,11,0.85) 0%, rgba(11,11,11,0.62) 45%, rgba(11,11,11,0.97) 100%)' }} />
-        <div className="absolute inset-0">
-          <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 74% 45%, rgba(225,6,0,0.16) 0%, transparent 55%)' }} />
-          <div className="absolute top-0 right-0 w-1/2 h-full" style={{ background: 'radial-gradient(ellipse at 100% 0%, rgba(201,168,76,0.07) 0%, transparent 60%)' }} />
-          <div className="absolute inset-0" style={{ maskImage: 'linear-gradient(to bottom, black, transparent)', WebkitMaskImage: 'linear-gradient(to bottom, black, transparent)' }} />
-        </div>
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: 'linear-gradient(90deg, #E10600 0%, rgba(225,6,0,0.4) 50%, transparent 100%)' }} />
-
-        <div className="relative max-w-7xl mx-auto px-6 md:px-10">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-8 h-[2px] bg-[#E10600]"></div>
-            <span className="text-[#E10600] text-xs font-bold tracking-[0.25em] uppercase font-inter">{isHobby ? t('br_shop_eyebrow') : t('fd_directory')}</span>
-          </div>
-          <h1 className="rk-head-title mb-3" style={{ fontSize: 'clamp(32px, 4.4vw, 52px)', maxWidth: 'none' }}>
-            {isHobby ? t('br_shop_title') : t('brands_page_title')}
-          </h1>
-          <p className="text-white/70 text-sm md:text-base max-w-xl font-inter leading-relaxed mb-8">
-            {isHobby
-              ? t('br_shop_desc')
-              : t('brands_page_desc')}
-          </p>
+      <section className="rs-masthead">
+        <EditorialArt subject="vendas" />
+        <div className="rs-wrap">
+          <p className="rs-kicker">{isHobby ? t('br_shop_eyebrow') : t('fd_directory')}</p>
+          <h1 className="rs-title">{isHobby ? t('br_shop_title') : t('brands_page_title')}</h1>
+          <p className="rs-standfirst">{isHobby ? t('br_shop_desc') : t('brands_page_desc')}</p>
 
           {/* Stats row */}
-          <div className="flex flex-wrap items-center gap-6">
+          <div className="rs-shop-stats">
             {[
               { icon: 'ri-store-2-line', value: brands.length, label: t('brands_stat_registered') },
               { icon: 'ri-shopping-bag-line', value: totalProducts, label: t('brands_stat_products') },
@@ -191,9 +174,9 @@ export default function BrandsPage() {
       </section>
 
       {/* ── TYPE TABS + SEARCH BAR ── */}
-      <div className="sticky top-0 z-30 bg-zinc-950/95 backdrop-blur border-b border-white/10">
+      <div className="relative border-b border-white/10">
         <div className="max-w-7xl mx-auto px-6 md:px-10 pt-3">
-          <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 w-fit flex-wrap">
+          <div className="rs-shop-filter">
             {([
               { value: 'all' as TypeFilter, label: t('brands_filter_all'), icon: 'ri-apps-line', count: brands.length },
               { value: 'product' as TypeFilter, label: t('brands_filter_products'), icon: 'ri-shopping-bag-line', count: productBrands },
@@ -203,12 +186,12 @@ export default function BrandsPage() {
               <button
                 key={opt.value}
                 onClick={() => handleTypeChange(opt.value)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap font-inter ${typeFilter === opt.value ? 'bg-white text-[#0B0B0B] shadow-sm' : 'text-zinc-400 hover:text-white'}`}
+                aria-pressed={typeFilter === opt.value}
               >
                 <i className={opt.icon}></i>
                 {opt.label}
                 {opt.count > 0 && (
-                  <span className="text-[10px] text-gray-500 font-normal">({opt.count})</span>
+                  <span className="text-xs font-normal">({opt.count})</span>
                 )}
               </button>
             ))}

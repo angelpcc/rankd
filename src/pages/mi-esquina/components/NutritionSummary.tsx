@@ -125,20 +125,18 @@ export default function NutritionSummary({ profile, onEnter, showToast }: Props)
       {/* v4: la cabecera común; la portada de Nutrición entraba sin ella. */}
       <SectionHero kind="nutrition" title={t('mc_ng_hero_title')} subtitle={t('mc_ng_hero_sub')}
         action={{ label: t('mc_ns_enter'), icon: 'ri-restaurant-line', onClick: onEnter }} />
-      {/* ── CABECERA: lo de hoy y el objetivo ──
-          En el ordenador, lado a lado: lo que llevas a la izquierda y contra
-          qué se mide a la derecha. En el móvil, uno debajo del otro. */}
-      <div className={`grid gap-4 items-start ${objetivo ? 'lg:grid-cols-[minmax(0,1fr)_340px]' : ''}`}>
+      <div className="rs-fuel">
+        <div className="rs-fuel-today">
       <Reveal>
-        <div className="card-primary" style={{ padding: 22 }}>
+        <div className="rs-energy card-primary" style={{ padding: 22 }}>
           <div className="flex items-baseline justify-between gap-3 mb-3">
-            <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-red-400">{t('mc_ns_today')}</p>
-            <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, color: 'var(--t-1)', lineHeight: 1 }}>
+            <p className="rs-kicker">{t('mc_ns_today')}</p>
+            <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 38, color: 'var(--t-1)', lineHeight: 1 }}>
               {Math.round(totals.kcal)} <span className="text-zinc-500 text-sm">{kcalGoal ? `/ ${kcalGoal} kcal` : 'kcal'}</span>
             </p>
           </div>
           <SegmentedProgress done={calSeg.done} total={calSeg.total} className="mb-1" />
-          <p className="text-[10px] text-zinc-500 mb-5">
+          <p className="text-[13px] text-zinc-500 mb-5 mt-2">
             {kcalGoal
               ? (totals.kcal <= kcalGoal
                 ? t('mc_ns_cal_left', { n: Math.round(kcalGoal - totals.kcal) })
@@ -149,27 +147,11 @@ export default function NutritionSummary({ profile, onEnter, showToast }: Props)
             goals={objetivo ? { protein: objetivo.protein, carbs: objetivo.carbs, fat: objetivo.fat } : null} />
         </div>
       </Reveal>
-      {objetivo && (
-        <Reveal delay={40}>
-          <ObjetivoDiarioCard profileId={profile.id} target={objetivo} showToast={showToast}
-            onChanged={() => setRecarga((k) => k + 1)} />
-        </Reveal>
-      )}
-      </div>
-
-      {/* ── LA SEMANA DE UN VISTAZO ── */}
-      <Reveal delay={60}>
-        <div className="rk-card" style={{ padding: 16 }}>
-          <p className="rk-label mb-3">{t('mc_ns_week')}</p>
-          <WeekBars days={weekBars.days} unit={weekBars.unit} color="#4ade80" />
-        </div>
-      </Reveal>
-
       {/* ── DIARIO DEL DÍA COMPACTO ── */}
-      <Reveal delay={80}>
-        <div className="rk-card" style={{ padding: 16 }}>
-          <p className="rk-label mb-3">{t('mc_ns_diary')}</p>
-          <div className="space-y-2">
+      <Reveal delay={40}>
+        <div className="rk-card rs-food-log" style={{ padding: 16 }}>
+          <p className="rs-kicker mb-3">{t('mc_ns_diary')}</p>
+          <div className="rs-meals">
             {SLOTS.map((s) => {
               const e = bySlot.get(s.value);
               return (
@@ -178,11 +160,11 @@ export default function NutritionSummary({ profile, onEnter, showToast }: Props)
                     <i className={`${s.icon} text-sm`} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-white">{t(s.labelKey)}</p>
-                    <p className="text-[11px] text-zinc-500 truncate">{e ? e.sample : t('mc_ns_slot_empty')}</p>
+                    <p className="text-sm font-semibold text-white">{t(s.labelKey)}</p>
+                    <p className="text-xs text-zinc-500 truncate">{e ? e.sample : t('mc_ns_slot_empty')}</p>
                   </div>
                   {e && (
-                    <span className="text-xs font-semibold text-zinc-400 flex-shrink-0">
+                    <span className="text-sm font-semibold text-zinc-300 flex-shrink-0">
                       {e.kcal > 0 ? `${Math.round(e.kcal)} kcal` : t('mc_ns_slot_n', { n: e.count })}
                     </span>
                   )}
@@ -192,10 +174,23 @@ export default function NutritionSummary({ profile, onEnter, showToast }: Props)
           </div>
         </div>
       </Reveal>
-
-      <button onClick={onEnter} className="rk-cta w-full flex items-center justify-center gap-2">
-        <i className="ri-restaurant-line text-lg" />{t('mc_ns_enter')}
-      </button>
+        </div>
+        <div className="rs-fuel-week">
+      {objetivo && (
+        <Reveal delay={40}>
+          <ObjetivoDiarioCard profileId={profile.id} target={objetivo} showToast={showToast}
+            onChanged={() => setRecarga((k) => k + 1)} />
+        </Reveal>
+      )}
+      {/* ── LA SEMANA DE UN VISTAZO ── */}
+      <Reveal delay={60}>
+        <div className="rk-card" style={{ padding: 16 }}>
+          <p className="rk-label mb-3">{t('mc_ns_week')}</p>
+          <WeekBars days={weekBars.days} unit={weekBars.unit} color="var(--rs-highlight)" />
+        </div>
+      </Reveal>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import EditorialArt from '@/design-system/EditorialArt';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -118,27 +119,16 @@ export default function ComoFuncionaPage() {
   const activeRole = ROLES.find((r) => r.id === role)!;
 
   return (
-    <div className="min-h-screen bg-[#070707]">
+    <div className="min-h-screen ringside rs-public">
       <Navbar />
 
       {/* ── HERO ── */}
-      <section className="relative overflow-hidden rk-grid-bg" style={{ background: '#050505', paddingTop: 'calc(60px + env(safe-area-inset-top,0px))' }}>
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 72% 40%, rgba(225,6,0,0.16) 0%, transparent 56%)' }} />
-        <div className="rk-topline" />
-        <span aria-hidden="true" className="pointer-events-none select-none absolute -right-6 bottom-0 hidden md:block" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(110px,15vw,230px)', lineHeight: 0.7, color: 'transparent', WebkitTextStroke: '1px rgba(255,255,255,0.04)' }}>RANKD</span>
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 md:px-10 py-14 md:py-20">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="rk-index">{t('cf_index')}</span>
-            <span style={{ flex: '0 0 34px', height: 1, background: 'rgba(255,255,255,0.16)' }} />
-            <span className="rk-eyebrow">{t('cf_eyebrow')}</span>
-          </div>
-          <h1 className="rk-h1" style={{ color: '#fff', margin: 0 }}>
-            {t('cf_title')}<br /><span className="rk-red-glow">{t('cf_title_2')}</span>
-          </h1>
-          <div className="rk-rule" style={{ width: 88, margin: '20px 0' }} />
-          <p className="rk-body max-w-2xl" style={{ margin: 0 }}>
-            {t('cf_hero_sub')}
-          </p>
+      <section className="rs-masthead">
+        <EditorialArt subject="saco" />
+        <div className="rs-wrap">
+          <p className="rs-kicker">{t('cf_eyebrow')}</p>
+          <h1 className="rs-title">{t('cf_title')} <em>{t('cf_title_2')}</em></h1>
+          <p className="rs-standfirst">{t('cf_hero_sub')}</p>
         </div>
       </section>
 

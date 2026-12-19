@@ -331,7 +331,8 @@ export default {
   mc_ai_input_ph: 'Escribe tu pregunta…',
   mc_ai_disclaimer: 'El sistema automatizado puede equivocarse. No sustituye a tu entrenador, médico ni dietista.',
   mc_ai_soon: 'Muy pronto',
-  mc_ai_soon_desc: 'Estamos afinando este asistente. Cuando se active, usará tu perfil físico y tus datos de Mi Esquina para responderte{{extra}}. Mientras tanto, el resto de la sección funciona con normalidad.',
+  mc_ai_examples: 'Preguntas para el Asesor',
+  mc_ai_soon_desc: 'Cuando esté disponible, podrás hacer preguntas sobre tus entrenos, el descanso y la comida. El Asesor tendrá en cuenta tu perfil y tu actividad{{extra}}.',
   mc_ai_soon_desc_save: ', y podrás guardar el plan directamente en tu diario',
   mc_ai_err_generate: 'No se pudo generar respuesta. Inténtalo de nuevo.',
   mc_ai_err_code: 'No se pudo generar respuesta (error {{code}}). Dime ese número si se repite.',
@@ -1620,7 +1621,7 @@ export default {
   mc_av_week_empty: 'Semana en blanco. En cuanto registres algo, aquí se ve cómo la repartes.',
   mc_ns_slot_empty: 'Sin registrar',
   mc_ns_slot_n: '{{n}} registrado',
-  mc_ns_enter: 'Entrar a Nutrición',
+  mc_ns_enter: 'Abrir diario',
 
   // Doble sesión por día (mig 0033)
   mc_str_slot_morning: 'Mañana',
@@ -1857,8 +1858,9 @@ export default {
   // ── Agenda: selector y vista Día ──
   mc_ag_view_day: 'Día',
   mc_ag_day_empty_title: 'Día sin planificar',
-  mc_ag_day_empty_desc: 'No hay nada previsto para este día todavía.',
+  mc_ag_day_empty_desc: '¿Qué vas a entrenar?',
   mc_ag_day_plan_this: 'Planificar este día',
+  mc_ag_day_plan_week: 'Plan semanal',
   mc_ag_block_pending: 'Pendiente',
   mc_ag_block_done: 'Completado',
   mc_ag_add_item: 'Añadir al plan',

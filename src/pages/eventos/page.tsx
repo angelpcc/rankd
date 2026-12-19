@@ -1,3 +1,4 @@
+import EditorialArt from '@/design-system/EditorialArt';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -163,30 +164,16 @@ export default function EventosPage() {
   const isFiltering = !!query.trim() || city !== 'all';
 
   return (
-    <div className="min-h-screen bg-[#070707]">
+    <div className="min-h-screen ringside rs-public">
       <Navbar />
 
       {/* Hero */}
-      <div className="relative overflow-hidden rk-grid-bg" style={{ background: '#050505', paddingTop: 'calc(60px + env(safe-area-inset-top,0px))' }}>
-        {/* Foto de fondo (Unsplash, licencia libre, uso comercial) + oscurecido para legibilidad */}
-        <img src="/images/evento.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.2 }} />
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(5,5,5,0.82) 0%, rgba(5,5,5,0.58) 45%, rgba(5,5,5,0.96) 100%)' }} />
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 74% 40%, rgba(225,6,0,0.16) 0%, transparent 56%)' }} />
-        <div className="rk-topline" />
-        <span aria-hidden="true" className="pointer-events-none select-none absolute -right-6 bottom-0 hidden md:block" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(120px,16vw,240px)', lineHeight: 0.7, color: 'transparent', WebkitTextStroke: '1px rgba(255,255,255,0.04)' }}>FIGHT</span>
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-14 md:py-20">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="rk-index">{t('evp_index')}</span>
-            <span style={{ flex: '0 0 34px', height: 1, background: 'rgba(255,255,255,0.16)' }} />
-            <span className="rk-eyebrow">{t('evp_eyebrow')}</span>
-          </div>
-          <h1 className="rk-head-title" style={{ fontSize: 'clamp(32px, 4.4vw, 52px)', maxWidth: 'none' }}>
-            {t('evp_title')} <span style={{ color: 'var(--accent)' }}>{t('evp_title_2')}</span>
-          </h1>
-          <div style={{ height: 14 }} />
-          <p className="rk-body max-w-xl" style={{ margin: 0 }}>
-            {t('evp_hero_sub')}
-          </p>
+      <div className="rs-masthead">
+        <EditorialArt subject="evento" />
+        <div className="rs-wrap">
+          <p className="rs-kicker">{t('evp_eyebrow')}</p>
+          <h1 className="rs-title">{t('evp_title')} <em>{t('evp_title_2')}</em></h1>
+          <p className="rs-standfirst">{t('evp_hero_sub')}</p>
           {!loading && events.length > 0 && (
             <div className="flex items-center gap-x-5 gap-y-2 mt-6 flex-wrap text-xs" style={{ fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: 1 }}>
               <span className="text-zinc-400"><span className="text-white font-bold">{upcoming.length}</span> {t('evp_stat_upcoming')}</span>

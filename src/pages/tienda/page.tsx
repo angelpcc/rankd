@@ -1,3 +1,4 @@
+import EditorialArt from '@/design-system/EditorialArt';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -36,27 +37,16 @@ export default function StorePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505]">
+    <div className="min-h-screen ringside rs-public">
       <Navbar />
 
       {/* ══════ CABECERA ══════ */}
-      <section className="relative overflow-hidden pb-10" style={{ paddingTop: 'calc(7rem + env(safe-area-inset-top, 0px))' }}>
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.11) 0%, transparent 58%)' }} />
-        <div className="absolute inset-0 rk-grid-bg pointer-events-none opacity-40" />
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{ background: 'linear-gradient(90deg, transparent, #C9A84C 50%, transparent)' }} />
-
-        <div className="relative max-w-5xl mx-auto px-5 text-center">
-          <div className="inline-flex items-center gap-2.5 mb-5 px-4 py-1.5 rounded-full border border-[#C9A84C]/40 bg-[#C9A84C]/[0.07]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#C9A84C]"></span>
-            <span className="text-[#C9A84C] text-xs font-bold tracking-[0.25em] uppercase" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>{t('tnd_badge')}</span>
-          </div>
-
-          <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(42px, 9vw, 86px)', lineHeight: 0.88, color: 'white', letterSpacing: 1 }}>
-            {t('tnd_title').toUpperCase()} <span style={{ color: '#C9A84C', textShadow: '0 0 45px rgba(201,168,76,0.45)' }}>RANKD</span>
-          </h1>
-          <p className="mt-4 text-base sm:text-lg max-w-lg mx-auto" style={{ fontFamily: "'Barlow Condensed', sans-serif", color: 'rgba(255,255,255,0.65)' }}>
-            {t('tnd_hero_sub')}
-          </p>
+      <section className="rs-masthead">
+        <EditorialArt subject="vendas" />
+        <div className="rs-wrap">
+          <p className="rs-kicker">{t('tnd_badge')}</p>
+          <h1 className="rs-title">{t('tnd_title')} <em>RANKD</em></h1>
+          <p className="rs-standfirst">{t('tnd_hero_sub')}</p>
         </div>
       </section>
 

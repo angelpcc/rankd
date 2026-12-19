@@ -1,0 +1,71 @@
+.rs-muscles {
+  --anatomy-line: color-mix(in srgb, var(--rs-body) 19%, var(--rs-panel));
+  --anatomy-base: color-mix(in srgb, var(--rs-body) 44%, var(--rs-panel));
+  --anatomy-idle: color-mix(in srgb, var(--rs-white) 68%, var(--rs-panel));
+  padding: clamp(14px, 2vw, 22px);
+  transform: none;
+  container-type: inline-size;
+}
+.rs-muscles .rs-kicker { font-size: 13px; letter-spacing: .12em; }
+.rs-muscles [data-state=none] { --fill: var(--anatomy-idle); }
+.rs-muscles [data-state=week] { --fill: color-mix(in srgb, var(--rs-red) 55%, var(--rs-panel)); }
+.rs-muscles [data-state=today] { --fill: var(--rs-highlight); }
+.rs-bodies {
+  margin: 14px auto 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 5%;
+  background: repeating-linear-gradient(to bottom,transparent 0 calc(20% - 1px),var(--line) calc(20% - 1px) 20%);
+}
+.rs-bodies figure { flex: 0 1 43%; max-width: 161px; text-align: center; }
+.rs-bodies figcaption { padding: 5px 0; color: var(--rs-muted); font: 600 13px/1.3 var(--rs-label); text-transform: uppercase; letter-spacing: .14em; }
+.rs-bodies svg { display: block; width: 100%; }
+.rs-anatomy-base { fill: var(--anatomy-base); stroke: var(--anatomy-base); stroke-width: 1.5; }
+.rs-anatomy-detail { fill: color-mix(in srgb, var(--anatomy-base) 68%, var(--rs-body)); }
+.rs-bodies path[data-zone] {
+  fill: var(--fill);
+  stroke: var(--anatomy-line);
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  cursor: pointer;
+  transition: fill 150ms;
+}
+.rs-legend, .rs-muscle-list { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
+.rs-legend { padding: 12px 0; gap: 16px; }
+.rs-muscles :is(span, button)[data-state] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--rs-body);
+  font-size: 12px;
+}
+.rs-muscles :is(span, button)[data-state]::before { content: ''; width: 8px; height: 8px; background: var(--fill); border-radius: 50%; }
+.rs-muscle-list { gap: 5px; }
+.rs-muscle-list button[data-zone] {
+  flex: 1 1 22%;
+  font-weight: 600;
+  min-height: 42px;
+  justify-content: center;
+  padding: 5px;
+  border-radius: 6px;
+  background: var(--rs-raised);
+  cursor: pointer;
+  transition: background-color 160ms;
+}
+.rs-muscles button:hover, .rs-muscles button:focus-visible { background: var(--rs-rule); color: var(--rs-white); }
+@container (width < 340px) {
+  .rs-muscle-list button[data-zone] { gap: 4px; padding: 2px; }
+  .rs-muscle-list button[data-zone]::before { width: 5px; height: 5px; }
+}
+@media (hover: hover) {
+  .rs-muscles:has([data-zone=chest]:is(:hover,:focus-visible)) path[data-zone=chest],
+  .rs-muscles:has([data-zone=shoulders]:is(:hover,:focus-visible)) path[data-zone=shoulders],
+  .rs-muscles:has([data-zone=biceps]:is(:hover,:focus-visible)) path[data-zone=biceps],
+  .rs-muscles:has([data-zone=triceps]:is(:hover,:focus-visible)) path[data-zone=triceps],
+  .rs-muscles:has([data-zone=core]:is(:hover,:focus-visible)) path[data-zone=core],
+  .rs-muscles:has([data-zone=legs]:is(:hover,:focus-visible)) path[data-zone=legs],
+  .rs-muscles:has([data-zone=back]:is(:hover,:focus-visible)) path[data-zone=back] {
+    fill: color-mix(in srgb, var(--rs-highlight) 70%, white);
+  }
+}

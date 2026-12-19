@@ -1,3 +1,5 @@
+import '@/design-system/ringside.css';
+import '@/design-system/account.css';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -77,7 +79,7 @@ export default function EventoPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#070707]">
+    <div className="min-h-screen ringside rs-event">
       <Navbar />
 
       {/* Hero con cartel */}

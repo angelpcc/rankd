@@ -1,3 +1,5 @@
+import EditorialArt from '@/design-system/EditorialArt';
+import '@/design-system/account.css';
 import { useState, useEffect, useCallback } from 'react';
 import { SkeletonDashboard } from '@/components/base/Skeleton';
 import { useTranslation } from 'react-i18next';
@@ -302,7 +304,7 @@ export default function OrgDashboard({ profile }: Props) {
   ];
 
   return (
-    <div className="min-h-screen text-white rk-screen-bg">
+    <div className="min-h-screen text-white rk-screen-bg ringside rs-account">
       <DashboardNav profile={profile} />
 
       {/* Toast */}
@@ -369,14 +371,10 @@ export default function OrgDashboard({ profile }: Props) {
 
           {/* ── OVERVIEW TAB ── */}
           {activeTab === 'overview' && (
-            <div className="space-y-6 max-w-4xl xl:max-w-[1120px]">
+            <div className="rs-overview space-y-5 max-w-4xl xl:max-w-[1120px]">
               {/* Hero cinematográfico: identidad de la organización de un vistazo */}
-              <div className="rk-card relative overflow-hidden anim-fade-up" style={{ padding: 0, transform: 'none' }}>
-                {/* Foto de fondo (Unsplash, licencia libre, uso comercial) + oscurecido para legibilidad */}
-                <img src="/images/evento.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover pointer-events-none" style={{ opacity: 0.14, objectPosition: 'center 45%' }} />
-                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(10,10,11,0.9) 0%, rgba(10,10,11,0.7) 55%, rgba(10,10,11,0.92) 100%)' }} />
-                <div className="rk-glow-red" style={{ width: 340, height: 340, top: -160, right: -80, borderRadius: '50%' }} />
-                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(225,6,0,0.10) 0%, transparent 42%)' }} />
+              <div className="rs-account-hero">
+                <EditorialArt subject="evento" />
                 <div className="relative flex items-center gap-4 sm:gap-5 p-5 sm:p-7">
                   <div className={`w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center rounded-2xl border-2 flex-shrink-0 ${typeBg}`} style={{ fontSize: 40 }}>
                     <i className={typeIcon}></i>
@@ -453,7 +451,7 @@ export default function OrgDashboard({ profile }: Props) {
               />
 
               {/* KPI cards */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="rs-metrics grid grid-cols-2 lg:grid-cols-4">
                 {[
                   {
                     label: t('dash_org_active_opps'),

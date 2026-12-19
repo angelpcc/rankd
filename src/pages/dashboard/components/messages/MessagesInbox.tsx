@@ -56,7 +56,7 @@ export default function MessagesInbox({ conversations, activeConvoId, loading, o
 
   if (conversations.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 px-6 text-center">
+      <div className="rs-empty-messages flex flex-col items-center justify-center h-full px-6 text-center">
         <div className="w-14 h-14 flex items-center justify-center rounded-2xl bg-zinc-800 text-zinc-500 mb-4">
           <i className="ri-message-3-line text-3xl"></i>
         </div>
@@ -80,6 +80,7 @@ export default function MessagesInbox({ conversations, activeConvoId, loading, o
         return (
           <button
             key={convo.id}
+            aria-current={isActive ? 'true' : undefined}
             onClick={() => onSelect(convo.id)}
             className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors cursor-pointer ${isActive ? 'bg-zinc-800' : 'hover:bg-zinc-800/50'}`}
           >
