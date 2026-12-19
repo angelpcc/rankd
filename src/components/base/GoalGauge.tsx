@@ -74,7 +74,7 @@ export default function GoalGauge({ pct, value, label, size = 132 }: Props) {
         <circle cx={nx} cy={ny} r="2.2" fill="var(--accent)" />
       </svg>
       <div style={{ textAlign: 'center', marginTop: -6 }}>
-        <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, lineHeight: 1, color: 'var(--t-1)', margin: 0 }}>{value}</p>
+        <p style={{ fontFamily: 'var(--font-display)', fontSize: 26, lineHeight: 1, color: 'var(--t-1)', margin: 0 }}>{value}</p>
         <p className="rk-label" style={{ marginTop: 4 }}>{label}</p>
       </div>
     </div>

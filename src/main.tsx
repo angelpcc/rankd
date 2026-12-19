@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { i18nReady } from './i18n'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import './design-system/app.css'
 import App from './App.tsx'
 import { shouldReloadChunk } from './lib/reloadPolicy'
 

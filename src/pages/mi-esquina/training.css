@@ -118,7 +118,7 @@
 .rs-month button { max-height: 78px; min-height: 44px; width: 100%; }
 .rs-month button > span { font-size: 14px; }
 @media (max-width: 767px) {
-  .rs-corner main { --sp-8: 16px; padding-top: 16px; }
+  .rs-corner main { --sp-8: 16px; }
   .rs-cover { padding: 18px; align-items: flex-start; flex-direction: column; gap: 14px; }
   .rs-cover-art { width: 58%; mask-image: linear-gradient(to right,transparent, rgb(0 0 0 / .48) 42%,black); }
   .rs-cover-art .rs-stripes { left: 72%; width: 18%; }
@@ -146,7 +146,7 @@
 }
 
 /* Actividad. El alta se abre justo bajo la acción que la inicia. */
-.rs-activity-week, .rs-fuel, .rs-fuel-today, .rs-fuel-week {
+.rs-activity-week {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
@@ -184,21 +184,11 @@
 .rs-activity-week .rk-num { font-variant-numeric: tabular-nums; }
 .rs-activity-week .card-primary > .rk-label:not(:first-child) { margin-top: 20px; }
 
-/* El diario y el balance de hoy comparten la primera columna. */
-.rs-meals > div { position: relative; padding: 11px 0; }
-.rs-meals > div + div { border-top: 1px solid var(--line); }
-.rs-meals i { font-size: 18px; color: var(--rs-body); }
-.rs-meals > div:has(> span) i { color: var(--rs-live); }
-.rs-food-log .rs-kicker { font-size: 13px; margin-bottom: 4px; }
-.rs-energy svg { max-width: 100%; }
-.rs-energy .rs-kicker { letter-spacing: .12em; }
 @media (min-width: 840px) {
-  .rs-fuel { grid-template-columns: minmax(0,1.3fr) minmax(315px,1fr); }
   .rs-activity-week:has(> :nth-child(2)) { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .rs-activity-choices { grid-template-columns: repeat(4,minmax(0,1fr)); }
 }
 @media (max-width: 440px) {
-  .rs-corner main .rs-energy { padding: 16px !important; }
   .rs-track-form input { font-size: 16px; }
 }
 
@@ -248,15 +238,6 @@
   .rs-coach-preview { gap: 10px; }
   .rs-coach-preview li { padding-block: 10px; }
 }
-.rs-macros {
-  display: flex;
-  align-items: baseline;
-  padding: 14px;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  font-variant-numeric: tabular-nums;
-}
-.rs-macros > span:nth-child(2) { margin-right: auto; font-size: 19px; font-weight: 700; }
 .rs-corner .rs-plan[data-offline=true]:has(.rs-chat-welcome) { height: auto; min-height: 0; }
 .rs-corner .rk-chat-wrap:has(.rs-chat-welcome)::before { display: none; }
 .rs-corner .rs-chat-welcome { padding-bottom: 4px; }
@@ -269,11 +250,6 @@
   box-shadow: inset 0 0 0 1px var(--rs-rule);
 }
 @media (max-width: 700px) {
-  .rs-macros { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px 4px; }
-  .rs-macros > span:nth-child(2) { grid-column: span 2; margin-right: 0; text-align: right; }
-  .rs-macros > span:nth-child(n+3) { flex: 1; text-align: center; font-size: 12px; color: var(--rs-muted); }
-  .rs-macros > span:nth-child(n+3) > span { display: block; color: var(--rs-white); font-size: 16px; }
-  .rs-macros > span:last-child.ml-auto { grid-column: 1/-1; margin-inline: auto; white-space: normal; }
   .rs-corner .rs-cover[data-art=activity]:has(+ div .rs-track-form) {
     display: flex; flex-direction: row; align-items: center; justify-content: space-between;
   }

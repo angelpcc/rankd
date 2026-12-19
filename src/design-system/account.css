@@ -61,7 +61,6 @@
 .rs-event .rk-h1 { font-family: var(--rs-display); font-weight: 400; }
 .rs-event .rk-card { box-shadow: none; background: var(--rs-panel); }
 @media (max-width: 767px) {
-  .rs-account main:not(.rk-section-in) { padding-top: 18px; }
   .rs-account .rs-editorial-art { width: 72%; opacity: .38; }
   .rs-overview :is(.rs-account-hero,.card-primary) h1 { font-size: 31px !important; }
   .rs-overview :is(.rs-account-hero,.card-primary) .w-20 { width: 58px; height: 66px; border-radius: 9px; }
@@ -117,7 +116,6 @@
 .rs-account .rs-gym-greeting .rk-eyebrow { overflow-wrap: anywhere; }
 .rs-account .rs-account-hero .rs-editorial-art[data-subject=evento] img { object-position: 50% 100%; }
 @media (max-width: 1023px) {
-  .rs-account main.pt-24 { padding-top: 68px; }
   .rs-account .rs-metrics .rk-card > div:first-child { top: 16px; }
 }
 .rs-overview .grid-cols-4 > div { min-width: 0; padding-inline: 3px; }

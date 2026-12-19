@@ -1,11 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700;900&family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@700;900&display=swap');
-@import url('https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css');
-
-/* RANKD Design System · única fuente de verdad de tokens.
-   Los tokens legacy --rk-* de más abajo se mantienen por compatibilidad
-   mientras las pantallas migran al DS; ver design-system/README.md.
-   Verificado: cero colisiones de nombre con los tokens legacy de este
-   archivo (comm -12 sobre ambas listas de variables, vacío). */
+/* Los colores, letras y medidas están SOLO en design-system/tokens.css. */
 @import './design-system/tokens.css';
 
 @tailwind base;
@@ -14,918 +7,142 @@
 
 @layer base {
   html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-  /* v4: el cuerpo en Inter. Barlow Condensed es una letra de titular: en
-     párrafos, listas y formularios apretaba todo y cansaba al leer. Queda
-     para etiquetas en mayúsculas (.rk-label, .rk-eyebrow) y Bebas para las
-     cifras y los titulares grandes. */
-  body { background-color: #09090B; color: white; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing: -0.006em; text-rendering: optimizeLegibility; }
-  select option { background-color: #111111; color: white; }
-  ::-webkit-scrollbar { width: 5px; }
-  ::-webkit-scrollbar-track { background: #050505; }
-  ::-webkit-scrollbar-thumb { background: #1a1a1a; border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: #E10600; }
-  ::placeholder { color: rgba(255,255,255,0.22); }
-  :focus-visible { outline: 2px solid #C9A84C; outline-offset: 2px; }
+  body { background-color: var(--ink); color: var(--text); font-family: var(--font-ui); text-rendering: optimizeLegibility; }
+  select option { background-color: var(--panel); color: var(--text); }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-thumb { background: #3a3a42; border-radius: 3px; }
+  ::placeholder { color: rgba(255, 255, 255, 0.34); }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   * { box-sizing: border-box; }
 }
 
-/* ── CINEMATIC GRAIN ── */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
-  background-size: 200px 200px;
+/* ── Movimiento ── corto, y nada si el usuario pide menos ── */
+@keyframes rk-enter-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes rk-fade { from { opacity: 0; } to { opacity: 1; } }
+.anim-fade-up, .anim-scale-in, .rk-enter { animation: rk-enter-up 240ms var(--ease-out) both; }
+.rk-section-in { animation: rk-fade 160ms ease-out; }
+.anim-d1 { animation-delay: 30ms; }
+.anim-d2 { animation-delay: 60ms; }
+.anim-d3 { animation-delay: 90ms; }
+.anim-d4 { animation-delay: 120ms; }
+.reveal, .rk-reveal, .rk-reveal-scale, .rk-reveal-left {
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out);
 }
+:is(.reveal).visible, :is(.rk-reveal, .rk-reveal-scale, .rk-reveal-left).is-visible { opacity: 1; transform: none; }
 
-/* ── GLOW ROJO TOP ── */
-body::before {
-  content: '';
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  height: 50vh;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(ellipse at 50% -20%, rgba(225,6,0,0.055) 0%, transparent 65%);
-}
+/* ── Títulos y texto ── */
+.rk-h1, .rk-h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.005em; }
+.rk-h1 { font-size: var(--fs-h1); line-height: 0.95; }
+.rk-h2 { font-size: var(--fs-h2); line-height: 0.98; }
+.rk-h3 { font-family: var(--font-ui); font-size: clamp(1.1rem, 1.9vw, 1.35rem); line-height: 1.25; letter-spacing: -0.015em; font-weight: 700; }
+.rk-title-card { font-weight: 700; font-size: 1.05rem; line-height: 1.3; letter-spacing: -0.01em; color: var(--text); }
+.rk-body { font-size: clamp(0.95rem, 1.05vw, 1.05rem); line-height: 1.6; color: var(--body); }
+.rk-body-14 { font-size: 0.875rem; line-height: 1.55; color: var(--body); }
+.rk-meta { font-size: 0.8rem; line-height: 1.4; color: var(--muted); }
+.rk-label, .rk-eyebrow, .rk-index { font-size: 0.8125rem; line-height: 1.35; font-weight: 600; color: var(--muted); }
+.rk-num { font-family: var(--font-display); font-size: 32px; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.rk-red-glow { color: inherit; }
 
-/* ── REVEAL ANIMATIONS ── */
-@keyframes fadeUpIn {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-@keyframes glowPulse {
-  0%,100% { box-shadow: 0 0 30px rgba(225,6,0,0.3); }
-  50%      { box-shadow: 0 0 55px rgba(225,6,0,0.55); }
-}
-@keyframes bounceY {
-  0%,100% { transform: translateX(-50%) translateY(0); }
-  50%      { transform: translateX(-50%) translateY(10px); }
-}
-
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.65s ease, transform 0.65s ease;
-}
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-.reveal-delay-1 { transition-delay: 0.1s; }
-.reveal-delay-2 { transition-delay: 0.2s; }
-.reveal-delay-3 { transition-delay: 0.3s; }
-.reveal-delay-4 { transition-delay: 0.4s; }
-
-/* ── HOVER PREMIUM ── */
-.card-hover {
-  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease, border-color 0.3s ease;
-}
-.card-hover:hover {
-  transform: translateY(-6px) scale(1.01);
-}
-
-/* ── GLOW BTN ── */
-.btn-glow {
-  animation: glowPulse 3s ease-in-out infinite;
-}
-
-/* ── MEJORA LEGIBILIDAD ── */
-.text-secondary { color: rgba(255,255,255,0.62) !important; }
-.text-muted     { color: rgba(255,255,255,0.38) !important; }
-
-/* ═══════════════ ANIMACIONES RANKD ═══════════════ */
-
-@keyframes rankd-fade-up {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes rankd-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes rankd-scale-in {
-  from { opacity: 0; transform: scale(0.94); }
-  to { opacity: 1; transform: scale(1); }
-}
-@keyframes rankd-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-@keyframes rankd-pulse-glow {
-  0%, 100% { box-shadow: 0 0 12px rgba(225,6,0,0.35); }
-  50% { box-shadow: 0 0 28px rgba(225,6,0,0.65); }
-}
-@keyframes rankd-shimmer {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
-}
-
-/* Clases utilitarias */
-.anim-fade-up { animation: rankd-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.anim-fade-in { animation: rankd-fade-in 0.8s ease both; }
-.anim-scale-in { animation: rankd-scale-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.anim-float { animation: rankd-float 3.5s ease-in-out infinite; }
-.anim-pulse-glow { animation: rankd-pulse-glow 2.4s ease-in-out infinite; }
-
-/* Delays escalonados para listas */
-.anim-d1 { animation-delay: 0.05s; }
-.anim-d2 { animation-delay: 0.1s; }
-.anim-d3 { animation-delay: 0.15s; }
-.anim-d4 { animation-delay: 0.2s; }
-.anim-d5 { animation-delay: 0.25s; }
-.anim-d6 { animation-delay: 0.3s; }
-.anim-d7 { animation-delay: 0.35s; }
-.anim-d8 { animation-delay: 0.4s; }
-
-/* Texto con brillo deslizante (para titulares destacados) */
-.text-shimmer {
-  background: linear-gradient(90deg, #fff 0%, #fff 40%, #E10600 50%, #fff 60%, #fff 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: rankd-shimmer 4s linear infinite;
-}
-
-/* Respeto a usuarios con movimiento reducido */
-@media (prefers-reduced-motion: reduce) {
-  .anim-fade-up, .anim-fade-in, .anim-scale-in, .anim-float, .anim-pulse-glow, .text-shimmer {
-    animation: none !important;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════
-   SISTEMA DE DISEÑO RANKD · v2
-   Tipografía fluida · Profundidad · Movimiento cinematográfico
-   ═══════════════════════════════════════════════════════ */
-
-:root {
-  /* Paleta */
-  --rk-black: #030303;
-  --rk-ink: #070707;
-  --rk-surface: #0d0d0d;
-  --rk-surface-2: #141414;
-  --rk-line: rgba(255, 255, 255, 0.07);
-  --rk-line-strong: rgba(255, 255, 255, 0.14);
-  --rk-red: #E10600;
-  --rk-red-deep: #A00400;
-  --rk-gold: #C9A84C;
-  --rk-gold-soft: rgba(201, 168, 76, 0.12);
-
-  /* Texto */
-  --rk-text: rgba(255, 255, 255, 0.95);
-  --rk-text-2: rgba(255, 255, 255, 0.72);
-  --rk-text-3: rgba(255, 255, 255, 0.5);
-
-  /* Escala tipográfica fluida */
-  --fs-display: clamp(3.4rem, 11vw, 8.5rem);
-  --fs-h1: clamp(2.6rem, 7vw, 5.5rem);
-  --fs-h2: clamp(2rem, 5vw, 3.6rem);
-  --fs-h3: clamp(1.35rem, 2.6vw, 2rem);
-  --fs-body: clamp(1rem, 1.15vw, 1.15rem);
-  --fs-small: clamp(0.8rem, 0.9vw, 0.875rem);
-
-  /* Ritmo vertical */
-  --sp-section: clamp(5rem, 11vw, 9.5rem);
-
-  /* Curvas */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-
-  /* ── Sistema visual 2026-08 · superficies por capas, acento disciplinado ──
-     El rojo se usa POCO y siempre en algo accionable; el oro solo en dato/logro. */
-  --s-0: #09090B;   /* fondo de página */
-  --s-1: #121215;   /* card estándar */
-  --s-2: #1A1A1E;   /* card elevada / input */
-  --s-3: #27272C;   /* borde de elemento interactivo */
-  /* v4 · líneas finas: separan sin pesar. */
-  --line: rgba(255,255,255,0.07);
-  --line-2: rgba(255,255,255,0.13);
-  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-
-  --t-1: rgba(255,255,255,0.95);  /* títulos y datos */
-  --t-2: rgba(255,255,255,0.66);  /* cuerpo */
-  --t-3: rgba(255,255,255,0.38);  /* metadata */
-
-  --accent: #E10600;
-  --accent-dim: rgba(225,6,0,0.12);
-  --accent-glow: 0 0 24px rgba(225,6,0,0.28);
-  --gold: #C9A84C;
-
-  --r-card: 18px;
-  --r-cta: 12px;
-  --r-pill: 999px;
-
-  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
-  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
-}
-
-/* ── TIPOGRAFÍA ── */
-.rk-display {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: var(--fs-display);
-  line-height: 0.84;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-}
-.rk-h1 { font-family: 'Bebas Neue', sans-serif; font-size: var(--fs-h1); line-height: 0.88; letter-spacing: -0.01em; text-transform: uppercase; }
-.rk-h2 { font-family: 'Bebas Neue', sans-serif; font-size: var(--fs-h2); line-height: 0.92; letter-spacing: 0.01em; text-transform: uppercase; }
-/* v4: el título de bloque deja de gritar. En Bebas y mayúsculas, cada tarjeta
-   competía con el titular de la página; en Inter se lee como lo que es. */
-.rk-h3 { font-family: var(--font-ui); font-size: clamp(1.15rem, 1.9vw, 1.45rem); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; }
-.rk-body { font-family: var(--font-ui); font-size: clamp(0.95rem, 1.05vw, 1.05rem); line-height: 1.65; color: var(--rk-text-2); font-weight: 400; }
-.rk-eyebrow {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 0.72rem; font-weight: 700;
-  letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--rk-gold);
-}
-.rk-outline {
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.25);
-}
-/* v4: sin resplandor. El halo rojo detrás del texto era el efecto más repetido
-   de la web y el que más la fechaba. */
-.rk-red-glow { color: var(--rk-red); }
-
-/* ── ETIQUETA / PÍLDORA ── */
-.rk-pill {
-  display: inline-flex; align-items: center; gap: 0.7rem;
-  padding: 0.5rem 1.15rem; border-radius: 100px;
-  border: 1px solid rgba(201, 168, 76, 0.4);
-  background: rgba(201, 168, 76, 0.07);
-  backdrop-filter: blur(10px);
-}
-.rk-pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rk-gold); box-shadow: 0 0 10px var(--rk-gold); flex-shrink: 0; }
-
-/* ── SUPERFICIES ──
-   Card plana sobre --s-1 con borde --s-3. Sin degradado de vidrio ni
-   backdrop-filter (era lo que hacía que todas las cards se vieran iguales).
-   Hover discreto: solo el borde. La sombra queda reservada a .card-primary. */
-/* v4: un velo de luz arriba y un filo interior. Separa la tarjeta del fondo
-   sin bordes gruesos: antes todas eran una caja gris con marco gris. */
-.rk-card {
-  background: linear-gradient(180deg, rgba(255,255,255,0.028) 0%, rgba(255,255,255,0) 42%), var(--s-1);
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.035), 0 1px 2px rgba(0,0,0,0.35);
-  transition: border-color 0.25s ease, background-color 0.25s ease;
-}
-.rk-card:hover {
-  border-color: var(--line-2);
-}
-/* --s-2 para inputs y cards anidadas dentro de otra card */
-.rk-surface-2 {
-  background: var(--s-2);
-  border: 1px solid var(--line);
-  border-radius: var(--r-cta);
-}
-/* Utilidades de ritmo: 12px entre cards, 32px entre bloques distintos */
+/* ── Tarjetas ── una superficie lisa; la separación la da el espacio ── */
+.rk-card, .card-primary { background: var(--panel); border-radius: var(--r-card); border: 1px solid transparent; }
+.card-primary { position: relative; }
+.rk-surface-2 { background: var(--raised); border-radius: var(--r-cta); }
 .rk-stack > * + * { margin-top: var(--sp-3); }
 .rk-blocks > * + * { margin-top: var(--sp-8); }
+.rk-screen-bg { background: var(--ink); }
+.rk-viewport-section { padding-block: clamp(44px, 6vw, 84px); }
+.rk-rule { height: 1px; background: var(--line); }
 
-/* ── BOTONES ── */
-.rk-btn {
-  font-family: var(--font-ui); font-weight: 600;
-  font-size: 0.95rem; letter-spacing: -0.01em;
-  padding: 0.9rem 1.6rem; border-radius: var(--r-cta);
+/* ── Botones ──
+   Principal (.rk-cta, .rk-btn-primary): rojo, uno por pantalla.
+   Secundario (.rk-nav-btn, .rk-btn-ghost): neutro. Elegido: blanco. ── */
+.rk-cta, .rk-btn, .rk-nav-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  border: none; cursor: pointer;
-  transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease, background 0.3s ease;
-  position: relative; overflow: hidden;
-  white-space: nowrap;
+  min-height: var(--tap);
+  border-radius: var(--r-cta);
+  font-family: var(--font-ui); font-weight: 600; font-size: 15px; letter-spacing: -0.005em;
+  cursor: pointer;
+  transition: background-color var(--dur) ease, color var(--dur) ease, border-color var(--dur) ease, transform 120ms var(--ease-out);
 }
-.rk-btn-primary {
-  color: #fff;
-  background: linear-gradient(180deg, #F2160F 0%, #D10500 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 10px 28px -10px rgba(225, 6, 0, 0.75);
+.rk-cta { padding: 12px 20px; color: #fff; background: var(--red); border: 0; }
+.rk-btn { padding: 0.8rem 1.4rem; border: 0; white-space: nowrap; }
+.rk-btn-primary { color: #fff; background: var(--red); }
+.rk-btn-ghost { color: var(--text); background: var(--raised); }
+.rk-btn-gold { color: var(--ink); background: var(--gold); }
+.rk-nav-btn { padding: 10px 16px; font-size: 14px; color: var(--text); background: var(--raised); border: 1px solid transparent; }
+.rk-nav-btn.is-active, .rk-nav-btn[aria-pressed='true'], .rk-nav-btn[aria-selected='true'] { color: var(--ink); background: var(--text); }
+.rk-cta:disabled, .rk-btn:disabled, .rk-nav-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (hover: hover) {
+  .rk-cta:hover:enabled, .rk-btn-primary:hover:enabled { background: var(--red-press); }
+  .rk-btn-ghost:hover, .rk-nav-btn:not(.is-active, [aria-pressed='true'], [aria-selected='true']):hover { background: #2b2b31; }
 }
-.rk-btn-primary:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 16px 36px -12px rgba(225, 6, 0, 0.85); }
-.rk-btn-ghost {
-  color: var(--rk-text-2);
-  background: rgba(255, 255, 255, 0.045);
-  border: 1.5px solid var(--rk-line-strong);
-  backdrop-filter: blur(10px);
-}
-.rk-btn-ghost:hover { color: var(--rk-gold); border-color: rgba(201, 168, 76, 0.5); transform: translateY(-3px); }
-.rk-btn-gold {
-  color: #0a0a0a;
-  background: linear-gradient(135deg, #dcc06a 0%, var(--rk-gold) 55%, #a8894a 100%);
-  box-shadow: 0 10px 40px rgba(201, 168, 76, 0.32);
-}
-.rk-btn-gold:hover { transform: translateY(-4px); box-shadow: 0 18px 55px rgba(201, 168, 76, 0.48); }
-/* Barrido de luz al pasar el ratón */
-.rk-btn::before {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.22) 50%, transparent 65%);
-  transform: translateX(-120%); transition: transform 0.75s var(--ease-out);
-}
-.rk-btn:hover::before { transform: translateX(120%); }
+.rk-press { transition: transform 120ms var(--ease-out), background-color var(--dur) ease, border-color var(--dur) ease; -webkit-tap-highlight-color: transparent; }
+.rk-press:active, .rk-lift:active { transform: scale(0.98); }
 
-/* ── TRATAMIENTO CINEMATOGRÁFICO DE IMAGEN ── */
+/* ── Fotos ── */
 .rk-img-wrap { position: relative; overflow: hidden; }
-.rk-img-wrap img { transition: transform 1.1s var(--ease-out), filter 0.6s ease; will-change: transform; }
-.rk-img-wrap:hover img { transform: scale(1.06); }
-/* Capa de contraste + tinte rojo sutil (aspecto de cartel de combate) */
-.rk-img-treat::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background:
-    linear-gradient(to top, rgba(3,3,3,0.96) 0%, rgba(3,3,3,0.35) 45%, transparent 75%),
-    radial-gradient(ellipse at 50% 40%, rgba(225,6,0,0.1) 0%, transparent 65%);
-}
-/* Viñeta de cine */
-.rk-vignette::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
-  box-shadow: inset 0 0 180px rgba(0,0,0,0.85), inset 0 0 60px rgba(0,0,0,0.4);
-}
 
-/* ── LÍNEAS Y DETALLES ── */
-.rk-rule { height: 1px; background: linear-gradient(90deg, var(--rk-red) 0%, rgba(225,6,0,0.25) 30%, transparent 100%); }
-.rk-rule-gold { height: 1px; background: linear-gradient(90deg, var(--rk-gold) 0%, rgba(201,168,76,0.2) 35%, transparent 100%); }
-.rk-topline { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--rk-red) 0%, #ff4020 45%, transparent 100%); z-index: 10; }
-
-/* Número de sección estilo ficha técnica */
-.rk-index {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.3em;
-  color: rgba(255,255,255,0.28);
-}
-
-/* ── SCROLL REVEAL ── */
-.rk-reveal {
-  opacity: 0;
-  transform: translateY(38px);
-  transition: opacity 0.95s var(--ease-out), transform 0.95s var(--ease-out);
-  will-change: opacity, transform;
-}
-.rk-reveal.is-visible { opacity: 1; transform: translateY(0); }
-.rk-reveal-scale { opacity: 0; transform: scale(0.965); transition: opacity 1.1s var(--ease-out), transform 1.1s var(--ease-out); }
-.rk-reveal-scale.is-visible { opacity: 1; transform: scale(1); }
-.rk-reveal-left { opacity: 0; transform: translateX(-34px); transition: opacity 0.95s var(--ease-out), transform 0.95s var(--ease-out); }
-.rk-reveal-left.is-visible { opacity: 1; transform: translateX(0); }
-
-/* ── FONDO CON RETÍCULA TÉCNICA ── */
-.rk-grid-bg {
-  background-image:
-    linear-gradient(rgba(255,255,255,0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.028) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-/* ── RESPLANDORES AMBIENTALES ── */
-.rk-glow-red { position: absolute; pointer-events: none; background: radial-gradient(circle, rgba(225,6,0,0.14) 0%, transparent 68%); }
-.rk-glow-gold { position: absolute; pointer-events: none; background: radial-gradient(circle, rgba(201,168,76,0.09) 0%, transparent 68%); }
-
-/* ── MARQUESINA (texto en movimiento) ── */
-@keyframes rk-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.rk-marquee { display: flex; overflow: hidden; user-select: none; }
-.rk-marquee > div { display: flex; flex-shrink: 0; animation: rk-marquee 42s linear infinite; }
-.rk-marquee:hover > div { animation-play-state: paused; }
-
-/* ── LATIDO SUAVE ── */
-@keyframes rk-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
-.rk-breathe { animation: rk-breathe 3.2s ease-in-out infinite; }
-
-/* ── ACCESIBILIDAD ── */
-@media (prefers-reduced-motion: reduce) {
-  .rk-reveal, .rk-reveal-scale, .rk-reveal-left { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .rk-marquee > div { animation: none !important; }
-  .rk-breathe { animation: none !important; }
-  .rk-img-wrap img { transition: none !important; }
-}
-
-/* ═══════════════════════════════════════════════════════
-   MODO APP INSTALADA (PWA) · Zonas seguras y comportamiento móvil
-   ═══════════════════════════════════════════════════════ */
-
-/* Reserva el espacio de la barra de estado (hora, batería, notch) */
+/* ── Móvil e instalada ── */
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 }
-
-/* Fondo bajo la barra de estado para que no se vea contenido detrás */
-body::before {
-  content: '';
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  height: var(--safe-top);
-  background: var(--rk-black);
-  z-index: 10000;
-  pointer-events: none;
-}
-
-/* Barras superiores fijas: empujadas por debajo de la barra de estado */
+/* Fondo bajo la barra de estado del móvil (hora, batería). */
+body::before { content: ''; position: fixed; inset: 0 0 auto; height: var(--safe-top); background: var(--ink); z-index: 10000; pointer-events: none; }
 .rk-safe-top { padding-top: var(--safe-top) !important; }
-
-/* Barras inferiores fijas: separadas del indicador de gestos */
 .rk-safe-bottom { padding-bottom: var(--safe-bottom) !important; }
 
-/* Laterales (móviles con pantalla curva / horizontal) */
-.rk-safe-x { padding-left: max(var(--safe-left), 0px); padding-right: max(var(--safe-right), 0px); }
+/* iPhone amplía la pantalla al escribir si el campo mide menos de 16px. */
+@media (max-width: 820px) { input, select, textarea { font-size: 16px !important; } }
 
-/* iOS hace zoom automático si el texto del campo mide menos de 16px.
-   Forzamos 16px en móvil para que la pantalla NO se amplíe al escribir. */
-@media (max-width: 820px) {
-  input, select, textarea {
-    font-size: 16px !important;
-  }
-}
+html, body { overscroll-behavior-y: none; overflow-x: hidden; width: 100%; }
 
-/* Evita el rebote elástico y el desplazamiento lateral accidental */
-html, body {
-  overscroll-behavior-y: none;
-  overflow-x: hidden;
-  width: 100%;
-}
-
-/* En modo app: sin selección accidental de texto al mantener pulsado,
-   pero permitida donde el usuario escribe */
 @media (display-mode: standalone) {
-  body {
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
-  }
-  input, textarea, select, [contenteditable], p, span, h1, h2, h3, h4 {
-    -webkit-user-select: text;
-    user-select: text;
-  }
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select, [contenteditable], p, span, h1, h2, h3, h4 { -webkit-user-select: text; user-select: text; }
 }
 
-/* ── BOTÓN VOLVER FLOTANTE (solo en app instalada) ── */
-/* El offset inferior deja libre la barra de navegación inferior de los
-   dashboards (~56px + safe-area) para no tapar el botón "Inicio". Es un
-   único valor: la posición es la misma en todas las pantallas. */
+/* Volver, solo en la app instalada (allí no hay flecha del navegador). */
 .rk-back-fab {
-  position: fixed;
-  left: 16px;
-  bottom: calc(76px + var(--safe-bottom));
-  z-index: 9998;
-  width: 46px; height: 46px;
-  display: none;
-  align-items: center; justify-content: center;
-  border-radius: 50%;
-  background: rgba(10, 10, 10, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(18px);
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 20px;
-  cursor: pointer;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
-  transition: transform 0.25s var(--ease-out), background 0.25s ease;
+  position: fixed; left: 16px; bottom: calc(76px + var(--safe-bottom)); z-index: 9998;
+  width: 46px; height: 46px; display: none; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--raised); border: 1px solid var(--line-2); color: var(--text); font-size: 20px; cursor: pointer;
 }
-.rk-back-fab:active { transform: scale(0.9); background: rgba(225, 6, 0, 0.9); }
+@media (display-mode: standalone), (display-mode: fullscreen) { .rk-back-fab { display: flex; } }
 
-/* Solo aparece cuando la web corre como app instalada */
-@media (display-mode: standalone) {
-  .rk-back-fab { display: flex; }
-}
-@media (display-mode: fullscreen) {
-  .rk-back-fab { display: flex; }
-}
-/* ══════════════════════════════════════════════════════════
-   Microinteracciones de Mi Esquina
-   Refuerzan la acción, no decoran: cada una marca que algo
-   ha pasado de verdad (se guardó, se batió una marca, se
-   cambió de sección).
-   ══════════════════════════════════════════════════════════ */
+/* Marca personal batida: un destello, sin bucle. */
+@keyframes rk-pr-flash { 0%, 100% { opacity: 0; } 40% { opacity: 0.28; } }
+.rk-pr-flash { position: fixed; inset: 0; pointer-events: none; z-index: 9998; background: var(--gold); animation: rk-pr-flash 300ms ease-out forwards; }
 
-/* Confirmación al guardar: la tarjeta "respira" en verde un instante */
-@keyframes rk-saved {
-  0%   { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
-  30%  { box-shadow: 0 0 0 3px rgba(34,197,94,0.35); }
-  100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
-}
-.rk-saved { animation: rk-saved 1.1s var(--ease-out, ease-out); }
-
-/* Marca personal batida: destello dorado, se usa con moderación */
-@keyframes rk-pr {
-  0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgba(201,168,76,0); }
-  35%  { transform: scale(1.04); box-shadow: 0 0 26px 4px rgba(201,168,76,0.5); }
-  100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(201,168,76,0); }
-}
-.rk-pr-hit { animation: rk-pr 1.5s var(--ease-out, ease-out); }
-
-/* Cambio de sección: entra desde abajo, corto y sin marear */
-@keyframes rk-section-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: none; }
-}
-.rk-section-in { animation: rk-section-in 0.34s var(--ease-out, cubic-bezier(0.22,1,0.36,1)); }
-
-/* Barra de progreso que se llena al aparecer */
-@keyframes rk-bar-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.rk-bar-fill { transform-origin: left; animation: rk-bar-fill 0.7s var(--ease-out, ease-out); }
-
-/* Quien prefiera menos movimiento, no lo tiene */
-@media (prefers-reduced-motion: reduce) {
-  .rk-saved, .rk-pr-hit, .rk-section-in, .rk-bar-fill { animation: none !important; }
-}
-
-/* ══════════════════════════════════════════════════════════
-   SISTEMA VISUAL v3 · Profundidad, jerarquía y signature moments
-   Complementa el sistema v2 sin duplicar tokens.
-   ══════════════════════════════════════════════════════════ */
-
-/* ── FONDO DE PANTALLA CINEMATOGRÁFICO ──
-   Se aplica UNA sola vez, al contenedor raíz de cada página de la app
-   (Mi Esquina, Dashboard, Timer, Fuerza…). No usar dentro de cards. */
-.rk-screen-bg {
-  background:
-    radial-gradient(ellipse 900px 500px at 50% -10%, rgba(225, 6, 0, 0.08), transparent 60%),
-    linear-gradient(180deg, #0d0d0d 0%, #050505 40%, #030303 100%);
-}
-
-/* ── CARD PRIMARIA ──
-   Máximo UNA por pantalla, para el elemento más importante (última sesión,
-   objetivo de peso, próximo combate). Borde degradado rojo→oro con glow rojo. */
-.card-primary {
-  position: relative;
-  background: var(--s-1);
-  border-radius: var(--r-card);
-  box-shadow:
-    0 0 24px rgba(225, 6, 0, 0.15),
-    0 8px 24px rgba(0, 0, 0, 0.4);
-}
-.card-primary::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, #E10600, #C9A84C);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-          mask-composite: exclude;
-  pointer-events: none;
-  z-index: 1;
-}
-/* Para que el contenido interior quede por encima del pseudo-elemento */
-.card-primary > * { position: relative; z-index: 2; }
-
-/* ── TIPOGRAFÍA — utilidades de contraste ──
-   Escala explícita para forzar jerarquía cuando rk-h1/h2 quedan demasiado
-   contenidos. Complementa, no reemplaza. */
-.rk-title-screen {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 2rem;         /* 32px */
-  line-height: 1;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  color: #ffffff;
-}
-.rk-title-card {
-  font-family: var(--font-ui);
-  font-weight: 700;
-  font-size: 1.05rem;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-  color: #ffffff;
-}
-/* Número destacado en dato clave (peso, volumen, contador de días). Oro Rankd. */
-.rk-num-hero {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(1.9rem, 5vw, 2.5rem);
-  line-height: 1;
-  color: var(--rk-gold);
-  letter-spacing: 0.01em;
-}
-/* Body Barlow · 14px con contraste 75% */
-.rk-body-14 {
-  font-family: var(--font-ui);
-  font-size: 0.875rem;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.75);
-}
-/* Metadata (fechas, "hace 2 h"). Barlow · 12px al 45% */
-.rk-meta {
-  font-family: var(--font-ui);
-  font-size: 0.75rem;
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.45);
-}
-
-/* ── BOTONES v3 ──
-   Diferenciación funcional por radio: CTA (6px, cuadrado, glow) vs
-   Navegación/tabs/cancelar (20px, pill, sin glow). No sustituye a
-   .rk-btn-primary/ghost (v2, decorativos con letter-spacing amplio); están
-   pensados para acciones dentro de formularios y controles funcionales. */
-/* v4: Inter semibold, sin mayúsculas forzadas y con relieve. En Bebas cada
-   botón gritaba lo mismo que un titular. */
-.rk-cta {
-  border-radius: var(--r-cta);
-  background: linear-gradient(180deg, #F2160F 0%, #D10500 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 8px 22px -10px rgba(225,6,0,0.8);
-  color: #fff;
-  font-family: var(--font-ui);
-  font-weight: 600;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  padding: 14px 22px;
-  border: none;
-  cursor: pointer;
-  transition: transform 0.2s var(--ease-out), box-shadow 0.2s ease;
-}
-.rk-cta:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 28px -10px rgba(225,6,0,0.9);
-}
-.rk-cta:disabled { opacity: 0.55; cursor: not-allowed; }
-
-/* Navegación / tabs / cancelar: pill, sin glow. Es lo que distingue
-   "navegación" de "acción" (que va con radio --r-cta + glow). */
-.rk-nav-btn {
-  border-radius: var(--r-cta);
-  background: rgba(255,255,255,0.045);
-  border: 1px solid var(--line-2);
-  color: var(--t-1);
-  font-family: var(--font-ui);
-  font-weight: 500;
-  font-size: 14px;
-  letter-spacing: -0.01em;
-  padding: 10px 16px;
-  cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
-}
-.rk-nav-btn:hover {
-  color: #fff;
-  background: rgba(255,255,255,0.08);
-  border-color: rgba(255, 255, 255, 0.22);
-}
-.rk-nav-btn.is-active {
-  color: #fff;
-  background: var(--accent);
-  border-color: transparent;
-}
-
-/* ── Escala tipográfica — jerarquía explícita ── */
-.rk-screen-title {
-  font-family: var(--font-ui);
-  font-weight: 800;
-  font-size: clamp(24px, 5vw, 32px);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  color: var(--t-1);
-}
-.rk-num { font-family: 'Bebas Neue', sans-serif; font-size: 32px; line-height: 1; color: var(--t-1); }
-.rk-num-gold { font-family: 'Bebas Neue', sans-serif; font-size: 32px; line-height: 1; color: var(--gold); }
-.rk-label { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--t-3); }
-
-/* ── SECCIÓN COMPACTA ──
-   Padding vertical contenido para las secciones de la home, más apretado
-   que el sp-section original (que llegaba a 152px por lado en desktop
-   y dejaba huecos vacíos entre secciones).
-   NO fuerza min-height ni centra vertical: el contenido se pinta de
-   arriba a abajo natural, sin flotar en el medio ni dejar espacio raro. */
-.rk-viewport-section {
-  padding-top: clamp(48px, 6vw, 88px);
-  padding-bottom: clamp(48px, 6vw, 88px);
-}
-
-/* ── SIGNATURE MOMENT · Flash de Personal Record ──
-   Un único destello (150 ms) que rompe la monotonía cuando algo merece la
-   pena. Sin loop. Se monta condicionalmente y se retira al terminar. */
-@keyframes rk-pr-flash {
-  0%   { opacity: 0; }
-  40%  { opacity: 0.32; }
-  100% { opacity: 0; }
-}
-.rk-pr-flash {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9998;
-  background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, rgba(225,6,0,0.2) 100%);
-  animation: rk-pr-flash 0.6s ease-out forwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .rk-pr-flash { animation: none !important; opacity: 0 !important; }
-}
-
-/* ══════════════════════════════════════════════════════════
-   MI ESQUINA · TEMA CLARO PILOTO (PROMPT_DISEÑO_CLARO_GRAFICAS)
-   Solo se aplica al scope explícito .rk-light-scope. Fuera de él
-   la app mantiene su estética oscura sin cambios.
-   ══════════════════════════════════════════════════════════ */
-
-.rk-light-scope {
-  /* Paleta clara según el brief: fondo crema cálido, cards blancas,
-     textos oscuros. NO blanco puro. Se scopea con la clase para no tocar
-     el resto de la app. */
-  --rkl-bg-base: #F5F0E8;
-  --rkl-bg-card: #FFFFFF;
-  --rkl-bg-card-alt: #FAF7F2;
-  --rkl-bg-input: #F0EDE6;
-  --rkl-text-primary: #1A1A1A;
-  --rkl-text-secondary: #6B6B66;
-  --rkl-text-muted: #9B9B94;
-  --rkl-accent: #E10600;
-  --rkl-accent-soft: rgba(225, 6, 0, 0.08);
-  --rkl-data-highlight: #8A6D1F;
-  --rkl-border: rgba(0, 0, 0, 0.06);
-  --rkl-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  --rkl-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
-
-  background: var(--rkl-bg-base);
-  color: var(--rkl-text-primary);
-  border-radius: 20px;
-  padding: 20px;
-}
-
-/* Card blanca básica: reutilizable dentro del scope */
-.rk-light-scope .rk-lc {
-  background: var(--rkl-bg-card);
-  border: 1px solid var(--rkl-border);
-  border-radius: 16px;
-  box-shadow: var(--rkl-shadow);
-  padding: 20px;
-  transition: box-shadow 0.2s ease;
-}
-.rk-light-scope .rk-lc:hover { box-shadow: var(--rkl-shadow-hover); }
-
-/* Card primaria "HOY": fondo crema con borde izquierdo rojo */
-.rk-light-scope .rk-lc-primary {
-  background: var(--rkl-bg-card-alt);
-  border: 1px solid var(--rkl-border);
-  border-left: 3px solid var(--rkl-accent);
-  border-radius: 16px;
-  box-shadow: var(--rkl-shadow);
-  padding: 22px;
-}
-
-/* Utilidades tipográficas del scope claro */
-.rk-light-scope .rk-lc-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--rkl-text-secondary); }
-.rk-light-scope .rk-lc-data { font-family: 'Bebas Neue', sans-serif; font-size: clamp(28px, 6vw, 36px); line-height: 1; color: var(--rkl-text-primary); letter-spacing: 0.01em; }
-.rk-light-scope .rk-lc-data-accent { color: var(--rkl-data-highlight); }
-.rk-light-scope .rk-lc-unit { font-size: 15px; color: var(--rkl-text-muted); margin-left: 4px; }
-.rk-light-scope .rk-lc-body { font-size: 14px; color: var(--rkl-text-secondary); line-height: 1.45; }
-.rk-light-scope .rk-lc-meta { font-size: 12px; color: var(--rkl-text-muted); }
-
-/* CTA principal (rojo con glow) — mismo botón que el tema oscuro,
-   funciona bien sobre claro. */
-.rk-light-scope .rk-lc-cta {
-  background: linear-gradient(135deg, #E10600, #b30500);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 10px 18px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(225, 6, 0, 0.25);
-  transition: transform 0.15s ease, box-shadow 0.2s ease;
-  min-height: 44px;
-}
-.rk-light-scope .rk-lc-cta:hover { box-shadow: 0 4px 14px rgba(225, 6, 0, 0.35); }
-.rk-light-scope .rk-lc-cta:active { transform: scale(0.98); }
-
-/* ═══════════════════════════════════════════════════════
-   MOVIMIENTO · Mi Esquina (bloque 1 del brief de interacción)
-   Piezas reutilizables para que cada pantalla se sienta viva:
-   entrada escalonada, feedback al tocar, esqueletos de carga y
-   trazado de gráficos. Todo se apaga con prefers-reduced-motion.
-   ═══════════════════════════════════════════════════════ */
-
-/* ── 1. Entrada escalonada ──
-   El .rk-reveal de v2 dura 0.95s (pensado para la landing). Aquí hace falta
-   más corto (300-400ms) porque son pantallas de trabajo, no una portada. */
-@keyframes rk-enter-up {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: none; }
-}
-.rk-enter {
-  animation: rk-enter-up 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-/* Escalona a los hijos directos sin tener que pasar delay uno a uno. */
-.rk-stagger > * { animation: rk-enter-up 340ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.rk-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.rk-stagger > *:nth-child(2) { animation-delay: 50ms; }
-.rk-stagger > *:nth-child(3) { animation-delay: 100ms; }
-.rk-stagger > *:nth-child(4) { animation-delay: 150ms; }
-.rk-stagger > *:nth-child(5) { animation-delay: 200ms; }
-.rk-stagger > *:nth-child(6) { animation-delay: 250ms; }
-.rk-stagger > *:nth-child(7) { animation-delay: 300ms; }
-.rk-stagger > *:nth-child(8) { animation-delay: 350ms; }
-.rk-stagger > *:nth-child(n+9) { animation-delay: 400ms; }
-
-/* ── 2. Feedback al interactuar ──
-   .rk-press = se hunde al pulsar. Va en TODO lo clicable.
-   .rk-lift  = además se eleva al pasar por encima (solo donde hay puntero). */
-.rk-press {
-  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.rk-press:active { transform: scale(0.97); }
-.rk-press:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-@media (hover: hover) {
-  .rk-lift:hover { transform: scale(1.02); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
-}
-.rk-lift:active { transform: scale(0.97); }
-
-/* ── 6. Esqueletos de carga ── */
-@keyframes rk-skeleton-sweep {
-  from { background-position: 200% 0; }
-  to   { background-position: -200% 0; }
-}
-.rk-skeleton {
-  background: linear-gradient(90deg, var(--s-2) 25%, var(--s-3) 37%, var(--s-2) 63%);
-  background-size: 200% 100%;
-  animation: rk-skeleton-sweep 1.4s ease-in-out infinite;
-}
-
-/* ── 8. Confirmación al guardar ──
-   Destello del borde de la tarjeta afectada + check que se dibuja. */
-@keyframes rk-saved-flash {
-  0%   { box-shadow: 0 0 0 0 rgba(225, 6, 0, 0.55); border-color: var(--accent); }
-  100% { box-shadow: 0 0 0 14px rgba(225, 6, 0, 0); border-color: var(--s-3); }
-}
+/* ── Esqueletos de carga y confirmaciones ── */
+@keyframes rk-skeleton-sweep { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.rk-skeleton { background: linear-gradient(90deg, var(--panel) 25%, var(--raised) 37%, var(--panel) 63%); background-size: 200% 100%; animation: rk-skeleton-sweep 1.4s ease-in-out infinite; }
+@keyframes rk-saved-flash { 0% { box-shadow: 0 0 0 2px var(--ok); } 100% { box-shadow: 0 0 0 2px transparent; } }
 .rk-saved { animation: rk-saved-flash 900ms ease-out; }
-
-@keyframes rk-draw-check {
-  from { stroke-dashoffset: 30; }
-  to   { stroke-dashoffset: 0; }
-}
-.rk-check-draw {
-  stroke-dasharray: 30;
-  animation: rk-draw-check 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Rebote corto para el punto nuevo de una gráfica o una cifra que cambia. */
-@keyframes rk-pop {
-  0%   { transform: scale(0.6); opacity: 0; }
-  60%  { transform: scale(1.15); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
-}
-.rk-pop { animation: rk-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-
-/* ── 3. Trazado de gráficos SVG ── */
+@keyframes rk-draw-check { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
+.rk-check-draw { stroke-dasharray: 30; animation: rk-draw-check 300ms var(--ease-out) both; }
+@keyframes rk-pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.rk-pop { animation: rk-pop 220ms var(--ease-out) both; }
 @keyframes rk-draw-line { to { stroke-dashoffset: 0; } }
-.rk-draw-line {
-  stroke-dasharray: var(--rk-len, 1200);
-  stroke-dashoffset: var(--rk-len, 1200);
-  animation: rk-draw-line 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-/* Relleno progresivo de un anillo (macros, objetivo de peso). */
 @keyframes rk-ring-fill { to { stroke-dashoffset: var(--rk-ring-to, 0); } }
-.rk-ring-fill { animation: rk-ring-fill 800ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-/* Iluminación progresiva del mapa muscular. */
-.rk-muscle-zone { transition: fill 600ms cubic-bezier(0.22, 1, 0.36, 1); }
-
-/* Indicador de "escribiendo" del Asesor. */
-@keyframes rk-typing-dot {
-  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
-  30%           { transform: translateY(-4px); opacity: 1; }
-}
+.rk-ring-fill { animation: rk-ring-fill 300ms var(--ease-out) forwards; }
+@keyframes rk-typing-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
 .rk-typing-dot { animation: rk-typing-dot 1.1s ease-in-out infinite; }
 .rk-typing-dot:nth-child(2) { animation-delay: 0.15s; }
 .rk-typing-dot:nth-child(3) { animation-delay: 0.3s; }
 
-/* Nada de lo de arriba se mueve si el usuario pide menos movimiento.
-   Se conservan los colores y formas finales: solo desaparece el recorrido. */
 @media (prefers-reduced-motion: reduce) {
-  .rk-enter, .rk-stagger > *, .rk-pop, .rk-saved,
-  .rk-check-draw, .rk-draw-line, .rk-ring-fill, .rk-typing-dot, .rk-skeleton {
-    animation: none !important;
-  }
-  .rk-draw-line { stroke-dashoffset: 0; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .reveal, .rk-reveal, .rk-reveal-scale, .rk-reveal-left { opacity: 1; transform: none; }
   .rk-ring-fill { stroke-dashoffset: var(--rk-ring-to, 0); }
-  .rk-press, .rk-lift { transition: none; }
-  .rk-press:active, .rk-lift:active, .rk-lift:hover { transform: none; }
 }
 
-/* Tira horizontal sin barra de scroll visible (nav de Mi Esquina, chips de
-   filtros). El contenido sigue deslizándose; solo se oculta la barra. */
+/* Tira horizontal sin barra de desplazamiento a la vista. */
 .rk-noscroll-x::-webkit-scrollbar { display: none; }
 .rk-noscroll-x { scrollbar-width: none; -ms-overflow-style: none; }
-
-/* Flotante "registrar entreno" de la Agenda.
-   En móvil la barra de secciones vive abajo (~62 px), así que el flotante se
-   sube por encima para no taparla; a partir de lg esa barra no existe y vuelve
-   a pegarse al borde inferior. */
-.rk-agenda-fab {
-  right: max(1.25rem, env(safe-area-inset-right, 0px));
-  bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
-}
-@media (min-width: 1024px) {
-  .rk-agenda-fab { bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
-}
-
 
 /* ── Campos de fecha y hora ───────────────────────────────────────────────
    `input[type=date]` no pinta su valor como texto normal: usa pseudo-elementos
@@ -1036,7 +253,7 @@ input[type="datetime-local"]::-webkit-inner-spin-button {
 .rk-md-table table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.4; }
 .rk-md-table th {
   text-align: left;
-  font-family: var(--font-label, 'Barlow Condensed', sans-serif);
+  font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -1262,52 +479,6 @@ input[type="datetime-local"]::-webkit-inner-spin-button {
 /* ── Cabecera de sección (SectionHero) ──
    Franja compacta: icono en el color de la sección, título y una línea, y la
    foto como textura a la derecha. Sustituye al banner 21:7 de antes. */
-.rk-sec-hero {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--r-card);
-  border: 1px solid var(--line);
-  background: var(--s-1);
-  padding: 16px 16px;
-}
-@media (min-width: 640px) { .rk-sec-hero { padding: 22px 24px; } }
-.rk-sec-hero-bg {
-  position: absolute;
-  top: 0; right: 0; bottom: 0; left: 38%;
-  background-size: cover;
-  background-position: center 35%;
-  opacity: 0.5;
-  -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,0.55) 45%, transparent 100%);
-          mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,0.55) 45%, transparent 100%);
-  pointer-events: none;
-}
-.rk-sec-hero-bg[data-sin-foto] {
-  opacity: 1;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-.rk-sec-hero-glow { position: absolute; inset: 0; pointer-events: none; }
-.rk-sec-hero-icon {
-  width: 46px; height: 46px;
-  border-radius: 14px;
-  border: 1px solid;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 22px;
-  flex-shrink: 0;
-}
-@media (min-width: 640px) { .rk-sec-hero-icon { width: 54px; height: 54px; font-size: 26px; border-radius: 16px; } }
-.rk-sec-hero-title {
-  font-family: var(--font-ui);
-  font-weight: 800;
-  font-size: clamp(21px, 2.8vw, 30px);
-  letter-spacing: -0.03em;
-  line-height: 1.12;
-  color: #fff;
-  margin-top: 1px;
-}
-.rk-sec-hero-sub { font-size: 14px; color: var(--t-2); margin-top: 3px; line-height: 1.45; max-width: 62ch; }
 
 /* ── Menú de Mi Esquina ──
    Cada sección con su color (lib/sectionTheme.ts). La activa se marca con el
@@ -1400,18 +571,6 @@ input[type="datetime-local"]::-webkit-inner-spin-button {
 .rk-send:not(:disabled):active { transform: scale(0.94); }
 
 /* Tarjetas de modo del Asesor (panel lateral en el ordenador) */
-.rk-mode {
-  display: flex; align-items: flex-start; gap: 12px;
-  width: 100%;
-  padding: 12px;
-  border-radius: 14px;
-  border: 1px solid transparent;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease;
-}
-.rk-mode:hover { background: rgba(255,255,255,0.04); }
-.rk-mode[aria-selected="true"] { background: rgba(167,139,250,0.08); border-color: rgba(167,139,250,0.3); }
 
 /* ════════════════════════════════════════════════════════════════
    v4 · Páginas públicas
@@ -1426,8 +585,8 @@ input[type="datetime-local"]::-webkit-inner-spin-button {
 .rk-head--center .rk-head-sub { margin-left: auto; margin-right: auto; }
 .rk-head-eyebrow {
   display: inline-flex; align-items: center; gap: 10px;
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+  font-family: var(--font-ui);
+  font-size: 12px; font-weight: 700; 
   color: var(--rk-gold);
   margin-bottom: 12px;
 }

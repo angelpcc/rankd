@@ -51,27 +51,24 @@ export default function BottomSheet({ open, onClose, title, children, footer }: 
       style={{ height: '100vh', maxHeight: '100dvh' }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
-      <div
-        className="relative w-full sm:max-w-md flex flex-col bg-[#0c0c0c] border border-white/[0.1] rounded-t-3xl sm:rounded-3xl anim-scale-in"
-        style={{ boxShadow: '0 32px 90px rgba(0,0,0,0.8)', maxHeight: '92%' }}
+      <div className="absolute inset-0 pointer-events-none" style={{ background: 'var(--scrim)' }} />
+      <div role="dialog" aria-modal="true" aria-label={title}
+        className="relative w-full sm:max-w-md flex flex-col anim-scale-in"
+        style={{ background: 'var(--panel)', borderRadius: 'var(--r-sheet) var(--r-sheet) 0 0', maxHeight: '92%' }}
       >
-        <div className="flex items-center justify-between gap-3 px-6 pt-6 pb-4 flex-shrink-0">
-          {title ? <h3 className="rk-h3" style={{ fontSize: '1.15rem', color: '#fff' }}>{title}</h3> : <span />}
-          <button onClick={onClose} aria-label={t('mc_close')}
-            className="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-xl bg-white/[0.05] border border-white/10 text-zinc-400 hover:text-white cursor-pointer transition-colors">
-            <i className="ri-close-line"></i>
-          </button>
+        <div className="flex items-center justify-between gap-3 pl-5 pr-2 pt-3 pb-2 flex-shrink-0">
+          {title ? <h2 className="ap-title" style={{ fontSize: 28 }}>{title}</h2> : <span />}
+          <button onClick={onClose} aria-label={t('mc_close')} className="ap-icon"><i className="ri-close-line" /></button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 pb-6 min-h-0">
+        <div className="flex-1 overflow-y-auto px-5 pt-1 min-h-0" style={{ paddingBottom: footer ? 16 : 'calc(1.25rem + env(safe-area-inset-bottom, 0px))' }}>
           {children}
         </div>
 
         {footer && (
           <div
-            className="flex-shrink-0 px-6 pt-4 border-t border-white/[0.08] bg-[#0c0c0c]"
-            style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}
+            className="flex-shrink-0 px-5 pt-3"
+            style={{ paddingBottom: 'calc(0.9rem + env(safe-area-inset-bottom, 0px))' }}
           >
             {footer}
           </div>

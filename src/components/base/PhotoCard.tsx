@@ -88,7 +88,7 @@ export default function PhotoCard({
 
       {/* Texto (en flujo, alineado abajo por el flex del contenedor) */}
       <div className="relative p-5">
-        <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, lineHeight: 1.05, color: 'var(--t-1)', letterSpacing: '0.01em', textShadow: TEXT_SHADOW }}>
+        <p style={{ fontFamily: 'var(--font-display)', fontSize: 26, lineHeight: 1.05, color: 'var(--t-1)', letterSpacing: '0.01em', textShadow: TEXT_SHADOW }}>
           {title}
         </p>
         {subtitle && <p className="mt-1" style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', textShadow: TEXT_SHADOW, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{subtitle}</p>}

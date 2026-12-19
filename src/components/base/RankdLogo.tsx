@@ -24,8 +24,8 @@ export default function RankdLogo({ size = 30, showWordmark = true, className = 
       />
       {showWordmark && (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, lineHeight: 1 }}>
-          <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize, color: '#ffffff', letterSpacing: 3, lineHeight: 1 }}>RAN</span>
-          <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize, color: '#E10600', letterSpacing: 3, lineHeight: 1 }}>KD</span>
+          <span style={{ fontFamily: 'var(--font-display)', fontSize, color: '#ffffff', letterSpacing: 3, lineHeight: 1 }}>RAN</span>
+          <span style={{ fontFamily: 'var(--font-display)', fontSize, color: '#E10600', letterSpacing: 3, lineHeight: 1 }}>KD</span>
         </span>
       )}
     </span>
