@@ -103,7 +103,7 @@ export default function BrandMetrics({ profile }: Props) {
             {KPIS.map((k) => (
               <div key={k.label} className="rk-card p-5">
                 <div className={`w-9 h-9 flex items-center justify-center rounded-xl border mb-3 ${k.bg} ${k.color}`}><i className={`${k.icon} text-lg`} /></div>
-                <p className={k.color} style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(28px,4vw,38px)', lineHeight: 1 }}>{k.value}</p>
+                <p className={k.color} style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(28px,4vw,38px)', lineHeight: 1 }}>{k.value}</p>
                 <p className="text-[11px] text-zinc-400 mt-1.5 uppercase tracking-wider leading-tight">{k.label}</p>
               </div>
             ))}

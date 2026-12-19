@@ -111,11 +111,11 @@ export default function EventTicketsManager({ event, profile, onClose, showToast
               {/* Resumen reservas */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="rk-card" style={{ padding: '14px 16px' }}>
-                  <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 28, color: '#fff', lineHeight: 1 }}>{reservCount}</p>
+                  <p style={{ fontFamily: 'var(--font-display)', fontSize: 28, color: '#fff', lineHeight: 1 }}>{reservCount}</p>
                   <p className="text-[11px] text-zinc-400 uppercase tracking-wider mt-1">Reservas</p>
                 </div>
                 <div className="rk-card" style={{ padding: '14px 16px' }}>
-                  <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 28, color: '#C9A84C', lineHeight: 1 }}>{reservQty}</p>
+                  <p style={{ fontFamily: 'var(--font-display)', fontSize: 28, color: '#C9A84C', lineHeight: 1 }}>{reservQty}</p>
                   <p className="text-[11px] text-zinc-400 uppercase tracking-wider mt-1">Entradas reservadas</p>
                 </div>
               </div>
