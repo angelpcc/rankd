@@ -275,7 +275,7 @@ export default function FighterProfileBody({ profile, fighter, videos, achieveme
                     return (
                       <div key={h.id} className={`flex items-stretch gap-3 rounded-xl border ${oc.border} ${oc.bg} overflow-hidden`}>
                         {/* Franja de resultado con la letra grande */}
-                        <div className={`flex items-center justify-center w-12 sm:w-14 flex-shrink-0 ${oc.color} border-r ${oc.border}`} style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 28 }}>
+                        <div className={`flex items-center justify-center w-12 sm:w-14 flex-shrink-0 ${oc.color} border-r ${oc.border}`} style={{ fontFamily: 'var(--font-display)', fontSize: 28 }}>
                           {oc.letter}
                         </div>
                         <div className="flex-1 min-w-0 py-3 pr-3">

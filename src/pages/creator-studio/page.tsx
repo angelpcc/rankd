@@ -52,8 +52,8 @@ export default function CreatorStudioPage() {
             <i className="ri-arrow-left-line"></i> {tab === 'entry' ? 'Admin' : 'Creator Studio'}
           </button>
           <div className="flex items-center gap-2">
-            <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 19, letterSpacing: 3 }}>CREATOR</span>
-            <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 19, letterSpacing: 3 }} className="text-[#E10600]">STUDIO</span>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 19, letterSpacing: 3 }}>CREATOR</span>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 19, letterSpacing: 3 }} className="text-[#E10600]">STUDIO</span>
           </div>
           <span className="w-9" />
         </div>
@@ -63,7 +63,7 @@ export default function CreatorStudioPage() {
         {tab === 'entry' ? (
           <div className="space-y-8">
             <div>
-              <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
+              <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
                 FÁBRICA DE <span className="rk-red-glow">CONTENIDO</span>
               </h1>
               <p className="text-zinc-400 text-sm mt-2">Genera vídeos, publicaciones y mensajes de forma automatizada, con el contexto de marca de RANKD siempre aplicado.</p>

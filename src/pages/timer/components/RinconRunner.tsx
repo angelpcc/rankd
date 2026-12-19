@@ -158,7 +158,7 @@ export default function RinconRunner({ config, combos, muted, onToggleMute, onEx
               <div className="space-y-1.5">
                 {announcedList.map(({ combo, n }) => (
                   <div key={combo.id} className="flex items-center gap-3 rounded-xl bg-white/[0.03] border border-white/10 px-3.5 py-2.5">
-                    <span className="text-white flex-shrink-0" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 18, letterSpacing: 1 }}>{combo.notation}</span>
+                    <span className="text-white flex-shrink-0" style={{ fontFamily: 'var(--font-display)', fontSize: 18, letterSpacing: 1 }}>{combo.notation}</span>
                     <span className="text-xs text-zinc-400 flex-1 min-w-0 truncate">{comboSpeech(combo, t)}</span>
                     {n > 1 && <span className="text-[11px] font-bold text-zinc-500 flex-shrink-0">×{n}</span>}
                   </div>
@@ -175,7 +175,7 @@ export default function RinconRunner({ config, combos, muted, onToggleMute, onEx
             ) : (
               <button onClick={doSave} disabled={saveState === 'saving'}
                 className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white rounded-2xl py-3.5 cursor-pointer transition-colors disabled:opacity-60"
-                style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 19, letterSpacing: 1.5 }}>
+                style={{ fontFamily: 'var(--font-display)', fontSize: 19, letterSpacing: 1.5 }}>
                 {saveState === 'saving'
                   ? <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />{t('tm_saving')}</>
                   : <><i className="ri-save-line text-xl"></i>{t('tm_rc_save_activity')}</>}
@@ -233,7 +233,7 @@ export default function RinconRunner({ config, combos, muted, onToggleMute, onEx
 
       <div className="relative flex-1 flex flex-col items-center justify-center px-4 min-h-0">
         <div key={`lbl-${phaseKey}`} className="text-center mb-2 tm-phase-in">
-          <p className="font-bold uppercase" style={{ fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: '0.28em', fontSize: 'clamp(15px,4vw,22px)', color: phase.color, textShadow: `0 0 24px ${phase.color}88` }}>
+          <p className="font-bold uppercase" style={{ fontFamily: 'var(--font-ui)', letterSpacing: '0.28em', fontSize: 'clamp(15px,4vw,22px)', color: phase.color, textShadow: `0 0 24px ${phase.color}88` }}>
             {roundLabel}
           </p>
         </div>
@@ -247,10 +247,10 @@ export default function RinconRunner({ config, combos, muted, onToggleMute, onEx
           </svg>
           <div className="text-center">
             <p className={`tabular-nums ${finalCountdown ? 'tm-tick' : ''}`}
-              style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(64px,18vw,110px)', lineHeight: 1, color: finalCountdown ? phase.color : '#fff', letterSpacing: 2 }}>
+              style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(64px,18vw,110px)', lineHeight: 1, color: finalCountdown ? phase.color : '#fff', letterSpacing: 2 }}>
               {fmt(state.segRemaining)}
             </p>
-            <p className="text-zinc-500 text-sm" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
+            <p className="text-zinc-500 text-sm" style={{ fontFamily: 'var(--font-ui)' }}>
               {state.segType === 'prep' ? t('tm_get_ready') : t('tm_round_of', { n: Math.max(1, state.round), total: config.rounds })}
             </p>
           </div>
@@ -262,10 +262,10 @@ export default function RinconRunner({ config, combos, muted, onToggleMute, onEx
             <div key={current.id + '-' + announcedRef.current.length} className="anim-scale-in rounded-2xl border px-4 py-3.5 text-center"
               style={{ borderColor: 'rgba(225,6,0,0.4)', background: 'rgba(225,6,0,0.09)' }}>
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] mb-1" style={{ color: '#ff6b66' }}>{t('tm_rc_call_out')}</p>
-              <p className="text-white font-bold leading-tight" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 'clamp(24px,7vw,40px)', letterSpacing: 0.3 }}>
+              <p className="text-white font-bold leading-tight" style={{ fontFamily: 'var(--font-ui)', fontSize: 'clamp(24px,7vw,40px)', letterSpacing: 0.3 }}>
                 {comboSpeech(current, t)}
               </p>
-              <p className="text-zinc-500 mt-1" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 15, letterSpacing: 2 }}>{current.notation}</p>
+              <p className="text-zinc-500 mt-1" style={{ fontFamily: 'var(--font-display)', fontSize: 15, letterSpacing: 2 }}>{current.notation}</p>
             </div>
           ) : (
             <p className="text-center text-zinc-600 text-sm pt-6">
@@ -317,7 +317,7 @@ export default function RinconRunner({ config, combos, muted, onToggleMute, onEx
 function Stat({ value, label, color = '#fff' }: { value: string; label: string; color?: string }) {
   return (
     <div className="rounded-2xl bg-white/[0.03] border border-white/10 px-2 py-4">
-      <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(20px,5.5vw,28px)', lineHeight: 1, color }}>{value}</p>
+      <p style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(20px,5.5vw,28px)', lineHeight: 1, color }}>{value}</p>
       <p className="text-[10px] text-zinc-500 uppercase tracking-wider mt-1">{label}</p>
     </div>
   );

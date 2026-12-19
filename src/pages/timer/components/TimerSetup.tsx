@@ -289,7 +289,7 @@ export default function TimerSetup(props: Props) {
               const label = parts.text || parts.moves.map(moveLabel).join(', ');
               return (
                 <div key={i} className="flex items-center gap-3 rounded-xl bg-white/[0.03] border border-white/10 px-3.5 py-3">
-                  <span className="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg bg-red-600/12 border border-red-500/25 text-red-400 font-bold" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 16 }}>{i + 1}</span>
+                  <span className="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg bg-red-600/12 border border-red-500/25 text-red-400 font-bold" style={{ fontFamily: 'var(--font-display)', fontSize: 16 }}>{i + 1}</span>
                   <div className="flex-1 min-w-0">
                     {rc ? <p className="text-sm text-white truncate">{label}</p>
                       : <p className="text-sm text-zinc-600">{t('tm_free_round')}</p>}
@@ -344,7 +344,7 @@ export default function TimerSetup(props: Props) {
         <div className="max-w-3xl mx-auto">
           <button onClick={onStart}
             className="w-full flex items-center justify-center gap-2.5 bg-red-600 hover:bg-red-700 text-white rounded-2xl py-4 cursor-pointer transition-colors shadow-lg shadow-red-600/30"
-            style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, letterSpacing: 2 }}>
+            style={{ fontFamily: 'var(--font-display)', fontSize: 22, letterSpacing: 2 }}>
             <i className="ri-play-fill text-2xl"></i>{t('tm_start')}
           </button>
         </div>
@@ -403,7 +403,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 function MiniStat({ value, label, color = '#fff', onClick }: { value: string; label: string; color?: string; onClick?: () => void }) {
   const inner = (
     <>
-      <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, lineHeight: 1, color }}>{value}</p>
+      <p style={{ fontFamily: 'var(--font-display)', fontSize: 26, lineHeight: 1, color }}>{value}</p>
       <p className="text-xs text-zinc-400 mt-1 leading-tight">{label}</p>
     </>
   );
@@ -438,7 +438,7 @@ function Stepper({ value, min, max, step = 1, wrap, suffix, onChange }: {
       <button onClick={dec} aria-label={t('btn_decrease')} className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/12 text-white hover:bg-white/10 cursor-pointer active:scale-95 transition-transform">
         <i className="ri-subtract-line"></i>
       </button>
-      <span className="min-w-[52px] text-center text-white tabular-nums" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22 }}>
+      <span className="min-w-[52px] text-center text-white tabular-nums" style={{ fontFamily: 'var(--font-display)', fontSize: 22 }}>
         {value}{suffix ? <span className="text-zinc-500 text-xs ml-0.5">{suffix}</span> : ''}
       </span>
       <button onClick={inc} aria-label={t('btn_increase')} className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/12 text-white hover:bg-white/10 cursor-pointer active:scale-95 transition-transform">

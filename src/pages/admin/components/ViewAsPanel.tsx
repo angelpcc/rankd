@@ -78,7 +78,7 @@ export default function ViewAsPanel() {
     <div className="space-y-6 max-w-4xl">
       <div>
         <p className="rk-eyebrow">{t('va_eyebrow')}</p>
-        <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1, marginTop: 4 }}>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1, marginTop: 4 }}>
           {t('va_title')} <span className="rk-red-glow">{t('va_title_2')}</span>
         </h1>
         <p className="text-zinc-400 text-sm mt-2 max-w-xl leading-relaxed">{t('va_sub')}</p>

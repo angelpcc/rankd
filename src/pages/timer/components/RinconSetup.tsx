@@ -208,7 +208,7 @@ export default function RinconSetup(props: Props) {
           {!canStart && <p className="text-center text-xs text-orange-300/80 mb-2">{t('tm_rc_no_combos_warn')}</p>}
           <button onClick={onStart} disabled={!canStart}
             className="w-full flex items-center justify-center gap-2.5 bg-red-600 hover:bg-red-700 text-white rounded-2xl py-4 cursor-pointer transition-colors shadow-lg shadow-red-600/30 disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, letterSpacing: 2 }}>
+            style={{ fontFamily: 'var(--font-display)', fontSize: 22, letterSpacing: 2 }}>
             <i className="ri-play-fill text-2xl"></i>{t('tm_rc_start')}
           </button>
         </div>
@@ -251,7 +251,7 @@ function Stepper({ value, min, max, onChange }: { value: number; min: number; ma
         className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/12 text-white hover:bg-white/10 cursor-pointer active:scale-95 transition-transform">
         <i className="ri-subtract-line"></i>
       </button>
-      <span className="min-w-[44px] text-center text-white tabular-nums" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22 }}>{value}</span>
+      <span className="min-w-[44px] text-center text-white tabular-nums" style={{ fontFamily: 'var(--font-display)', fontSize: 22 }}>{value}</span>
       <button onClick={() => onChange(Math.min(max, value + 1))}
         className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/12 text-white hover:bg-white/10 cursor-pointer active:scale-95 transition-transform">
         <i className="ri-add-line"></i>

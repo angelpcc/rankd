@@ -229,7 +229,7 @@ function FilterGroups({ filters, set, locations, sortBy, onSortChange, total, fi
 
       {/* Results count */}
       <div className="bg-gradient-to-br from-red-600/10 to-transparent border border-red-500/20 rounded-xl px-4 py-3 text-center">
-        <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 28, lineHeight: 1, color: '#fff' }}>{filtered}</p>
+        <p style={{ fontFamily: 'var(--font-display)', fontSize: 28, lineHeight: 1, color: '#fff' }}>{filtered}</p>
         <p className="text-xs text-zinc-400 mt-1">{filtered === 1 ? t('fd_found_one') : t('fd_found_other')}</p>
         {filtered !== total && (
           <p className="text-xs text-zinc-500 mt-0.5">{t('fd_of_total', { n: total })}</p>

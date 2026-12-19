@@ -255,8 +255,8 @@ export default function AdminPage() {
             <i className="ri-arrow-left-line"></i> Inicio
           </button>
           <div className="flex items-center gap-2">
-            <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 19, letterSpacing: 3 }}>PANEL</span>
-            <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 19, letterSpacing: 3 }} className="text-[#E10600]">ADMIN</span>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 19, letterSpacing: 3 }}>PANEL</span>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 19, letterSpacing: 3 }} className="text-[#E10600]">ADMIN</span>
           </div>
           <div className="flex items-center gap-2">
             <a href="/creator-studio" title="Creator Studio"
@@ -320,7 +320,7 @@ export default function AdminPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="rk-eyebrow">Panel de administración</p>
-                  <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(28px,5vw,44px)', letterSpacing: 1, lineHeight: 0.95, marginTop: 2 }}>
+                  <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(28px,5vw,44px)', letterSpacing: 1, lineHeight: 0.95, marginTop: 2 }}>
                     ESTADO DE LA <span className="rk-red-glow">PLATAFORMA</span>
                   </h1>
                   <p className="text-zinc-400 text-sm mt-1.5">Totales en tiempo real leídos de Supabase.</p>
@@ -342,7 +342,7 @@ export default function AdminPage() {
                           className="flex items-center gap-3 bg-white/[0.03] border border-white/10 hover:border-white/25 rounded-xl px-4 py-3 text-left cursor-pointer transition-colors">
                           <i className={a.icon} style={{ color: a.color, fontSize: 18 }}></i>
                           <span className="flex-1 min-w-0">
-                            <span className="block text-lg font-black leading-none" style={{ color: a.color, fontFamily: "'Bebas Neue', sans-serif", fontSize: 24 }}>{a.n}</span>
+                            <span className="block text-lg font-black leading-none" style={{ color: a.color, fontFamily: 'var(--font-display)', fontSize: 24 }}>{a.n}</span>
                             <span className="block text-[11px] text-zinc-400 mt-0.5 leading-tight">{a.label}</span>
                           </span>
                           <i className="ri-arrow-right-line text-zinc-600 flex-shrink-0"></i>
@@ -373,7 +373,7 @@ export default function AdminPage() {
                   ].map((s) => (
                     <div key={s.l} className="rk-card p-5">
                       <i className={`${s.icon} text-lg`} style={{ color: s.c }}></i>
-                      <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px,4vw,42px)', lineHeight: 1, color: s.c, marginTop: 10 }}>
+                      <p style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,4vw,42px)', lineHeight: 1, color: s.c, marginTop: 10 }}>
                         {s.v === null ? '—' : s.v}
                       </p>
                       <p className="text-[11px] text-zinc-400 mt-1.5 uppercase tracking-wider leading-tight">{s.l}</p>
@@ -474,7 +474,7 @@ export default function AdminPage() {
         {tab === 'verificaciones' && (
           <div>
             <div className="mb-7">
-              <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
+              <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
                 SOLICITUDES DE <span className="text-[#E10600]">VERIFICACIÓN</span>
               </h1>
               <p className="text-zinc-400 text-sm mt-2">
@@ -610,7 +610,7 @@ export default function AdminPage() {
         {tab === 'usuarios' && (
           <div className="space-y-6">
             <div>
-              <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
+              <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
                 USUARIOS <span className="rk-red-glow">REGISTRADOS</span>
               </h1>
               <p className="text-zinc-400 text-sm mt-2">

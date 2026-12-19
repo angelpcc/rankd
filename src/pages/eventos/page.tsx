@@ -175,7 +175,7 @@ export default function EventosPage() {
           <h1 className="rs-title">{t('evp_title')} <em>{t('evp_title_2')}</em></h1>
           <p className="rs-standfirst">{t('evp_hero_sub')}</p>
           {!loading && events.length > 0 && (
-            <div className="flex items-center gap-x-5 gap-y-2 mt-6 flex-wrap text-xs" style={{ fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: 1 }}>
+            <div className="flex items-center gap-x-5 gap-y-2 mt-6 flex-wrap text-xs" style={{ fontFamily: 'var(--font-ui)', letterSpacing: 1 }}>
               <span className="text-zinc-400"><span className="text-white font-bold">{upcoming.length}</span> {t('evp_stat_upcoming')}</span>
               <span className="text-zinc-700">|</span>
               <span className="text-zinc-400"><span className="text-white font-bold">{cities.length}</span> {cities.length === 1 ? t('evp_city') : t('evp_cities')}</span>
@@ -271,7 +271,7 @@ export default function EventosPage() {
                   </div>
                   <div className="p-6 sm:p-8 flex flex-col justify-center">
                     <p className="rk-eyebrow" style={{ color: '#E10600' }}>{(() => { const c = countdown(nextBadge.days); return t(c.key, { n: c.n }); })()}</p>
-                    <h2 style={{ fontFamily: "'Bebas Neue', sans-serif" }} className="text-3xl sm:text-4xl text-white leading-[0.95] mt-2 group-hover:text-red-300 transition-colors">
+                    <h2 style={{ fontFamily: 'var(--font-display)' }} className="text-3xl sm:text-4xl text-white leading-[0.95] mt-2 group-hover:text-red-300 transition-colors">
                       {next.title}
                     </h2>
                     <div className="flex flex-col gap-1.5 mt-4 text-sm text-zinc-400">
@@ -324,7 +324,7 @@ export default function EventosPage() {
                       </div>
                       {/* Info */}
                       <div className="p-4 flex-1 flex flex-col">
-                        <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", letterSpacing: '0.01em' }} className="text-xl text-white leading-tight group-hover:text-red-300 transition-colors line-clamp-2">{ev.title}</h3>
+                        <h3 style={{ fontFamily: 'var(--font-display)', letterSpacing: '0.01em' }} className="text-xl text-white leading-tight group-hover:text-red-300 transition-colors line-clamp-2">{ev.title}</h3>
                         {badge && <p className="text-xs text-zinc-400 mt-1.5 flex items-center gap-1.5"><i className="ri-calendar-line text-zinc-500"></i>{badge.label}</p>}
                         {ev.location && <p className="text-xs text-zinc-500 mt-1 flex items-center gap-1.5"><i className="ri-map-pin-line"></i>{ev.location}</p>}
                         <div className="flex items-center gap-2 mt-auto pt-3">

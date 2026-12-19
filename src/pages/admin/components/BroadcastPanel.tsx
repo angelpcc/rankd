@@ -101,7 +101,7 @@ export default function BroadcastPanel({ showToast, usersByType, totalUsers }: P
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
           ENVIAR <span className="rk-red-glow">COMUNICADO</span>
         </h1>
         <p className="text-zinc-400 text-sm mt-2">Escribe un mensaje y llega de golpe a toda la plataforma o solo a un tipo de cuenta.</p>

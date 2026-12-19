@@ -149,7 +149,7 @@ export default function MetricsPanel() {
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
           MÉTRICAS DE <span className="rk-red-glow">USO</span>
         </h1>
         <p className="text-zinc-400 text-sm mt-2">Lo importante no es cuánta gente se registra, sino cuánta vuelve.</p>
@@ -170,7 +170,7 @@ export default function MetricsPanel() {
             { l: 'Entraron solo 1 día', v: retention?.one_and_done ?? 0, sub: `${pct(retention?.one_and_done ?? 0)}% del total`, c: '#fb923c' },
           ].map((s) => (
             <div key={s.l} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
-              <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, lineHeight: 1, color: s.c }}>{s.v}</p>
+              <p style={{ fontFamily: 'var(--font-display)', fontSize: 32, lineHeight: 1, color: s.c }}>{s.v}</p>
               <p className="text-[10px] text-zinc-400 uppercase tracking-wider mt-1 leading-tight">{s.l}</p>
               <p className="text-[10px] text-zinc-600 mt-1">{s.sub}</p>
             </div>
@@ -219,7 +219,7 @@ export default function MetricsPanel() {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2">
-            <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 30, lineHeight: 1, color: '#4ade80' }}>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 30, lineHeight: 1, color: '#4ade80' }}>
               {retention?.active_15m ?? 0}
             </span>
             <span className="text-sm text-zinc-300 font-semibold">activos hace menos de 15 min</span>
@@ -244,7 +244,7 @@ export default function MetricsPanel() {
           ].map((p) => (
             <div key={p.l} className="rk-card" style={{ padding: '16px 18px' }}>
               <p className="text-[11px] text-zinc-500 uppercase tracking-wider">{p.l}</p>
-              <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 34, lineHeight: 1, color: '#fff', marginTop: 4 }}>{p.d.n}</p>
+              <p style={{ fontFamily: 'var(--font-display)', fontSize: 34, lineHeight: 1, color: '#fff', marginTop: 4 }}>{p.d.n}</p>
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {Object.entries(p.d.types).length === 0 ? (
                   <span className="text-[10px] text-zinc-600">Sin altas</span>

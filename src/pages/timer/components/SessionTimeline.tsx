@@ -37,7 +37,7 @@ export default function SessionTimeline({ schedule, elapsedTotal = 0, live = fal
               style={{ left: pct(s.startAt), width: pct(s.durationSec), padding: '4px 1px' }}>
               <div className="w-full h-full rounded-md flex items-center justify-center relative overflow-hidden" style={{ background: bg }}>
                 {isRound && s.durationSec / total > 0.045 && (
-                  <span className="text-white/90 font-bold" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 15, letterSpacing: 1 }}>{s.round}</span>
+                  <span className="text-white/90 font-bold" style={{ fontFamily: 'var(--font-display)', fontSize: 15, letterSpacing: 1 }}>{s.round}</span>
                 )}
                 {isRest && s.durationSec / total > 0.05 && (
                   <i className="ri-rest-time-line text-green-100/80 text-xs"></i>
@@ -74,7 +74,7 @@ export default function SessionTimeline({ schedule, elapsedTotal = 0, live = fal
       {live ? (
         <div className="flex items-center justify-between gap-3 mt-2.5">
           <span className="text-[11px] uppercase tracking-[0.14em] text-zinc-500">{t('tm_session_left')}</span>
-          <span className="tabular-nums text-white" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, letterSpacing: 1 }}>
+          <span className="tabular-nums text-white" style={{ fontFamily: 'var(--font-display)', fontSize: 20, letterSpacing: 1 }}>
             {fmtLeft(Math.max(0, total - elapsedTotal))}
           </span>
         </div>

@@ -21,8 +21,8 @@ function PublicationPreview({ content }: { content: GeneratedPublication }) {
   return (
     <div className="rounded-2xl overflow-hidden border border-white/10" style={{ background: 'linear-gradient(155deg, #0B0B0B 0%, #1a0605 70%, #030303 100%)' }}>
       <div className="p-6 space-y-3" style={{ minHeight: 260 }}>
-        <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 12, letterSpacing: 3, color: '#C9A84C' }}>RANKD</span>
-        <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, lineHeight: 1.05, color: '#fff' }}>{content.headline || 'TITULAR'}</h3>
+        <span style={{ fontFamily: 'var(--font-display)', fontSize: 12, letterSpacing: 3, color: '#C9A84C' }}>RANKD</span>
+        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 26, lineHeight: 1.05, color: '#fff' }}>{content.headline || 'TITULAR'}</h3>
         <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-wrap">{content.emoji ? `${content.emoji} ` : ''}{content.body}</p>
         {content.cta && <p className="text-xs font-bold text-[#E10600]">{content.cta}</p>}
         {content.hashtags?.length > 0 && <p className="text-[11px] text-zinc-500">{content.hashtags.map((h) => `#${h.replace(/^#/, '')}`).join(' ')}</p>}

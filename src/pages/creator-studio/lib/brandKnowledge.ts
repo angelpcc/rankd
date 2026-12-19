@@ -31,7 +31,7 @@ export const BRAND = {
 export const VISUAL_IDENTITY = {
   colors: { black: '#030303', blackAlt: '#0B0B0B', red: '#E10600', gold: '#C9A84C' },
   headingFont: "'Bebas Neue', sans-serif",
-  bodyFont: "'Barlow Condensed', sans-serif",
+  bodyFont: "'Inter', sans-serif",
   logoWordmark: 'RANKD',
 };
 

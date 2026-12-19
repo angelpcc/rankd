@@ -191,7 +191,7 @@ export default function AiUsagePanel({ showToast }: Props) {
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
           CONSUMO DEL <span className="rk-red-glow">ASESOR</span>
         </h1>
         <p className="text-zinc-400 text-sm mt-2">Gasto del mes en curso y tope por usuario. Ajústalo sin tocar código.</p>
@@ -207,7 +207,7 @@ export default function AiUsagePanel({ showToast }: Props) {
         ].map((s) => (
           <div key={s.l} className="rk-card" style={{ padding: '16px 18px' }}>
             <i className={s.i} style={{ color: s.c }}></i>
-            <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 30, lineHeight: 1, color: s.c, marginTop: 8 }}>{s.v}</p>
+            <p style={{ fontFamily: 'var(--font-display)', fontSize: 30, lineHeight: 1, color: s.c, marginTop: 8 }}>{s.v}</p>
             <p className="text-[10px] text-zinc-500 uppercase tracking-wider mt-1 leading-tight">{s.l}</p>
           </div>
         ))}

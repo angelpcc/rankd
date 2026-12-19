@@ -119,7 +119,7 @@ export default function PlanPrintPage() {
     return (
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#fff', color: '#222', padding: 24, textAlign: 'center' }}>
         <div>
-          <h1 style={{ fontSize: 24, fontFamily: "'Bebas Neue', sans-serif" }}>{t('op_print_no_plan_title')}</h1>
+          <h1 style={{ fontSize: 24, fontFamily: 'var(--font-display)' }}>{t('op_print_no_plan_title')}</h1>
           <p style={{ marginTop: 8, color: '#666' }}>{t('op_print_no_plan_desc')}</p>
           <button onClick={() => navigate('/mi-esquina')} style={{ marginTop: 16, padding: '10px 20px', background: '#E10600', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 700 }}>
             {t('op_print_back')}
@@ -234,7 +234,7 @@ export default function PlanPrintPage() {
           background: #f2f2f2;
           min-height: 100vh;
           color: #111;
-          font-family: 'Barlow Condensed', system-ui, -apple-system, sans-serif;
+          font-family: 'Inter', system-ui, -apple-system, sans-serif;
           padding: 24px 12px 60px;
           -webkit-print-color-adjust: exact;
           print-color-adjust: exact;

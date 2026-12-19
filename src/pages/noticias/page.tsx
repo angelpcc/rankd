@@ -53,7 +53,7 @@ function Placeholder({ category, big }: { category: string; big?: boolean }) {
   return (
     <div className="w-full h-full flex flex-col items-center justify-center gap-2" style={{ background: st.grad }}>
       <i className={st.icon} style={{ fontSize: big ? 56 : 34, color: 'rgba(225,6,0,0.42)' }}></i>
-      <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: big ? 26 : 16, letterSpacing: big ? 6 : 4, color: 'rgba(255,255,255,0.13)' }}>RANKD</span>
+      <span style={{ fontFamily: 'var(--font-display)', fontSize: big ? 26 : 16, letterSpacing: big ? 6 : 4, color: 'rgba(255,255,255,0.13)' }}>RANKD</span>
     </div>
   );
 }
@@ -192,7 +192,7 @@ export default function NewsPage() {
 
           {/* Ficha técnica: qué estás viendo exactamente */}
           {!loading && !error && (
-            <div className="flex items-center gap-x-5 gap-y-2 mt-5 flex-wrap text-xs" style={{ fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: 1 }}>
+            <div className="flex items-center gap-x-5 gap-y-2 mt-5 flex-wrap text-xs" style={{ fontFamily: 'var(--font-ui)', letterSpacing: 1 }}>
               <span className="text-zinc-400"><span className="text-white font-bold">{items.length}</span> {t('news_headlines')}</span>
               <span className="text-zinc-700">|</span>
               <span className="text-zinc-400"><span className="text-white font-bold">{sources.length}</span> {t('news_outlets')}</span>
@@ -306,7 +306,7 @@ export default function NewsPage() {
                         </span>
                       )}
                     </div>
-                    <h2 className="text-xl sm:text-[26px] font-bold text-white leading-[1.15] group-hover:text-red-400 transition-colors" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
+                    <h2 className="text-xl sm:text-[26px] font-bold text-white leading-[1.15] group-hover:text-red-400 transition-colors" style={{ fontFamily: 'var(--font-ui)' }}>
                       {featured.title}
                     </h2>
                     {featured.description && <p className="text-sm text-zinc-400 mt-3.5 leading-relaxed line-clamp-4">{featured.description}</p>}
@@ -340,7 +340,7 @@ export default function NewsPage() {
                         <span>·</span><span className="whitespace-nowrap">{timeAgo(item.pubDate, t, locale)}</span>
                         <span className="text-zinc-700">·</span><span className="text-zinc-500 truncate">{item.category}</span>
                       </div>
-                      <h3 className="font-bold text-white leading-snug group-hover:text-red-400 transition-colors line-clamp-3" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 19 }}>
+                      <h3 className="font-bold text-white leading-snug group-hover:text-red-400 transition-colors line-clamp-3" style={{ fontFamily: 'var(--font-ui)', fontSize: 19 }}>
                         {item.title}
                       </h3>
                       {item.description && <p className="text-xs text-zinc-500 mt-2 leading-relaxed line-clamp-2 hidden sm:block">{item.description}</p>}
@@ -370,7 +370,7 @@ export default function NewsPage() {
                       <span className="font-bold text-zinc-400 uppercase tracking-wide truncate">{item.source}</span>
                       <span>·</span><span className="whitespace-nowrap">{timeAgo(item.pubDate, t, locale)}</span>
                     </div>
-                    <h3 className="font-bold text-white leading-snug group-hover:text-red-400 transition-colors flex-1 line-clamp-3" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 16 }}>
+                    <h3 className="font-bold text-white leading-snug group-hover:text-red-400 transition-colors flex-1 line-clamp-3" style={{ fontFamily: 'var(--font-ui)', fontSize: 16 }}>
                       {item.title}
                     </h3>
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-red-400 mt-3 group-hover:gap-2 transition-all">
@@ -393,7 +393,7 @@ export default function NewsPage() {
             {/* Fuentes: transparencia sobre de dónde sale cada titular */}
             {sources.length > 0 && (
               <div className="mt-12 pt-8 border-t border-white/[0.06]">
-                <p className="text-[11px] font-bold tracking-[0.25em] uppercase text-zinc-600 mb-3" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
+                <p className="text-[11px] font-bold tracking-[0.25em] uppercase text-zinc-600 mb-3" style={{ fontFamily: 'var(--font-ui)' }}>
                   {t('news_sources_title')}
                 </p>
                 <div className="flex flex-wrap gap-2">

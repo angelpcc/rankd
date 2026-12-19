@@ -633,7 +633,7 @@ export default function FightersDirectoryPage() {
                             {fighter.gym && <span className="flex items-center gap-1 text-xs text-zinc-500 hidden sm:flex"><i className="ri-building-4-line"></i>{fighter.gym}</span>}
                           </div>
                         </div>
-                        <div className="hidden sm:flex items-center gap-3 flex-shrink-0" style={{ fontFamily: "'Bebas Neue', sans-serif" }}>
+                        <div className="hidden sm:flex items-center gap-3 flex-shrink-0" style={{ fontFamily: 'var(--font-display)' }}>
                           <div className="text-center"><p className="text-lg text-green-400 leading-none">{fighter.wins}</p><p className="text-[10px] text-zinc-500 mt-0.5">{t('fd_record_win')}</p></div>
                           <div className="text-center"><p className="text-lg text-red-400 leading-none">{fighter.losses}</p><p className="text-[10px] text-zinc-500 mt-0.5">{t('fd_record_loss')}</p></div>
                           <div className="text-center"><p className="text-lg text-orange-400 leading-none">{fighter.kos}</p><p className="text-[10px] text-zinc-500 mt-0.5">KO</p></div>

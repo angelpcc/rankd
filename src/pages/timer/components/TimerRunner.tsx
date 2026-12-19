@@ -129,7 +129,7 @@ export default function TimerRunner({ config, muted, onToggleMute, onExit, onSav
           <div key={`lbl-${phaseKey}`} className="text-center mb-3 tm-phase-in">
             <span className="inline-flex items-center gap-2 rounded-full font-bold uppercase"
               style={{
-                fontFamily: "'Barlow Condensed', sans-serif",
+                fontFamily: 'var(--font-ui)',
                 letterSpacing: '0.26em', fontSize: 'clamp(17px,4.6vw,26px)',
                 padding: '6px 20px 5px',
                 color: '#fff',
@@ -159,12 +159,12 @@ export default function TimerRunner({ config, muted, onToggleMute, onExit, onSav
             </svg>
             <div className="text-center">
               <p className={`tabular-nums ${finalCountdown ? 'tm-tick' : ''}`}
-                style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(72px,20vw,120px)', lineHeight: 1, color: finalCountdown ? phase.color : '#fff', letterSpacing: 2, transition: 'color 0.3s', textShadow: finalCountdown ? `0 0 40px ${phase.color}` : 'none' }}>
+                style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(72px,20vw,120px)', lineHeight: 1, color: finalCountdown ? phase.color : '#fff', letterSpacing: 2, transition: 'color 0.3s', textShadow: finalCountdown ? `0 0 40px ${phase.color}` : 'none' }}>
                 {fmt(state.segRemaining)}
               </p>
               {/* "Asalto 1 de 3" en zinc-500 era casi invisible sobre el
                   fondo oscuro. Sube a zinc-300 y a mayúsculas espaciadas. */}
-              <p className="text-zinc-300 uppercase" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 'clamp(13px,3.4vw,16px)', letterSpacing: '0.12em' }}>
+              <p className="text-zinc-300 uppercase" style={{ fontFamily: 'var(--font-ui)', fontSize: 'clamp(13px,3.4vw,16px)', letterSpacing: '0.12em' }}>
                 {state.segType === 'prep' ? t('tm_get_ready') : t('tm_round_of', { n: displayRound, total: config.rounds })}
               </p>
             </div>
@@ -204,7 +204,7 @@ export default function TimerRunner({ config, muted, onToggleMute, onExit, onSav
                   style={{ color: state.segType === 'round' ? '#ff6b66' : '#a1a1aa' }}>
                   {state.segType === 'round' ? t('tm_combo_this_round') : t('tm_next_up')}
                 </p>
-                <p className="text-white font-bold leading-tight" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 'clamp(22px,6vw,36px)', letterSpacing: 0.3 }}>
+                <p className="text-white font-bold leading-tight" style={{ fontFamily: 'var(--font-ui)', fontSize: 'clamp(22px,6vw,36px)', letterSpacing: 0.3 }}>
                   {comboLabel}
                 </p>
               </div>
@@ -282,7 +282,7 @@ function DoneScreen({ config, totalBursts, saveState, onSave, onAgain, onExit }:
         ) : (
           <button onClick={onSave} disabled={saveState === 'saving'}
             className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white rounded-2xl py-3.5 cursor-pointer transition-colors disabled:opacity-60"
-            style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 19, letterSpacing: 1.5 }}>
+            style={{ fontFamily: 'var(--font-display)', fontSize: 19, letterSpacing: 1.5 }}>
             {saveState === 'saving'
               ? <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />{t('tm_saving')}</>
               : <><i className="ri-save-line text-xl"></i>{t('tm_save_diary')}</>}
@@ -304,7 +304,7 @@ function DoneScreen({ config, totalBursts, saveState, onSave, onAgain, onExit }:
 function Stat({ value, label, color = '#fff' }: { value: string; label: string; color?: string }) {
   return (
     <div className="rounded-2xl bg-white/[0.03] border border-white/10 px-2 py-4">
-      <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(22px,6vw,30px)', lineHeight: 1, color }}>{value}</p>
+      <p style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(22px,6vw,30px)', lineHeight: 1, color }}>{value}</p>
       <p className="text-[10px] text-zinc-500 uppercase tracking-wider mt-1">{label}</p>
     </div>
   );

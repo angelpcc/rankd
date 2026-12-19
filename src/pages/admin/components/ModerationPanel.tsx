@@ -90,7 +90,7 @@ export default function ModerationPanel({ showToast }: Props) {
     <div className="space-y-8 max-w-4xl">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
             MODERACIÓN DE <span className="rk-red-glow">CONTENIDO</span>
           </h1>
           <p className="text-zinc-400 text-sm mt-2">Aprueba lo que entra y retira lo que no debería estar publicado.</p>

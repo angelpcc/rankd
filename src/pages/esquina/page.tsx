@@ -22,7 +22,7 @@ export default function EsquinaPage() {
   const previewSessions = [
     { id: 'sparring', icon: 'ri-boxing-line', label: t('esl_ps_sparring'), time: '90 min', fire: 4, note: t('esl_ps_sparring_note') },
     { id: 'cardio', icon: 'ri-run-line', label: t('esl_ps_cardio'), time: '45 min', fire: 3, note: t('esl_ps_cardio_note') },
-    { id: 'strength', icon: 'ri-hammer-line', label: t('esl_ps_strength'), time: '60 min', fire: 4, note: t('esl_ps_strength_note') },
+    { id: 'strength', icon: 'ri-weight-line', label: t('esl_ps_strength'), time: '60 min', fire: 4, note: t('esl_ps_strength_note') },
     { id: 'technique', icon: 'ri-focus-3-line', label: t('esl_ps_technique'), time: '75 min', fire: 2, note: t('esl_ps_technique_note') },
   ];
 

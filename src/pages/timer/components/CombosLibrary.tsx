@@ -142,7 +142,7 @@ export default function CombosLibrary({
               {Array.from({ length: rounds }).map((_, i) => (
                 <button key={i} onClick={() => confirmRound(i)}
                   className="w-12 h-12 rounded-xl bg-white/5 border border-white/12 text-white font-bold hover:bg-red-600 hover:border-red-500 cursor-pointer transition-colors"
-                  style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 18 }}>
+                  style={{ fontFamily: 'var(--font-display)', fontSize: 18 }}>
                   {i + 1}
                 </button>
               ))}

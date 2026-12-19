@@ -149,7 +149,7 @@ export default function ActivityFeed() {
     <div className="space-y-6 max-w-4xl">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,5vw,44px)', letterSpacing: 1, lineHeight: 1 }}>
             ACTIVIDAD <span className="rk-red-glow">RECIENTE</span>
           </h1>
           <p className="text-zinc-400 text-sm mt-2">Todo lo que ha pasado en la plataforma, en una sola línea de tiempo.</p>
@@ -170,7 +170,7 @@ export default function ActivityFeed() {
         ].map((s) => (
           <div key={s.l} className="rk-card p-4" style={{ transform: 'none' }}>
             <i className={s.i} style={{ color: s.c }}></i>
-            <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, lineHeight: 1, color: s.c, marginTop: 8 }}>{s.v}</p>
+            <p style={{ fontFamily: 'var(--font-display)', fontSize: 32, lineHeight: 1, color: s.c, marginTop: 8 }}>{s.v}</p>
             <p className="text-[10px] text-zinc-500 mt-1 uppercase tracking-wider leading-tight">{s.l}</p>
           </div>
         ))}

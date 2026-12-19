@@ -109,22 +109,22 @@ export default function FighterCard({ profile, fighter }: Props) {
         <div className="rs-record">
           <div className="flex items-center justify-around">
             <div className="text-center">
-              <p style={{ fontFamily: "'Bebas Neue', sans-serif" }} className="text-xl text-green-400 leading-none">{fighter.wins}</p>
+              <p style={{ fontFamily: 'var(--font-display)' }} className="text-xl text-green-400 leading-none">{fighter.wins}</p>
               <p className="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold mt-1">{t('rec_wins')}</p>
             </div>
             <div className="w-px h-8 bg-white/10"></div>
             <div className="text-center">
-              <p style={{ fontFamily: "'Bebas Neue', sans-serif" }} className="text-xl text-red-400 leading-none">{fighter.losses}</p>
+              <p style={{ fontFamily: 'var(--font-display)' }} className="text-xl text-red-400 leading-none">{fighter.losses}</p>
               <p className="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold mt-1">{t('rec_losses')}</p>
             </div>
             <div className="w-px h-8 bg-white/10"></div>
             <div className="text-center">
-              <p style={{ fontFamily: "'Bebas Neue', sans-serif" }} className="text-xl text-yellow-400 leading-none">{fighter.draws}</p>
+              <p style={{ fontFamily: 'var(--font-display)' }} className="text-xl text-yellow-400 leading-none">{fighter.draws}</p>
               <p className="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold mt-1">{t('rec_draws')}</p>
             </div>
             <div className="w-px h-8 bg-white/10"></div>
             <div className="text-center">
-              <p style={{ fontFamily: "'Bebas Neue', sans-serif" }} className="text-xl text-orange-400 leading-none">{fighter.kos}</p>
+              <p style={{ fontFamily: 'var(--font-display)' }} className="text-xl text-orange-400 leading-none">{fighter.kos}</p>
               <p className="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold mt-1">{t('rec_kos')}</p>
             </div>
           </div>

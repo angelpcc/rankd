@@ -99,7 +99,7 @@ export default function RinconComboLibrary({
     return (
       <div className={`rounded-xl border px-3.5 py-3 flex items-center gap-3 transition-colors ${on ? 'bg-red-600/[0.10] border-red-500/40' : 'bg-white/[0.03] border-white/10'}`}>
         <div className="min-w-0 flex-1">
-          <p className="text-white truncate" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, letterSpacing: 1 }}>
+          <p className="text-white truncate" style={{ fontFamily: 'var(--font-display)', fontSize: 20, letterSpacing: 1 }}>
             {c.notation}
           </p>
           <p className="text-xs text-zinc-400 truncate">{comboSpeech(c, t)}</p>
@@ -210,7 +210,7 @@ export default function RinconComboLibrary({
               <p className="text-sm text-zinc-600 py-2">{t('tm_builder_empty')}</p>
             ) : (
               <>
-                <p className="text-white" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, letterSpacing: 2 }}>
+                <p className="text-white" style={{ fontFamily: 'var(--font-display)', fontSize: 26, letterSpacing: 2 }}>
                   {cTokens.join('-')}
                 </p>
                 <p className="text-xs text-zinc-400 mt-1">
@@ -225,7 +225,7 @@ export default function RinconComboLibrary({
             {padTokens.map((tok) => (
               <button key={tok} onClick={() => setCTokens((p) => [...p, tok])} style={{ minHeight: 52 }}
                 className="rounded-xl border border-white/12 bg-white/[0.04] hover:border-white/30 text-white cursor-pointer transition-colors flex flex-col items-center justify-center gap-0.5">
-                <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22 }}>{tok}</span>
+                <span style={{ fontFamily: 'var(--font-display)', fontSize: 22 }}>{tok}</span>
                 <span className="text-[10px] text-zinc-500">{t(tokenKey(tok), { defaultValue: '' })}</span>
               </button>
             ))}

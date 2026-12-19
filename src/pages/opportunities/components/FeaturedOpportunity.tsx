@@ -57,7 +57,7 @@ export default function FeaturedOpportunity({ opportunity: opp, publisher, isApp
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-red-400">{t('opp_featured')}</span>
           {d ? (
             <div className="flex items-baseline gap-2 sm:block">
-              <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(40px,9vw,64px)', lineHeight: 0.9, color: '#fff' }}>
+              <p style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(40px,9vw,64px)', lineHeight: 0.9, color: '#fff' }}>
                 {d.getDate()}
               </p>
               <p className="text-sm font-bold uppercase tracking-wider text-zinc-400">

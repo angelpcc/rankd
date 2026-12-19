@@ -161,7 +161,7 @@ export default function EventTickets({ event, isPast }: Props) {
               className={`w-full text-left rounded-xl border p-3.5 transition-all ${soldOut ? 'opacity-50 cursor-not-allowed border-white/[0.06] bg-white/[0.01]' : isSel ? 'border-red-500/50 bg-red-600/[0.08] cursor-pointer' : 'border-white/10 bg-white/[0.02] hover:border-white/25 cursor-pointer'}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-bold text-white">{t.name}</span>
-                <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20 }} className={t.price_cents === 0 ? 'text-green-400' : 'text-[#C9A84C]'}>{fmtPrice(t.price_cents)}</span>
+                <span style={{ fontFamily: 'var(--font-display)', fontSize: 20 }} className={t.price_cents === 0 ? 'text-green-400' : 'text-[#C9A84C]'}>{fmtPrice(t.price_cents)}</span>
               </div>
               {t.description && <p className="text-xs text-zinc-500 mt-1 leading-snug">{t.description}</p>}
               <div className="flex items-center gap-2 mt-2">
@@ -203,7 +203,7 @@ export default function EventTickets({ event, isPast }: Props) {
                 </div>
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-sm text-zinc-400">Total</span>
-                  <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 26 }} className="text-white">{fmtPrice(selected.price_cents * qty)}</span>
+                  <span style={{ fontFamily: 'var(--font-display)', fontSize: 26 }} className="text-white">{fmtPrice(selected.price_cents * qty)}</span>
                 </div>
                 {error && <p className="text-xs text-red-400">{error}</p>}
                 <button onClick={reserve} disabled={submitting} className="rk-btn rk-btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-60" style={{ fontSize: '0.95rem' }}>

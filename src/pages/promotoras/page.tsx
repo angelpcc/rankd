@@ -158,7 +158,7 @@ export default function PromotorasPage() {
                 return (
                   <button key={tile.value} onClick={() => setTypeFilter(active ? 'all' : tile.value)}
                     className={`group relative rounded-2xl border p-3.5 text-left transition-all cursor-pointer overflow-hidden ${active ? 'border-red-500/50 bg-red-600/[0.1]' : 'border-white/[0.08] bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.04]'}`}>
-                    <div className="absolute -right-2 -top-3 opacity-[0.06] group-hover:opacity-10 transition-opacity" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 58, lineHeight: 1 }}>{count}</div>
+                    <div className="absolute -right-2 -top-3 opacity-[0.06] group-hover:opacity-10 transition-opacity" style={{ fontFamily: 'var(--font-display)', fontSize: 58, lineHeight: 1 }}>{count}</div>
                     <i className={`${tile.icon} text-xl ${active ? 'text-red-400' : 'text-zinc-400 group-hover:text-white'} transition-colors`}></i>
                     <p className="text-sm font-bold text-white mt-2 leading-tight">{t(tile.labelKey)}</p>
                     <p className="text-[11px] text-zinc-500 mt-0.5">{count} · {t(tile.descKey)}</p>

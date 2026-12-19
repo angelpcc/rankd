@@ -414,7 +414,7 @@ export default function ReportPrintPage() {
       </article>
 
       <style>{`
-        .rk-plan-print { background: #f2f2f2; min-height: 100vh; color: #111; font-family: 'Barlow Condensed', system-ui, -apple-system, sans-serif; padding: 24px 12px 60px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .rk-plan-print { background: #f2f2f2; min-height: 100vh; color: #111; font-family: 'Inter', system-ui, -apple-system, sans-serif; padding: 24px 12px 60px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .rk-print-toolbar { max-width: 210mm; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
         .rk-print-back { background: transparent; border: none; color: #333; cursor: pointer; font-size: 14px; font-weight: 600; }
         .rk-print-period-selector { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
