@@ -1167,7 +1167,7 @@ function DayView({ supps, suppNames, date, locale, items, comp, logged, mode, un
             </button>
             {onPlanWeek && (
               <button type="button" onClick={onPlanWeek} className="rs-link">
-                {t('mc_pl_btn')}<i aria-hidden className="ri-arrow-right-line" />
+                {t('mc_ag_day_plan_week')}<i aria-hidden className="ri-arrow-right-line" />
               </button>
             )}
           </div>

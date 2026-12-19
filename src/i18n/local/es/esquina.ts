@@ -1853,6 +1853,7 @@ export default {
   mc_ag_day_empty_title: 'Día sin planificar',
   mc_ag_day_empty_desc: '¿Qué vas a entrenar?',
   mc_ag_day_plan_this: 'Planificar este día',
+  mc_ag_day_plan_week: 'Plan semanal',
   mc_ag_block_pending: 'Pendiente',
   mc_ag_block_done: 'Completado',
   mc_ag_add_item: 'Añadir al plan',

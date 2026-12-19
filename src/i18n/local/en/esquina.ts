@@ -1849,6 +1849,7 @@ export default {
   mc_ag_day_empty_title: 'Nothing planned',
   mc_ag_day_empty_desc: 'What will you train?',
   mc_ag_day_plan_this: 'Plan this day',
+  mc_ag_day_plan_week: 'Weekly plan',
   mc_ag_block_pending: 'Pending',
   mc_ag_block_done: 'Done',
   mc_ag_add_item: 'Add to plan',
