@@ -102,7 +102,7 @@ Nada de esto borra datos: las tablas y lo que hayan guardado los usuarios se que
 | # | Qué se quita | Por qué | Dónde queda | Estado |
 | --- | --- | --- | --- | --- |
 | Q1 | **Asesor** de la barra (Consulta, Plan y Sesión) | No funciona mientras esté en pausa y ocupa el sitio de algo útil | Aviso "disponible pronto" en Perfil. El código se conserva para cuando vuelva | Hecho. En Perfil pone "Asesor · Disponible pronto" |
-| Q2 | Pestaña **Foto** del plato | No funciona todavía | Se conserva el código | Pendiente |
+| Q2 | Pestaña **Foto** del plato | No funciona todavía | Se conserva el código | Hecho. El código sigue guardado |
 | Q3 | Pestaña **Guía** de nutrición | Texto largo que se lee una vez | Enlace al final del Diario | Pendiente |
 | Q4 | **Inicio** del panel del peleador | Contadores a cero y accesos repetidos | Perfil | Pendiente |
 | Q5 | Resumen intermedio de **Fuerza** y de **Nutrición** | Un escalón de más | Fusionados con la pantalla de trabajo | Pendiente |
