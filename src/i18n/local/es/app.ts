@@ -245,4 +245,24 @@ export default {
   // Fuerza
   ap_str_plan: 'Programar un entreno',
   ap_str_plan_hint: 'Elige el día en la Agenda',
+
+  // Planificar
+  ap_name: 'Nombre',
+  ap_pl_sub: 'Escribe, dicta o pega tu plan y te lo reparto por días.',
+  ap_pl_change: 'Cambiar',
+  ap_pl_review: '¿Está bien así?',
+  ap_pl_none: 'No he entendido el plan',
+  ap_pl_missing: 'Toca para completarlo',
+  ap_pl_confirm: 'Guardar en la agenda',
+  ap_pl_edit: 'Cambiar',
+  ap_pl_ready: 'Listo',
+  ap_pl_place: 'Poner en la agenda',
+  ap_pl_train_day: 'Entrenar ahora',
+  ap_pl_tpl_title: 'Entrenos que repites',
+  ap_pl_tpl_new: 'Nuevo entreno fijo',
+  ap_pl_tpl_hint: 'Guárdalo una vez y ponlo cada semana con un toque',
+  ap_pl_tpl_saved: 'Entreno guardado',
+  ap_pl_photo_hint: 'Guarda aquí su foto o PDF',
+  ap_pl_open_pdf: 'Abrir el PDF',
+  ap_pl_next_week: 'La siguiente',
 };

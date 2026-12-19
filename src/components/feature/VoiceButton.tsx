@@ -39,18 +39,18 @@ export default function VoiceButton({ onResult, compact, labelKey = 'mc_vo_dicta
     return (
       <div className={`inline-flex flex-col items-start gap-1 ${className}`}>
         <button type="button" onClick={stop}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-red-600 text-white text-sm font-bold cursor-pointer anim-pulse-glow">
-          <span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+          className="rk-nav-btn" style={{ background: 'var(--text)', color: 'var(--ink)' }}>
+          <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse"></span>
           {t('mc_vo_listening')} · {t('mc_vo_stop')}
         </button>
-        {interim && <span className="text-[11px] text-zinc-500 max-w-xs truncate italic">“{interim}”</span>}
+        {interim && <span className="text-sm text-zinc-500 max-w-xs truncate italic">“{interim}”</span>}
       </div>
     );
   }
 
   return (
     <button type="button" onClick={start} aria-label={t(labelKey)}
-      className={`inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.03] text-zinc-300 hover:text-white hover:border-white/25 transition-colors cursor-pointer ${compact ? 'w-9 h-9 justify-center' : 'px-3 py-2 text-sm font-semibold'} ${className}`}>
+      className={`${compact ? 'ap-icon' : 'rk-nav-btn'} ${className}`}>
       <i className="ri-mic-line text-base"></i>{!compact && t(labelKey)}
     </button>
   );

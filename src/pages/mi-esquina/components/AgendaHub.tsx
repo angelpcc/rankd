@@ -3,7 +3,6 @@ import type { Profile } from '@/lib/supabase';
 import { ScreenHead } from '@/components/app/ui';
 import WeeklyAgenda from './WeeklyAgenda';
 import PlanificarPanel from './PlanificarPanel';
-import TrainerPlanUpload from './TrainerPlanUpload';
 
 interface Props {
   profile: Profile;
@@ -26,14 +25,7 @@ export default function AgendaHub({ profile, showToast, mode, onLogged, tab, onT
   const { t } = useTranslation();
 
   if (tab === 'planificar' || tab === 'rutinas') {
-    return (
-      <>
-        <ScreenHead title={t('mc_ag_routines')} onBack={() => onTab('')} />
-        <PlanificarPanel profile={profile} showToast={showToast} onLogged={onLogged} />
-        {/* El plan que te pasa el entrenador (foto o mensaje), para tenerlo a mano. */}
-        <TrainerPlanUpload profile={profile} showToast={showToast} />
-      </>
-    );
+    return <PlanificarPanel profile={profile} showToast={showToast} onLogged={onLogged} onBack={() => onTab('')} />;
   }
 
   return (

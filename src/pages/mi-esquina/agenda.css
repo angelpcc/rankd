@@ -37,3 +37,7 @@
 
 .ag-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
 .ag-sets small { display: block; margin-top: 4px; text-align: center; font-size: 13px; color: var(--muted); }
+
+.ag-dows { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.ag-dows > button { min-height: var(--tap); border-radius: var(--r-chip); background: var(--raised); color: var(--body); font: 600 15px/1 var(--font-ui); cursor: pointer; }
+.ag-dows > button[aria-pressed='true'] { background: var(--text); color: var(--ink); }

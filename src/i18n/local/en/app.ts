@@ -235,4 +235,24 @@ export default {
   // Fuerza
   ap_str_plan: 'Plan a session',
   ap_str_plan_hint: 'Pick the day in the Calendar',
+
+  // Planning
+  ap_name: 'Name',
+  ap_pl_sub: 'Type, dictate or paste your plan and I will spread it over the week.',
+  ap_pl_change: 'Change',
+  ap_pl_review: 'Is this right?',
+  ap_pl_none: 'I could not read that plan',
+  ap_pl_missing: 'Tap to complete it',
+  ap_pl_confirm: 'Save to calendar',
+  ap_pl_edit: 'Change',
+  ap_pl_ready: 'Done',
+  ap_pl_place: 'Add to calendar',
+  ap_pl_train_day: 'Train now',
+  ap_pl_tpl_title: 'Sessions you repeat',
+  ap_pl_tpl_new: 'New regular session',
+  ap_pl_tpl_hint: 'Save it once and add it every week with one tap',
+  ap_pl_tpl_saved: 'Session saved',
+  ap_pl_photo_hint: 'Keep the photo or PDF here',
+  ap_pl_open_pdf: 'Open the PDF',
+  ap_pl_next_week: 'Next week',
 };

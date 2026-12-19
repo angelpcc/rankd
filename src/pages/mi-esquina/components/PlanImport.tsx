@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ACEPTA_DOCUMENTO, LADO_DOCUMENTO, MAX_ADJUNTO_BYTES, mbDe, prepararImagen, TIPO_PDF } from '@/lib/imageInput';
 import { useTranslation } from 'react-i18next';
 import type { Profile } from '@/lib/supabase';
 import VoiceButton from '@/components/feature/VoiceButton';
 import { ACTIVITY_KINDS } from '../lib/dayPlan';
 import {
-  detectPlanKind, PLAN_KIND_ICON, PLAN_KIND_LABEL,
+  detectPlanKind, PLAN_KIND_LABEL,
   type PlanGuess, type PlanKind,
 } from '../lib/planDetect';
 import { emptyRoutine, parseRoutineText, saveRoutine, type Routine } from '../lib/routines';
@@ -15,32 +15,6 @@ import { importProtocol, checkProtocolImportAvailable } from '@/services/protoco
 import PlanLanding from './PlanLanding';
 import { landProtocol, landRoutine, type DayAssignment } from '../lib/planLanding';
 
-// ════════════════════════════════════════════════════════════════
-// LA ÚNICA PUERTA PARA METER UN PLAN
-//
-// ── POR QUÉ ESTÁ AQUÍ Y NO EN FUERZA / ACTIVIDAD ──
-//
-// Importar estaba repartido: las rutinas se metían desde Fuerza, los
-// protocolos de cardio desde Actividad. Eso obligaba a saber ANTES de qué era
-// el documento y a entrar por la puerta correcta; y un documento con fuerza y
-// cardio dentro no tenía puerta buena. Además multiplicaba rincones: cada
-// sección con su pequeño importador repetido.
-//
-// Ahora es al revés: METER un plan se hace en un sitio (aquí), y USAR lo que ya
-// tienes sigue estando donde entrenas — la biblioteca de rutinas en Fuerza y la
-// de protocolos en Actividad. Meter y usar son dos tareas distintas y cada una
-// va donde tiene sentido.
-//
-// ── QUÉ HACE ──
-//
-// Pegas, dictas o escribes. `lib/planDetect.ts` decide de qué es. Si lo tiene
-// claro lo dice y lo importa; si duda, PREGUNTA en vez de adivinar — colar una
-// tabla de cinta en el historial de fuerza es peor que un clic de más.
-//
-// Y funciona sin IA: los lectores del navegador (`parseRoutineText`,
-// `parseProtocolText`) leen el mismo texto. Con clave configurada, la IA lo
-// hace mejor; sin ella, esto sigue funcionando entero.
-// ════════════════════════════════════════════════════════════════
 
 interface Props {
   profile: Profile;
@@ -51,23 +25,12 @@ interface Props {
   onWeekText?: (text: string) => void;
   /** Manda el texto a la planificación de comidas. */
   onMealsText?: (text: string) => void;
+  /** Lunes de la semana en la que se coloca lo importado, y el control para cambiarla. */
+  weekStart: Date;
+  weekSwitch: ReactNode;
 }
 
 const KINDS: PlanKind[] = ['routine', 'protocol', 'week', 'meals'];
-
-/**
- * Ejemplos de un toque.
- *
- * Cada uno es de un tipo distinto a propósito: enseñan de un vistazo que aquí
- * cabe todo —la semana, una rutina, una tabla de cardio— sin tener que leer un
- * párrafo explicándolo. Y al pulsarlos la detección se dispara sola, así que se
- * ve el mecanismo funcionando antes de escribir nada propio.
- */
-const EJEMPLOS: { icon: string; labelKey: string; textKey: string }[] = [
-  { icon: 'ri-calendar-todo-line', labelKey: 'mc_imp_ej_week',     textKey: 'mc_imp_ej_week_txt' },
-  { icon: 'ri-boxing-line',        labelKey: 'mc_imp_ej_routine',  textKey: 'mc_imp_ej_routine_txt' },
-  { icon: 'ri-timer-line',         labelKey: 'mc_imp_ej_protocol', textKey: 'mc_imp_ej_protocol_txt' },
-];
 
 /**
  * Prepara el archivo para mandarlo.
@@ -103,7 +66,8 @@ function nombreDesdeTexto(text: string, porDefecto: string): string {
   return limpia;
 }
 
-export default function PlanImport({ profile, showToast, onImported, onWeekText, onMealsText }: Props) {
+/** Pegar, dictar o subir un plan. Reconoce de qué es y, si duda, pregunta. */
+export default function PlanImport({ profile, showToast, onImported, onWeekText, onMealsText, weekStart, weekSwitch }: Props) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
   // Tipo elegido a mano. Mientras sea null manda lo que detecte el texto.
@@ -236,7 +200,7 @@ export default function PlanImport({ profile, showToast, onImported, onWeekText,
   const colocarRutina = async (a: DayAssignment[]) => {
     if (!porColocar || !('routine' in porColocar)) return;
     setSaving(true);
-    const r = await landRoutine(profile.id, porColocar.routine, porColocar.id, a);
+    const r = await landRoutine(profile.id, porColocar.routine, porColocar.id, a, weekStart);
     setSaving(false);
     if (r.error) { showToast(t('error_save'), 'error'); return; }
     showToast(t('mc_land_added', { n: r.added }));
@@ -248,7 +212,7 @@ export default function PlanImport({ profile, showToast, onImported, onWeekText,
   const colocarProtocolo = async (dows: number[]) => {
     if (!porColocar || !('protocol' in porColocar)) return;
     setSaving(true);
-    const r = await landProtocol(profile.id, porColocar.protocol, porColocar.id, dows);
+    const r = await landProtocol(profile.id, porColocar.protocol, porColocar.id, dows, weekStart);
     setSaving(false);
     if (r.error) { showToast(t('error_save'), 'error'); return; }
     showToast(t('mc_land_added', { n: r.added }));
@@ -266,6 +230,7 @@ export default function PlanImport({ profile, showToast, onImported, onWeekText,
         routine={'routine' in porColocar ? porColocar.routine : undefined}
         protocol={'protocol' in porColocar ? porColocar.protocol : undefined}
         saving={saving}
+        weekSwitch={weekSwitch}
         onConfirmRoutine={colocarRutina}
         onConfirmProtocol={colocarProtocolo}
         // Saltar no pierde lo importado: sigue guardado y se puede colocar
@@ -276,133 +241,58 @@ export default function PlanImport({ profile, showToast, onImported, onWeekText,
   }
 
   return (
-    <div className="rk-card" style={{ padding: 18 }}>
-      <div className="relative">
-        <textarea
-          value={text}
-          onChange={(e) => { setText(e.target.value); setForced(null); setActivityKind(null); setVerTodos(false); }}
-          aria-label={t('mc_imp_placeholder')}
-          placeholder={t('mc_imp_placeholder')}
-          rows={7}
-          className="w-full rounded-xl bg-white/[0.03] border border-white/10 text-sm text-white p-3 resize-y focus:outline-none focus:border-white/25"
-        />
-        <div className="mt-1 flex justify-end">
-          <VoiceButton onResult={(s) => setText((p) => (p ? `${p}\n${s}` : s))} />
-        </div>
+    <div className="space-y-3">
+      <textarea className="ap-input" style={{ padding: 14 }} rows={6} value={text} aria-label={t('mc_imp_placeholder')} placeholder={t('mc_imp_placeholder')}
+        onChange={(e) => { setText(e.target.value); setForced(null); setActivityKind(null); setVerTodos(false); }} />
+
+      <div className="flex flex-wrap items-center gap-2">
+        <VoiceButton onResult={(s) => setText((p) => (p ? `${p}\n${s}` : s))} />
+        {/* Un PDF o una foto solo los lee el Asesor: sin él, no se ofrecen. */}
+        {(aiRoutine || aiProtocol) && (
+          <>
+            <input ref={fileRef} type="file" accept={ACEPTA_DOCUMENTO} hidden
+              onChange={(e) => {
+                const f = e.target.files?.[0] || null;
+                if (f && f.size > MAX_ADJUNTO_BYTES) {
+                  showToast(t('mc_chat_file_too_big', { max: mbDe(MAX_ADJUNTO_BYTES), tam: mbDe(f.size) }), 'error');
+                  e.target.value = '';
+                  return;
+                }
+                setFile(f);
+              }} />
+            <button type="button" className="rk-nav-btn" onClick={() => fileRef.current?.click()}>{file ? file.name.slice(0, 28) : t('mc_imp_doc')}</button>
+            {file && <button type="button" className="ap-more" style={{ margin: 0 }} onClick={() => { setFile(null); if (fileRef.current) fileRef.current.value = ''; }}>{t('mc_imp_photo_clear')}</button>}
+          </>
+        )}
       </div>
 
-      {/* ── El documento: PDF o foto ──
-          Solo con IA: ni un PDF ni una imagen los lee el navegador solo. Se
-          enseña únicamente cuando hay clave, para no ofrecer un botón muerto.
-
-          El PDF va primero en el texto del botón a propósito: es lo que mejor
-          sale. En un PDF las columnas de la tabla llegan enteras; en una foto
-          hay que leerlas a ojo y se cruzan —"0-5 | 2 | 6,5" acababa con el 2 en
-          velocidad— que es justo el fallo que esto evita. */}
-      {(aiRoutine || aiProtocol) && (
-        <>
-          {/* El tamaño se mira AQUÍ, al elegirlo.
-
-              Esta es la puerta por la que entra una rutina en PDF, o sea el
-              sitio donde más fácil es pasarse, y era la única de las que
-              van a la IA sin ningún tope. Un PDF viaja entero y la
-              petición tiene un techo duro: dejarte elegir algo más grande
-              es dejarte empezar algo que no puede terminar. */}
-          <input ref={fileRef} type="file" accept={ACEPTA_DOCUMENTO} hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0] || null;
-              if (f && f.size > MAX_ADJUNTO_BYTES) {
-                showToast(t('mc_chat_file_too_big', { max: mbDe(MAX_ADJUNTO_BYTES), tam: mbDe(f.size) }), 'error');
-                e.target.value = '';
-                return;
-              }
-              setFile(f);
-            }} />
-          <button onClick={() => fileRef.current?.click()}
-            className="rk-nav-btn rk-press text-xs mt-2 inline-flex items-center gap-1.5"
-            style={{ padding: '0.5rem 1rem' }}>
-            <i className={file?.type === TIPO_PDF ? 'ri-file-pdf-line' : 'ri-attachment-2'} />
-            {file ? file.name.slice(0, 28) : t('mc_imp_doc')}
-          </button>
-          {file && (
-            <button onClick={() => { setFile(null); if (fileRef.current) fileRef.current.value = ''; }}
-              className="text-[11px] text-zinc-500 hover:text-zinc-300 ml-2 cursor-pointer underline">
-              {t('mc_imp_photo_clear')}
-            </button>
-          )}
-        </>
-      )}
-
-      {/* ── Qué se ha entendido ── */}
-      {(guess || file) && (
-        <div className="mt-3">
-          <p className="text-[11px] uppercase tracking-wider font-bold text-zinc-500 mb-1.5">
-            {preguntando ? t('mc_imp_ask') : t('mc_imp_detected')}
-          </p>
-
-          {/* Con dudas se ofrecen los cuatro; con la decisión clara, solo se
-              enseña cuál es, con la puerta abierta a cambiarla. */}
-          <div className="grid grid-cols-2 gap-1.5">
-            {(preguntando ? KINDS : [kind as PlanKind]).map((k) => (
-              <button key={k} onClick={() => setForced(k)}
-                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer text-left ${kind === k ? 'border-white/30 bg-white/[0.06]' : 'border-white/10 hover:border-white/20'}`}
-                style={{ minHeight: 44 }}>
-                <i className={PLAN_KIND_ICON[k]} style={{ color: 'var(--accent)' }} />
-                <span className="text-white">{t(PLAN_KIND_LABEL[k])}</span>
-              </button>
-            ))}
+      {/* Con dudas se pregunta; con la decisión clara se dice cuál es y se puede cambiar. */}
+      {preguntando && (
+        <div>
+          <p className="ap-legend">{t('mc_imp_ask')}</p>
+          <div className="ap-chips">
+            {KINDS.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setForced(k); setVerTodos(false); }}>{t(PLAN_KIND_LABEL[k])}</button>)}
           </div>
-
-          {!preguntando && (
-            <button onClick={() => setVerTodos(true)}
-              className="text-[11px] text-zinc-500 hover:text-zinc-300 mt-2 cursor-pointer underline">
-              {t('mc_imp_change')}
-            </button>
-          )}
-
-          {guess && guess.signals.length > 0 && (
-            <p className="text-[11px] text-zinc-600 mt-2">{guess.signals.join(' · ')}</p>
-          )}
         </div>
       )}
+      {!preguntando && kind && (
+        <p className="ap-sub flex items-center justify-between gap-3">
+          <span>{t('mc_imp_detected')}: <strong style={{ color: 'var(--text)' }}>{t(PLAN_KIND_LABEL[kind])}</strong></span>
+          <button type="button" className="ap-more" style={{ margin: 0 }} onClick={() => setVerTodos(true)}>{t('ap_pl_change')}</button>
+        </p>
+      )}
 
-      {/* ── Falta un dato: se pregunta, no se inventa ──
-          Sin saber si es cinta, bici o remo no se puede leer la tabla: las
-          columnas significan cosas distintas en cada una. */}
+      {/* Sin saber la actividad no se puede leer la tabla: las columnas cambian. */}
       {faltaActividad && (
-        <div className="mt-3">
-          <p className="text-[11px] uppercase tracking-wider font-bold text-zinc-500 mb-1.5">
-            {t('mc_imp_which_activity')}
-          </p>
-          <div className="grid grid-cols-3 gap-1.5">
-            {ACTIVITY_KINDS.filter((a) => a.value !== 'otro').map((a) => (
-              <button key={a.value} onClick={() => setActivityKind(a.value)}
-                className="flex items-center gap-1.5 px-2 py-2 rounded-xl border border-white/10 hover:border-white/25 text-[11px] font-semibold text-white cursor-pointer"
-                style={{ minHeight: 40 }}>
-                <i className={a.icon} style={{ color: a.hex }} />{t(a.labelKey)}
-              </button>
-            ))}
+        <div>
+          <p className="ap-legend">{t('mc_imp_which_activity')}</p>
+          <div className="ap-chips">
+            {ACTIVITY_KINDS.filter((a) => a.value !== 'otro').map((a) => <button key={a.value} type="button" onClick={() => setActivityKind(a.value)}>{t(a.labelKey)}</button>)}
           </div>
         </div>
       )}
 
-      <button
-        onClick={importar}
-        disabled={saving || !kind || faltaActividad}
-        className="rk-btn rk-btn-primary w-full flex items-center justify-center gap-2 mt-4 disabled:opacity-50"
-        style={{ minHeight: 48 }}>
-        {saving
-          ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-          : kind === 'week' || kind === 'meals'
-            ? <><i className="ri-calendar-check-line" /> {t('mc_imp_go_week')}</>
-            : <><i className="ri-download-2-line" /> {t('mc_imp_go')}</>}
-      </button>
-
-      {/* Sin clave de IA sigue funcionando: conviene decirlo, porque si no
-          parece que la pantalla está a medias. */}
-      {!aiRoutine && !aiProtocol && (
-        <p className="text-[11px] text-zinc-600 mt-2 text-center">{t('mc_imp_no_ai')}</p>
-      )}
+      <button type="button" className="rk-cta w-full" onClick={importar} disabled={saving || !kind || faltaActividad}>{saving ? t('mc_saving') : t('ap_ag_next')}</button>
     </div>
   );
 }

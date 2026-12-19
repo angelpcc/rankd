@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
-import { SkeletonBox } from '@/components/base/Skeleton';
 import { useTranslation } from 'react-i18next';
 import { supabase, Profile } from '@/lib/supabase';
 import { isMissingTable } from '@/lib/dbState';
+import BottomSheet from '@/components/base/BottomSheet';
+import { Item } from '@/components/app/ui';
 
 interface Props {
   profile: Profile;
@@ -22,12 +23,7 @@ const BUCKET = 'fighter-docs';
 const ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf';
 const MAX_BYTES = 10 * 1024 * 1024;
 
-/**
- * "Sube la foto de tu plan real": el peleador guarda la foto del papel o
- * mensaje que le dio su entrenador, para tenerla a mano en el gimnasio. Es
- * SOLO almacenamiento — nada la interpreta todavía (eso llega después, con
- * la clave de IA activa). Vive en Agenda › Plan, junto a lo que toca hacer.
- */
+/** El papel o mensaje del entrenador, guardado para tenerlo a mano en el gimnasio. */
 export default function TrainerPlanUpload({ profile, showToast }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'en' ? 'en-GB' : 'es-ES';
@@ -35,12 +31,12 @@ export default function TrainerPlanUpload({ profile, showToast }: Props) {
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
-  const [showForm, setShowForm] = useState(false);
+  const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
 
   const signUrls = useCallback(async (rows: PlanPhoto[]) => {
     const paths = rows.map((r) => r.file_path);
@@ -98,119 +94,59 @@ export default function TrainerPlanUpload({ profile, showToast }: Props) {
     const row = data as PlanPhoto;
     setPhotos((prev) => [row, ...prev]);
     signUrls([row]);
-    setShowForm(false);
     resetForm();
     showToast(t('mc_tp_saved'));
   };
 
   const remove = async (photo: PlanPhoto) => {
+    if (!window.confirm(t('mc_tp_delete_confirm'))) return;
     const { error } = await supabase.from('trainer_plan_photos').delete().eq('id', photo.id);
     if (error) { showToast(t('mc_tp_delete_fail'), 'error'); return; }
     await supabase.storage.from(BUCKET).remove([photo.file_path]);
     setPhotos((prev) => prev.filter((p) => p.id !== photo.id));
-    setConfirmDelete(null);
+    setPicked(null);
     showToast(t('mc_tp_deleted'));
   };
 
-  if (loading) {
-    // Esqueleto en vez de spinner dorado: el oro no es color de carga.
-    return <div className="py-2"><SkeletonBox height={64} radius={16} /></div>;
-  }
-  if (unavailable) return null;
+  if (loading || unavailable) return null;
+
+  const close = () => { setOpen(false); setPicked(null); resetForm(); };
+  const shown = photos.find((p) => p.id === picked);
+  const day = (p: PlanPhoto) => new Date(p.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+  const isPdf = (p: PlanPhoto) => p.file_path.toLowerCase().endsWith('.pdf');
 
   return (
-    <div className="rk-card" style={{ padding: '18px 20px', transform: 'none' }}>
-      <div className="flex items-center justify-between gap-3 flex-wrap mb-1">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#C9A84C]/10 border border-[#C9A84C]/25 text-[#C9A84C] flex-shrink-0">
-            <i className="ri-image-2-line"></i>
-          </div>
-          <div>
-            <h3 className="text-sm font-bold text-white">{t('mc_tp_title')}</h3>
-            <p className="text-xs text-zinc-500">{t('mc_tp_sub')}</p>
-          </div>
-        </div>
-        {!showForm && (
-          <button onClick={() => { resetForm(); setShowForm(true); }}
-            className="rk-btn rk-btn-ghost flex items-center gap-1.5 flex-shrink-0" style={{ fontSize: '0.78rem', padding: '0.55rem 1rem' }}>
-            <i className="ri-camera-line"></i>{t('mc_tp_add')}
-          </button>
-        )}
-      </div>
+    <div className="ap-list mt-4">
+      <Item icon="ri-image-line" label={t('mc_tp_title')} hint={t('ap_pl_photo_hint')} value={photos.length || undefined} onClick={() => setOpen(true)} />
 
-      {showForm && (
-        <div className="mt-4 pt-4 border-t border-white/[0.06] space-y-3">
-          <label className={`flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-6 cursor-pointer transition-colors ${file ? 'border-green-500/40 bg-green-500/5' : 'border-white/15 bg-white/[0.02] hover:border-white/30'}`}>
-            {preview ? (
-              <img src={preview} alt="" className="max-h-40 rounded-lg object-contain" />
-            ) : file ? (
-              <><i className="ri-file-text-line text-2xl text-green-400"></i><span className="text-xs text-zinc-300">{file.name}</span></>
-            ) : (
-              <><i className="ri-camera-line text-2xl text-zinc-500"></i><span className="text-xs text-zinc-400">{t('mc_tp_pick_hint')}</span></>
-            )}
-            <input type="file" accept={ACCEPT} className="hidden" onChange={(e) => onPickFile(e.target.files?.[0] || null)} />
+      <BottomSheet open={open && !shown} onClose={close} title={t('mc_tp_title')}
+        footer={file && <button type="button" className="rk-cta w-full" disabled={saving} onClick={upload}>{saving ? t('mc_saving') : t('mc_save')}</button>}>
+        <div className="space-y-4">
+          <label className="rk-nav-btn w-full" style={{ minHeight: preview ? 0 : 88, padding: preview ? 8 : undefined, cursor: 'pointer' }}>
+            {preview ? <img src={preview} alt="" className="max-h-56 rounded-lg object-contain" /> : <><i aria-hidden className="ri-camera-line" style={{ fontSize: 22 }} />{file ? file.name : t('mc_tp_pick_hint')}</>}
+            <input type="file" accept={ACCEPT} className="sr-only" onChange={(e) => onPickFile(e.target.files?.[0] || null)} />
           </label>
-
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={500}
-            placeholder={t('mc_tp_notes_ph')}
-            className="w-full bg-white/[0.04] border border-white/10 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#C9A84C] resize-none" />
-
-          <div className="flex gap-2">
-            <button onClick={() => { setShowForm(false); resetForm(); }}
-              className="py-2.5 px-4 rounded-xl border border-zinc-700 text-zinc-400 text-xs hover:border-zinc-500 transition-colors cursor-pointer">
-              {t('mc_tp_cancel')}
-            </button>
-            <button onClick={upload} disabled={!file || saving}
-              className="flex-1 rk-btn rk-btn-primary disabled:opacity-50" style={{ fontSize: '0.85rem' }}>
-              {saving ? t('mc_tp_saving') : t('mc_tp_save')}
-            </button>
-          </div>
+          {file && <input className="ap-input" value={notes} maxLength={500} placeholder={t('mc_tp_notes_ph')} aria-label={t('mc_tp_notes_ph')} onChange={(e) => setNotes(e.target.value)} />}
+          {!file && photos.length > 0 && (
+            <div className="grid grid-cols-3 gap-2">
+              {photos.map((p) => (
+                <button key={p.id} type="button" aria-label={day(p)} onClick={() => setPicked(p.id)} className="aspect-square grid place-items-center overflow-hidden" style={{ borderRadius: 'var(--r-chip)', background: 'var(--raised)' }}>
+                  {!isPdf(p) && urls[p.file_path] ? <img src={urls[p.file_path]} alt="" loading="lazy" className="w-full h-full object-cover" /> : <i aria-hidden className="ri-file-text-line" style={{ fontSize: 28, color: 'var(--body)' }} />}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-      )}
+      </BottomSheet>
 
-      {photos.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
-          {photos.map((p) => {
-            const url = urls[p.file_path];
-            const isPdf = p.file_path.toLowerCase().endsWith('.pdf');
-            const dateNice = new Date(p.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
-            return (
-              <div key={p.id} className="relative group rounded-xl overflow-hidden border border-white/10 bg-white/[0.02]">
-                <a href={url} target="_blank" rel="noopener noreferrer" className="block aspect-square bg-black/30 flex items-center justify-center">
-                  {isPdf ? (
-                    <i className="ri-file-pdf-2-line text-3xl text-red-400"></i>
-                  ) : url ? (
-                    <img src={url} alt="" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-5 h-5 border-2 border-zinc-600 border-t-transparent rounded-full animate-spin"></div>
-                  )}
-                </a>
-                <div className="p-2">
-                  <p className="text-[10px] text-zinc-500">{dateNice}</p>
-                  {p.notes && <p className="text-[11px] text-zinc-300 mt-0.5 line-clamp-2">{p.notes}</p>}
-                </div>
-                {confirmDelete === p.id ? (
-                  <div className="absolute inset-0 bg-black/85 flex flex-col items-center justify-center gap-2 p-2">
-                    <p className="text-[10px] text-zinc-300 text-center">{t('mc_tp_delete_confirm')}</p>
-                    <div className="flex gap-1.5">
-                      <button onClick={() => remove(p)} className="text-[10px] font-bold text-red-300 bg-red-600/20 border border-red-500/40 rounded-lg px-2.5 py-1 cursor-pointer">{t('mc_tp_delete_yes')}</button>
-                      <button onClick={() => setConfirmDelete(null)} className="text-[10px] text-zinc-400 px-2 py-1 cursor-pointer">{t('mc_tp_cancel')}</button>
-                    </div>
-                  </div>
-                ) : (
-                  <button onClick={() => setConfirmDelete(p.id)} aria-label={t('mc_tp_delete')}
-                    className="absolute top-1.5 right-1.5 w-6 h-6 flex items-center justify-center rounded-full bg-black/60 text-zinc-300 hover:text-red-400 cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity">
-                    <i className="ri-close-line text-sm"></i>
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {photos.length === 0 && !showForm && (
-        <p className="text-xs text-zinc-600 mt-3">{t('mc_tp_empty')}</p>
+      {shown && (
+        <BottomSheet open onClose={close} onBack={() => setPicked(null)} title={day(shown)}
+          footer={<button type="button" className="rk-nav-btn w-full" onClick={() => remove(shown)}>{t('ap_delete')}</button>}>
+          {shown.notes && <p className="mb-3" style={{ fontSize: 16 }}>{shown.notes}</p>}
+          {isPdf(shown)
+            ? <a className="rk-nav-btn w-full" href={urls[shown.file_path]} target="_blank" rel="noopener noreferrer">{t('ap_pl_open_pdf')}</a>
+            : <img src={urls[shown.file_path]} alt={shown.notes || ''} className="w-full" style={{ borderRadius: 'var(--r-chip)' }} />}
+        </BottomSheet>
       )}
     </div>
   );
