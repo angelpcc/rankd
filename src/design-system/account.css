@@ -1,0 +1,128 @@
+/* Paneles privados y fichas de directorio */
+.rs-account, .rs-event { background: var(--rs-ink); color: var(--rs-white); --t-3: var(--rs-muted); }
+.rs-account > nav, .rs-account aside { background-color: var(--rs-panel); }
+.rs-account main { min-width: 0; }
+.rs-account .rk-side-icon { color: var(--rs-muted) !important; background: transparent !important; }
+.rs-account .rk-side-item[aria-current] { background: var(--rs-raised); }
+.rs-account [aria-current] .rk-side-icon { color: var(--rs-highlight) !important; }
+.rs-account .rk-card, .rs-account .card-primary { border-radius: var(--rs-radius); background: var(--rs-panel); box-shadow: none; }
+.rs-account :is(input:not([type=checkbox],[type=radio]),select,textarea) { font-size: 16px; }
+.rs-account :is(.text-zinc-500,.text-zinc-600), .rs-event .text-zinc-500 { color: var(--rs-muted); }
+.rs-account .rk-cta { box-shadow: none; background: var(--rs-red); border-radius: 8px; }
+.rs-account-hero, .rs-overview > .card-primary, .rs-bio {
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--rs-radius);
+  background: var(--rs-panel);
+}
+.rs-overview > .card-primary > :is(.rk-glow-red, .pointer-events-none), .rs-overview > .card-primary::before { display: none; }
+.rs-overview > .card-primary .rs-editorial-art { z-index: -1; }
+.rs-overview .rs-editorial-art, .rs-account-hero .rs-editorial-art { width: 55%; opacity: .73; }
+.rs-overview :is(.rs-account-hero,.card-primary) h1, .rs-account-hero h1 {
+  font: 400 clamp(36px,4vw,55px)/1 var(--rs-display) !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  max-width: 21ch;
+}
+.rs-account-hero .rk-eyebrow, .rs-overview .card-primary .rk-eyebrow { color: var(--rs-body); letter-spacing: .12em; font-size: 13px; }
+.rs-overview :is(.rs-account-hero,.card-primary) .animate-pulse { animation: none; }
+.rs-overview .card-primary .hidden.items-end { padding: 14px; background: var(--rs-ink); border: 0; border-radius: 8px; }
+.rs-metrics { overflow: hidden; gap: 1px; border: 1px solid var(--rs-rule); border-radius: var(--rs-radius); background: var(--rs-rule); }
+.rs-account .rs-metrics > .rk-card { position: relative; border: 0; border-radius: 0; padding: 18px !important; }
+.rs-account .rs-metrics > .rk-card:hover { background: var(--rs-raised); transform: none; }
+.rs-account .rs-metrics > .rk-card > div:first-child {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: none;
+}
+.rs-metrics .rk-card p { margin: 0; }
+.rs-metrics .rk-card p:first-of-type { font-size: 36px !important; font-variant-numeric: tabular-nums; }
+.rs-metrics .rk-card p:last-of-type { font: 600 13px/1.3 var(--rs-label); color: var(--rs-body); margin-top: 6px; }
+.rs-gym-greeting { padding: clamp(20px,3vw,34px); }
+.rs-gym-greeting p { max-width: 66%; color: var(--rs-body); }
+.rs-gym-greeting .rk-red-glow { text-shadow: none; color: var(--rs-highlight); }
+.rs-bio { padding-top: calc(60px + env(safe-area-inset-top,0px)); border-radius: 0; }
+.rs-bio > .rs-editorial-art { top: 60px; opacity: .5; }
+.rs-bio h1 { font: 400 clamp(38px, 5vw, 72px)/1 var(--rs-display) !important; margin: 6px 0; overflow-wrap: anywhere; }
+.rs-bio button, .rs-bio a { min-height: 40px; }
+.rs-athlete { padding-top: 0; }
+.rs-athlete .rs-editorial-art { top: 0; width: 55%; opacity: .66; }
+.rs-athlete [class*="text-white/3"] { color: var(--rs-muted); }
+.rs-record > div { background-color: var(--rs-ink); font-variant-numeric: tabular-nums; }
+.rs-product-art:has(> div:only-child), .rs-product-art:has(.ri-shopping-bag-3-line) { height: 96px; }
+.rs-products > * { min-width: 0; }
+.rs-products h3 { line-height: 1.4; }
+.rs-event .rk-h1 { font-family: var(--rs-display); font-weight: 400; }
+.rs-event .rk-card { box-shadow: none; background: var(--rs-panel); }
+@media (max-width: 767px) {
+  .rs-account main:not(.rk-section-in) { padding-top: 18px; }
+  .rs-account .rs-editorial-art { width: 72%; opacity: .38; }
+  .rs-overview :is(.rs-account-hero,.card-primary) h1 { font-size: 31px !important; }
+  .rs-overview :is(.rs-account-hero,.card-primary) .w-20 { width: 58px; height: 66px; border-radius: 9px; }
+  .rs-overview :is(.rs-account-hero,.card-primary) .gap-4 { gap: 12px; }
+  .rs-metrics .rk-card p:first-of-type { font-size: 31px !important; }
+  .rs-bio .rs-editorial-art { width: 75%; opacity: .32; }
+  .rs-athlete .rs-editorial-art { height: 260px; mask-image: linear-gradient(0deg,transparent,black 44%); opacity: .62; }
+  .rs-athlete .rs-editorial-art img { object-position: 50% 12%; }
+  .rs-record { display: grid; grid-auto-rows: auto; grid-auto-flow: column; }
+  .rs-record > div { padding: 10px 4px; margin: 0; }
+  .rs-record > div p:last-child { font: 600 11px/1 var(--rs-label); letter-spacing: .02em; }
+}
+
+/* Mensajes */
+.rs-messages { height: clamp(370px,calc(100dvh - 180px),880px); border: 1px solid var(--rs-rule); border-radius: var(--rs-radius); background: var(--rs-panel); }
+.rs-messages .rs-title { font-size: 34px; }
+.rs-messages [aria-current=true] { border-left: 3px solid var(--rs-red); background: var(--rs-raised); }
+.rs-messages .rs-empty-messages p, .rs-pick-dialog p { line-height: 1.5; font-size: 14px; }
+.rs-messages .rs-empty-messages > div, .rs-pick-dialog > div {
+  background: transparent;
+  color: var(--rs-highlight);
+  border: 1px solid var(--rs-rule);
+  border-radius: var(--rs-radius);
+}
+.rs-pick-dialog { background: var(--rs-ink); }
+.rs-pick-dialog h3 { font: 400 30px/1.1 var(--rs-display); color: var(--rs-white); }
+.rs-thread { background: var(--rs-ink); }
+.rs-thread > :first-child { background: var(--rs-panel); }
+.rs-outgoing { background: color-mix(in srgb,var(--rs-red) 70%,var(--rs-ink)); }
+.rs-thread .break-words { overflow-wrap: anywhere; white-space: pre-wrap; }
+.rs-write { background: var(--rs-panel); border: 1px solid var(--rs-rule); }
+.rs-write:focus-within { border-color: var(--rs-highlight); }
+.rs-write button { width: 42px; height: 42px; }
+.rs-write button:enabled { background: var(--rs-red); }
+@media (max-width: 767px) {
+  .rs-messages { height: max(360px,calc(100dvh - 230px)); }
+  .rs-thread > :first-child { padding: 10px 14px; }
+  .rs-thread > :last-child { padding: 10px; }
+}
+.rs-account .rk-nav-tab > .truncate {
+  display: block;
+  white-space: normal;
+  font: 600 12px/1.05 var(--rs-label);
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+}
+.rs-account .rk-nav-tab-dot { box-shadow: none !important; }
+.rs-account .rk-nav-tab[aria-current] { background: var(--rs-raised) !important; color: var(--rs-white); }
+.rs-account .rk-nav-tab[aria-current] > i { color: var(--rs-highlight); }
+.rs-account main .rs-metrics .rk-card > div:first-child i { color: var(--rs-muted); }
+.rs-account main .rs-metrics .rk-card > p:first-of-type { color: var(--rs-white) !important; }
+.rs-account main .rs-metrics .rk-card:hover > div:first-child i { color: var(--rs-highlight); }
+.rs-account .rs-gym-greeting .rk-eyebrow { overflow-wrap: anywhere; }
+.rs-account .rs-account-hero .rs-editorial-art[data-subject=evento] img { object-position: 50% 100%; }
+@media (max-width: 1023px) {
+  .rs-account main.pt-24 { padding-top: 68px; }
+  .rs-account .rs-metrics .rk-card > div:first-child { top: 16px; }
+}
+.rs-overview .grid-cols-4 > div { min-width: 0; padding-inline: 3px; }
+.rs-overview .grid-cols-4 > div > p:last-child { font: 600 12px/1.1 var(--rs-label); letter-spacing: .03em; overflow-wrap: anywhere; }
+.rs-product-art:has(> img) { background: var(--rs-raised); }
+@media (max-width: 640px) {
+  .rs-overview .card-primary .rs-editorial-art { opacity: .31; }
+}

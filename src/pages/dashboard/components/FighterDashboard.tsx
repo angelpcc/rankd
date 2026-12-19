@@ -1,3 +1,5 @@
+import EditorialArt from '@/design-system/EditorialArt';
+import '@/design-system/account.css';
 import { useState, useEffect, useCallback } from 'react';
 import { SkeletonDashboard } from '@/components/base/Skeleton';
 import { useNavigate, Link } from 'react-router-dom';
@@ -280,7 +282,7 @@ export default function FighterDashboard({ profile }: Props) {
   const tabs = allTabs.filter((tab) => !isHobby || !['opportunities', 'verification', 'videos', 'achievements'].includes(tab.id));
 
   return (
-    <div className="min-h-screen text-white rk-screen-bg">
+    <div className="min-h-screen text-white rk-screen-bg ringside rs-account">
       <DashboardNav profile={profile} />
       {toast && (
         <div className={`fixed bottom-20 lg:bottom-6 right-6 z-50 text-white text-sm px-5 py-3 rounded-xl flex items-center gap-2 ${toast.type === 'error' ? 'bg-red-600' : 'bg-green-600'}`}>
@@ -372,7 +374,7 @@ export default function FighterDashboard({ profile }: Props) {
 
           {/* ══ OVERVIEW ══ */}
           {activeTab === 'overview' && (
-            <div className="space-y-6 max-w-4xl xl:max-w-[1120px]">
+            <div className="rs-overview space-y-5 max-w-4xl xl:max-w-[1120px]">
               {/* Hero: lo primero que se ve al entrar. Foto grande, nombre y los
                   datos de un vistazo (disciplina, categoría, récord) sobre un
                   fondo cinematográfico con brillo rojo. Card primaria: 1 por
@@ -383,6 +385,7 @@ export default function FighterDashboard({ profile }: Props) {
                 <div className="rk-glow-red" style={{ width: 340, height: 340, top: -160, right: -80, borderRadius: '50%' }} />
                 <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(225,6,0,0.10) 0%, transparent 42%)' }} />
                 <div className="relative flex items-center gap-4 sm:gap-5 p-5 sm:p-7">
+                  <EditorialArt subject="saco" />
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="" className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover object-top border-2 border-red-500/40 flex-shrink-0" style={{ boxShadow: '0 10px 40px rgba(225,6,0,0.28)' }} />
                   ) : (
@@ -462,7 +465,7 @@ export default function FighterDashboard({ profile }: Props) {
               {!isHobby && <ProfileCompletionBanner completion={completion} onComplete={() => setActiveTab('profile')} userType="fighter" />}
 
               {/* KPIs */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="rs-metrics grid grid-cols-2 lg:grid-cols-4">
                 {[
                   { label: 'Visitas a tu perfil', value: fighter?.profile_views ?? 0, icon: 'ri-eye-line', color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20', action: () => { if (fighter && isPublic) window.open(`/fighter/${fighter.id}`, '_blank'); } },
                   ...(!isHobby ? [{ label: 'Postulaciones enviadas', value: applicationsCount, icon: 'ri-send-plane-line', color: 'text-orange-400', bg: 'bg-orange-500/10 border-orange-500/20', action: () => setActiveTab('opportunities') }] : []),
