@@ -31,12 +31,12 @@ export default function MessagesPanel({ currentUserId }: Props) {
   };
 
   return (
-    <div className="flex h-[calc(100vh-10rem)] min-h-[500px] bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+    <div className="rs-messages flex overflow-hidden">
       {/* Sidebar — inbox */}
       <div className={`w-full lg:w-80 flex-shrink-0 border-r border-zinc-800 flex flex-col ${mobileView === 'chat' ? 'hidden lg:flex' : 'flex'}`}>
         {/* Inbox header */}
         <div className="px-5 py-4 border-b border-zinc-800 flex-shrink-0">
-          <h2 className="text-base font-bold text-white">{t('msg_title')}</h2>
+          <h2 className="rs-title">{t('msg_title')}</h2>
           <p className="text-xs text-zinc-500 mt-0.5">{t('msg_conversations', { count: conversations.length })}</p>
         </div>
 
@@ -76,7 +76,7 @@ export default function MessagesPanel({ currentUserId }: Props) {
             />
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center h-full text-center px-8">
+          <div className="rs-pick-dialog flex flex-col items-center justify-center h-full text-center px-8">
             <div className="w-20 h-20 flex items-center justify-center rounded-3xl bg-zinc-800 text-zinc-600 mb-5">
               <i className="ri-message-3-line text-4xl"></i>
             </div>
