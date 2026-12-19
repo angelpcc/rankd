@@ -1,6 +1,6 @@
 import './resumen.css';
 import './training.css';
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
@@ -8,7 +8,7 @@ import { isMissingTable } from '@/lib/dbState';
 import { todayISO } from '@/lib/opportunityDate';
 import { useAuth } from '@/hooks/useAuth';
 import { useSEO } from '@/hooks/useSEO';
-import AppShell, { ShellLoading } from '@/components/app/AppShell';
+import AppShell from '@/components/app/AppShell';
 import { LOGGED_EVENT, OPEN_LOG_EVENT } from '@/components/app/AppBars';
 import { TRACK, panelTab, rememberTrack, type TrackId } from '@/components/app/nav';
 import { showToast } from '@/components/app/toast';
@@ -32,8 +32,6 @@ import FighterTraining from './components/FighterTraining';
 import NutritionHub from './components/NutritionHub';
 import RingHub from './components/RingHub';
 
-const ShareProgress = lazy(() => import('./components/ShareProgress'));
-
 // ════════════════════════════════════════════════════════════════
 // Mi Esquina: Hoy, Agenda y Progreso.
 //
@@ -46,7 +44,7 @@ const ShareProgress = lazy(() => import('./components/ShareProgress'));
 //   kind  tipo de actividad ya elegido
 // ════════════════════════════════════════════════════════════════
 
-type Section = 'hoy' | 'agenda' | 'compartir' | TrackId;
+type Section = 'hoy' | 'agenda' | TrackId;
 
 const TRACK_LABEL: Record<TrackId, string> = {
   peso: 'mc_pr_tab_weight',
@@ -75,7 +73,7 @@ export default function MiEsquinaPage() {
   const mode: 'pro' | 'hobby' = isHobby ? 'hobby' : 'pro';
   const asked = params.get('s') || 'hoy';
   const isTrack = (TRACK as readonly string[]).includes(asked) && !(isHobby && asked === 'ring');
-  const section: Section = asked === 'agenda' || asked === 'compartir' ? asked : isTrack ? (asked as TrackId) : 'hoy';
+  const section: Section = asked === 'agenda' ? 'agenda' : isTrack ? (asked as TrackId) : 'hoy';
   const tab = params.get('tab') || undefined;
   const date = params.get('date') || undefined;
   const kind = params.get('kind') || undefined;
@@ -179,7 +177,6 @@ export default function MiEsquinaPage() {
             onGoStrength={logStrength} onGoActivity={logActivity}
             onGoBoxing={(id) => navigate(`/mi-esquina/timer?session=${encodeURIComponent(id)}`)} />
         )}
-        {section === 'compartir' && <Suspense fallback={<ShellLoading />}><ShareProgress {...common} mode={mode} /></Suspense>}
         {section === 'peso' && <WeightTracker {...common} mode={mode} />}
         {section === 'fuerza' && (
           <FuerzaSection {...common} tab={tab} onTab={setTab} initialDate={date} onLogged={bump}

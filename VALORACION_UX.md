@@ -110,7 +110,7 @@ Nada de esto borra datos: las tablas y lo que hayan guardado los usuarios se que
 | Q7 | Pestaña **Asesor** de Material | No funciona todavía | Se conserva el código | Pendiente |
 | Q8 | **Tienda** | No hay nada que vender | Se quita la página. Vuelve cuando haya producto | Pendiente |
 | Q9 | Tarjetas repetidas en los paneles y consejos de la marca | Repiten la barra o son relleno | — | Pendiente |
-| Q10 | **Compartir progreso** | Ningún botón lleva a esa pantalla: ya era inaccesible | Se conserva el código | Pendiente |
+| Q10 | **Compartir progreso** | Ningún botón lleva a esa pantalla: ya era inaccesible | Se conserva el código | Hecho. El código sigue guardado |
 | Q11 | Bloques repetidos de la portada | Dicen lo mismo tres veces | — | Pendiente |
 | Q12 | Fotos con franja roja en la cabecera de cada sección | Empujan lo importante hacia abajo y hacen que todo parezca igual | Se quedan donde dicen algo: tarjeta de Hoy, días vacíos, portada y ficha | Pendiente |
 
