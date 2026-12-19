@@ -5,6 +5,7 @@ import i18n from "./i18n";
 import BackFab from "./components/base/BackFab";
 import ViewAsBar from "./components/feature/ViewAsBar";
 import InstallBanner from "./components/feature/InstallBanner";
+import Toaster from "./components/app/Toaster";
 
 function App() {
   return (
@@ -18,6 +19,8 @@ function App() {
         <BackFab />
         {/* Invitación a instalar: solo en móvil, si no está instalada ya */}
         <InstallBanner />
+        {/* Confirmaciones de toda la app */}
+        <Toaster />
       </BrowserRouter>
     </I18nextProvider>
   );

@@ -93,7 +93,7 @@ export default function ReviewsPanel({ orgId }: Props) {
         <h2 className="rk-h3 text-white flex items-center gap-2">{t('rv_reviews')}</h2>
         {reviews.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-2xl font-bold text-white" style={{ fontFamily: "'Bebas Neue', sans-serif" }}>{avg.toFixed(1)}</span>
+            <span className="text-2xl font-bold text-white" style={{ fontFamily: 'var(--font-display)' }}>{avg.toFixed(1)}</span>
             <Stars value={avg} />
             <span className="text-xs text-zinc-500">· {reviews.length === 1 ? t('rv_count_one') : t('rv_count_n', { n: reviews.length })}</span>
           </div>

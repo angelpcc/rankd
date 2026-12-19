@@ -180,10 +180,10 @@ export default function InstallBanner() {
           </div>
 
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 15.5, fontWeight: 700, color: '#fff', margin: 0, lineHeight: 1.2 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15.5, fontWeight: 700, color: '#fff', margin: 0, lineHeight: 1.2 }}>
               {t('pwa_title')}
             </p>
-            <p style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 12.5, color: 'rgba(255,255,255,0.55)', margin: '2px 0 0', lineHeight: 1.35 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, color: 'rgba(255,255,255,0.55)', margin: '2px 0 0', lineHeight: 1.35 }}>
               {t('pwa_sub')}
             </p>
           </div>
@@ -209,7 +209,7 @@ export default function InstallBanner() {
           style={{
             width: '100%', background: '#E10600', color: '#fff', border: 'none',
             borderRadius: 11, padding: '12px 16px', cursor: 'pointer',
-            fontFamily: "'Barlow Condensed', sans-serif", fontSize: 14, fontWeight: 700,
+            fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700,
             letterSpacing: 1.5, whiteSpace: 'nowrap',
             boxShadow: '0 4px 18px rgba(225,6,0,0.35)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
@@ -247,7 +247,7 @@ export default function InstallBanner() {
               }}>
                 <i className={steps.icon} style={{ color: '#E10600', fontSize: 18 }} />
               </div>
-              <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, letterSpacing: 1.5, color: '#fff', margin: 0 }}>
+              <p style={{ fontFamily: 'var(--font-display)', fontSize: 20, letterSpacing: 1.5, color: '#fff', margin: 0 }}>
                 {steps.title}
               </p>
             </div>
@@ -264,7 +264,7 @@ export default function InstallBanner() {
                   }}>
                     {i + 1}
                   </span>
-                  <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 15, color: 'rgba(255,255,255,0.82)', lineHeight: 1.45 }}>
+                  <span style={{ fontFamily: 'var(--font-ui)', fontSize: 15, color: 'rgba(255,255,255,0.82)', lineHeight: 1.45 }}>
                     {item}
                   </span>
                 </li>
@@ -276,7 +276,7 @@ export default function InstallBanner() {
               style={{
                 width: '100%', background: '#E10600', color: '#fff', border: 'none',
                 borderRadius: 12, padding: '15px', cursor: 'pointer',
-                fontFamily: "'Barlow Condensed', sans-serif", fontSize: 15, fontWeight: 700, letterSpacing: 1.5,
+                fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, letterSpacing: 1.5,
               }}
             >
               {t('pwa_got_it')}

@@ -31,7 +31,7 @@ export default function Contact() {
   const inputStyle = (field: string) => ({
     width: '100%', background: 'rgba(255,255,255,0.03)', border: `1px solid ${focused === field ? '#C9A84C' : 'rgba(255,255,255,0.07)'}`,
     borderRadius: 10, padding: '14px 16px', color: 'white', fontSize: 15, outline: 'none', transition: 'border-color 0.2s',
-    fontFamily: "'Barlow Condensed', sans-serif", boxSizing: 'border-box' as const,
+    fontFamily: 'var(--font-ui)', boxSizing: 'border-box' as const,
   });
 
   return (
@@ -60,7 +60,7 @@ export default function Contact() {
 
             {/* Sociales */}
             <div>
-              <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 11, letterSpacing: 4, color: 'rgba(255,255,255,0.68)', textTransform: 'uppercase', marginBottom: 14 }}>{t('contact_follow')}</div>
+              <div style={{ fontFamily: 'var(--font-ui)', fontSize: 11, letterSpacing: 4, color: 'rgba(255,255,255,0.68)', textTransform: 'uppercase', marginBottom: 14 }}>{t('contact_follow')}</div>
               <div style={{ display: 'flex', gap: 8 }}>
                 {[{ icon: 'ri-instagram-line', url: 'https://www.instagram.com/RANKD.__' }].map((s) => (
                   <a key={s.icon} href={s.url} target="_blank" rel="noopener noreferrer" aria-label="Instagram" style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255,255,255,0.75)', textDecoration: 'none', transition: 'all 0.2s', cursor: 'pointer' }}
@@ -80,14 +80,14 @@ export default function Contact() {
                 <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
                   <i className="ri-check-line" style={{ color: '#22c55e', fontSize: 26 }} />
                 </div>
-                <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, color: 'white', marginBottom: 12 }}>{t('contact_success_title')}</h3>
-                <p style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 16, color: 'rgba(255,255,255,0.65)' }}>{t('contact_success_desc')}</p>
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 32, color: 'white', marginBottom: 12 }}>{t('contact_success_title')}</h3>
+                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 16, color: 'rgba(255,255,255,0.65)' }}>{t('contact_success_desc')}</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div>
-                  <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, color: 'white', margin: '0 0 6px' }}>{t('contact_form_title')}</h3>
-                  <p style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 15, color: 'rgba(255,255,255,0.6)' }}>{t('contact_form_subtitle')}</p>
+                  <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 32, color: 'white', margin: '0 0 6px' }}>{t('contact_form_title')}</h3>
+                  <p style={{ fontFamily: 'var(--font-ui)', fontSize: 15, color: 'rgba(255,255,255,0.6)' }}>{t('contact_form_subtitle')}</p>
                 </div>
                 {[
                   { name: 'name', label: t('contact_label_name'), placeholder: t('contact_placeholder_name'), type: 'text', required: true },
@@ -95,19 +95,19 @@ export default function Contact() {
                   { name: 'discipline', label: t('contact_label_discipline'), placeholder: t('contact_placeholder_discipline'), type: 'text', required: false },
                 ].map((field) => (
                   <div key={field.name}>
-                    <label style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)', display: 'block', marginBottom: 8 }}>{field.label}</label>
+                    <label style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)', display: 'block', marginBottom: 8 }}>{field.label}</label>
                     <input type={field.type} name={field.name} required={field.required} placeholder={field.placeholder} style={inputStyle(field.name)} onFocus={() => setFocused(field.name)} onBlur={() => setFocused(null)} />
                   </div>
                 ))}
                 <div>
-                  <label style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)', display: 'block', marginBottom: 8 }}>{t('contact_label_role')}</label>
+                  <label style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)', display: 'block', marginBottom: 8 }}>{t('contact_label_role')}</label>
                   <select name="role" required style={{ ...inputStyle('role'), colorScheme: 'dark' }} onFocus={() => setFocused('role')} onBlur={() => setFocused(null)}>
                     <option value="" style={{ background: '#111' }}>{t('contact_placeholder_role')}</option>
                     {roles.map((r) => <option key={r} value={r} style={{ background: '#111' }}>{r}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)', display: 'block', marginBottom: 8 }}>
+                  <label style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)', display: 'block', marginBottom: 8 }}>
                     {t('contact_label_message')} <span style={{ color: 'rgba(255,255,255,0.68)', fontSize: 10, fontWeight: 400 }}>({charCount}/500)</span>
                   </label>
                   <textarea name="message" required maxLength={500} rows={4} placeholder={t('contact_placeholder_message')} onChange={(e) => setCharCount(e.target.value.length)} style={{ ...inputStyle('message'), resize: 'none' }} onFocus={() => setFocused('message')} onBlur={() => setFocused(null)} />

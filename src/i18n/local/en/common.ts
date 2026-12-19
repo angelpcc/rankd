@@ -43,6 +43,7 @@ export default {
   disc_other: 'Other',
   exp_amateur: 'Amateur',
   exp_semipro: 'Semi-Pro',
+  exp_semi_pro: 'Semi-Pro',
   exp_professional: 'Professional',
 
   // Fighter card

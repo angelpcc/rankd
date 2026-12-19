@@ -78,7 +78,7 @@ export default function ViewAsBar() {
         {blocked ? (
           <>
             <i className="ri-lock-2-fill" style={{ fontSize: 16, color: '#fff', flexShrink: 0 }} />
-            <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 13, fontWeight: 700, color: '#fff', flex: 1, minWidth: 0, lineHeight: 1.2 }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: '#fff', flex: 1, minWidth: 0, lineHeight: 1.2 }}>
               {t('va_blocked')}
               <span className="va-hide-sm" style={{ fontWeight: 400, opacity: 0.9 }}> · {t('va_blocked_desc')}</span>
             </span>
@@ -87,15 +87,15 @@ export default function ViewAsBar() {
           <>
             <span style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
               <i className="ri-eye-line" style={{ fontSize: 15 }} />
-              <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 14, letterSpacing: 2 }}>{t('va_bar_mode')}</span>
+              <span style={{ fontFamily: 'var(--font-display)', fontSize: 14, letterSpacing: 2 }}>{t('va_bar_mode')}</span>
             </span>
 
             <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 7 }}>
-              <span className="va-hide-sm" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 12, opacity: 0.75 }}>
+              <span className="va-hide-sm" style={{ fontFamily: 'var(--font-ui)', fontSize: 12, opacity: 0.75 }}>
                 {t('va_bar_viewing')}:
               </span>
               <span style={{
-                fontFamily: "'Barlow Condensed', sans-serif", fontSize: 13.5, fontWeight: 700,
+                fontFamily: 'var(--font-ui)', fontSize: 13.5, fontWeight: 700,
                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
               }}>
                 {view.label}
@@ -121,7 +121,7 @@ export default function ViewAsBar() {
             flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
             background: '#0a0a0a', color: '#fff', border: 'none', borderRadius: 10,
             padding: '0 12px', minHeight: 40, minWidth: 44, cursor: 'pointer',
-            fontFamily: "'Barlow Condensed', sans-serif", fontSize: 13, fontWeight: 700,
+            fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700,
             letterSpacing: 0.5, whiteSpace: 'nowrap',
           }}
         >

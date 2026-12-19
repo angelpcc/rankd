@@ -28,7 +28,7 @@ export default function NotFound() {
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: 'linear-gradient(90deg, transparent 0%, #E10600 50%, transparent 100%)' }} />
 
       {/* 404 gigante de fondo */}
-      <span aria-hidden="true" style={{ position: 'absolute', fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(200px, 40vw, 420px)', color: 'rgba(255,255,255,0.035)', lineHeight: 1, userSelect: 'none', pointerEvents: 'none' }}>
+      <span aria-hidden="true" style={{ position: 'absolute', fontFamily: 'var(--font-display)', fontSize: 'clamp(200px, 40vw, 420px)', color: 'rgba(255,255,255,0.035)', lineHeight: 1, userSelect: 'none', pointerEvents: 'none' }}>
         404
       </span>
 
@@ -36,8 +36,8 @@ export default function NotFound() {
         {/* Logo */}
         <a href="/beta" onClick={(e) => { e.preventDefault(); navigate('/beta'); }}
           style={{ display: 'inline-flex', alignItems: 'center', gap: 2, marginBottom: 30, textDecoration: 'none' }}>
-          <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, color: '#ffffff', letterSpacing: 5, lineHeight: 1 }}>RAN</span>
-          <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, color: '#E10600', letterSpacing: 5, lineHeight: 1 }}>KD</span>
+          <span style={{ fontFamily: 'var(--font-display)', fontSize: 32, color: '#ffffff', letterSpacing: 5, lineHeight: 1 }}>RAN</span>
+          <span style={{ fontFamily: 'var(--font-display)', fontSize: 32, color: '#E10600', letterSpacing: 5, lineHeight: 1 }}>KD</span>
           <span style={{ width: 7, height: 7, background: '#C9A84C', borderRadius: '50%', marginLeft: 4, marginTop: 4 }} />
         </a>
 
@@ -45,10 +45,10 @@ export default function NotFound() {
           <i className="ri-boxing-line" style={{ fontSize: 32, color: '#E10600' }} />
         </div>
 
-        <h1 className="anim-fade-up anim-d1" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px, 6vw, 44px)', color: 'white', margin: '0 0 12px', letterSpacing: 1, lineHeight: 1, textTransform: 'uppercase' }}>
+        <h1 className="anim-fade-up anim-d1" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px, 6vw, 44px)', color: 'white', margin: '0 0 12px', letterSpacing: 1, lineHeight: 1, textTransform: 'uppercase' }}>
           {t('nf_title')}
         </h1>
-        <p className="anim-fade-up anim-d2" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 17, color: 'rgba(255,255,255,0.6)', lineHeight: 1.6, margin: '0 0 8px' }}>
+        <p className="anim-fade-up anim-d2" style={{ fontFamily: 'var(--font-ui)', fontSize: 17, color: 'rgba(255,255,255,0.6)', lineHeight: 1.6, margin: '0 0 8px' }}>
           {t('nf_subtitle')}
         </p>
         {pathname && pathname !== '/' && (
@@ -67,8 +67,8 @@ export default function NotFound() {
               style={{ padding: '16px 14px', cursor: 'pointer', background: 'rgba(255,255,255,0.03)', textAlign: 'left' }}
             >
               <i className={d.icon} style={{ fontSize: 18, color: '#E10600' }} />
-              <p style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 14, fontWeight: 700, color: '#fff', margin: '9px 0 2px' }}>{d.label}</p>
-              <p style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 12, color: 'rgba(255,255,255,0.45)', margin: 0, lineHeight: 1.4 }}>{d.desc}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, color: '#fff', margin: '9px 0 2px' }}>{d.label}</p>
+              <p style={{ fontFamily: 'var(--font-ui)', fontSize: 12, color: 'rgba(255,255,255,0.45)', margin: 0, lineHeight: 1.4 }}>{d.desc}</p>
             </button>
           ))}
         </div>
@@ -76,7 +76,7 @@ export default function NotFound() {
         <button
           onClick={() => navigate(-1)}
           className="anim-fade-up anim-d4"
-          style={{ marginTop: 26, fontFamily: "'Barlow Condensed', sans-serif", fontSize: 14, letterSpacing: 1, color: 'rgba(255,255,255,0.45)', background: 'none', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7 }}
+          style={{ marginTop: 26, fontFamily: 'var(--font-ui)', fontSize: 14, letterSpacing: 1, color: 'rgba(255,255,255,0.45)', background: 'none', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7 }}
         >
           <i className="ri-arrow-left-line" /> {t('nf_back')}
         </button>

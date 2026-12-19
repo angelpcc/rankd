@@ -237,17 +237,17 @@ export function useNotifications(userId: string | undefined, opts?: { reminders?
 }
 
 /** "hace 5 min", "hace 2 h", "hace 3 d" o la fecha si es más antiguo. */
-export function notifTimeAgo(dateStr: string): string {
-  const t = new Date(dateStr).getTime();
-  if (!t) return '';
-  const mins = Math.floor((Date.now() - t) / 60000);
-  if (mins < 1) return 'ahora';
-  if (mins < 60) return `hace ${mins} min`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `hace ${hours} h`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `hace ${days} d`;
-  return new Date(dateStr).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+export function notifTimeAgo(dateStr: string, lang = 'es'): string {
+  const ms = new Date(dateStr).getTime();
+  if (!ms) return '';
+  const locale = lang.startsWith('en') ? 'en-GB' : 'es-ES';
+  const rel = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
+  const mins = Math.floor((Date.now() - ms) / 60000);
+  if (mins < 1) return rel.format(0, 'second');
+  if (mins < 60) return rel.format(-mins, 'minute');
+  if (mins < 1440) return rel.format(-Math.floor(mins / 60), 'hour');
+  if (mins < 10080) return rel.format(-Math.floor(mins / 1440), 'day');
+  return new Date(dateStr).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 }
 
 export { iso as isoDate };

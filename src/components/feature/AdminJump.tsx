@@ -15,7 +15,7 @@ import { isViewingAs } from '@/lib/viewAs';
  * No se pinta para nadie más que el administrador, ni durante el modo "Ver
  * como" (ahí manda la barra dorada, que ya tiene su propia salida).
  */
-export default function AdminJump({ className = '' }: { className?: string }) {
+export default function AdminJump() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -23,19 +23,8 @@ export default function AdminJump({ className = '' }: { className?: string }) {
   if (!isAdminEmail(user?.email) || isViewingAs()) return null;
 
   return (
-    <button
-      onClick={() => navigate('/admin')}
-      title={t('nav_admin')}
-      aria-label={t('nav_admin')}
-      className={`flex items-center justify-center rounded-xl cursor-pointer transition-colors flex-shrink-0 ${className}`}
-      style={{
-        width: 40, height: 40,
-        background: 'rgba(201,168,76,0.12)',
-        border: '1px solid rgba(201,168,76,0.35)',
-        color: '#C9A84C',
-      }}
-    >
-      <i className="ri-shield-star-line text-lg" />
+    <button type="button" className="ap-icon" onClick={() => navigate('/admin')} aria-label={t('nav_admin')}>
+      <i aria-hidden className="ri-shield-star-line" />
     </button>
   );
 }

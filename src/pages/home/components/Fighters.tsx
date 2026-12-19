@@ -92,7 +92,7 @@ export default function Fighters() {
                   aria-pressed={on}
                   onClick={() => setActive(d.key)}
                   style={{
-                    fontFamily: "'Barlow Condensed', sans-serif", fontSize: '0.82rem', fontWeight: 700,
+                    fontFamily: 'var(--font-ui)', fontSize: '0.82rem', fontWeight: 700,
                     letterSpacing: '0.06em', textTransform: 'uppercase',
                     padding: '0.65rem 0.75rem', borderRadius: 8, cursor: 'pointer',
                     color: on ? '#fff' : 'var(--rk-text-3)',
@@ -163,7 +163,7 @@ export default function Fighters() {
                           </span>
                         </span>
                         {rate !== null && (
-                          <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '0.95rem', letterSpacing: '0.08em', color: 'var(--rk-gold)', flexShrink: 0 }}>
+                          <span style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', letterSpacing: '0.08em', color: 'var(--rk-gold)', flexShrink: 0 }}>
                             {rate}% {t('fighters_wins')}
                           </span>
                         )}
@@ -178,8 +178,8 @@ export default function Fighters() {
                           { v: fighter.kos, l: t('rec_kos') },
                         ].map((s, idx) => (
                           <div key={s.l} style={{ flex: 1, textAlign: 'center', borderLeft: idx === 0 ? 'none' : '1px solid rgba(255,255,255,0.06)' }}>
-                            <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '1.5rem', lineHeight: 1, color: 'var(--rs-white)' }}>{s.v}</div>
-                            <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '0.75rem', letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--rs-muted)', marginTop: 3 }}>{s.l}</div>
+                            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', lineHeight: 1, color: 'var(--rs-white)' }}>{s.v}</div>
+                            <div style={{ fontFamily: 'var(--font-ui)', fontSize: '0.75rem', letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--rs-muted)', marginTop: 3 }}>{s.l}</div>
                           </div>
                         ))}
                       </div>
