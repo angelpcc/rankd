@@ -17,7 +17,7 @@ export default function GearHub({ profile, showToast, mode }: Props) {
   const [tab, setTab] = useState<'equipo' | 'marcas'>('equipo');
   return (
     <>
-      <Tabs items={[{ id: 'equipo', label: t('mc_gr_tab_gear') }, { id: 'marcas', label: t('mc_gr_tab_brands') }]} value={tab} onChange={setTab} />
+      <Tabs items={[{ id: 'equipo', label: t('mc_gr_tab_gear') }, { id: 'marcas', label: t('mc_gr_tab_brands') }]} value={tab} onChange={(id) => setTab(id as typeof tab)} />
       {tab === 'equipo' ? <GearChecklist profile={profile} showToast={showToast} /> : <GearBrands profile={profile} mode={mode} />}
     </>
   );

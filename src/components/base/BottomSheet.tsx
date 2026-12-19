@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 interface Props {
   open: boolean;
   onClose: () => void;
+  /** Hoja de varios pasos: flecha para volver al anterior. */
+  onBack?: () => void;
   title?: string;
   children: React.ReactNode;
   /** Contenido fijo al pie (p.ej. el botón "Aplicar"/"Guardar"), separado del scroll. */
@@ -18,7 +20,7 @@ interface Props {
  * seguir duplicándolo. El `footer`, si se pasa, queda fuera del área con
  * scroll para que un botón de guardar/aplicar sea siempre alcanzable.
  */
-export default function BottomSheet({ open, onClose, title, children, footer }: Props) {
+export default function BottomSheet({ open, onClose, onBack, title, children, footer }: Props) {
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -56,8 +58,9 @@ export default function BottomSheet({ open, onClose, title, children, footer }: 
         className="relative w-full sm:max-w-md flex flex-col anim-scale-in"
         style={{ background: 'var(--panel)', borderRadius: 'var(--r-sheet) var(--r-sheet) 0 0', maxHeight: '92%' }}
       >
-        <div className="flex items-center justify-between gap-3 pl-5 pr-2 pt-3 pb-2 flex-shrink-0">
-          {title ? <h2 className="ap-title" style={{ fontSize: 28 }}>{title}</h2> : <span />}
+        <div className={`flex items-center gap-1 pr-2 pt-3 pb-2 flex-shrink-0 ${onBack ? 'pl-2' : 'pl-5'}`}>
+          {onBack && <button type="button" onClick={onBack} aria-label={t('ap_back')} className="ap-icon"><i className="ri-arrow-left-line" /></button>}
+          <div className="flex-1 min-w-0">{title && <h2 className="ap-title" style={{ fontSize: 28 }}>{title}</h2>}</div>
           <button onClick={onClose} aria-label={t('mc_close')} className="ap-icon"><i className="ri-close-line" /></button>
         </div>
 

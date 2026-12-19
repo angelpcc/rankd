@@ -42,8 +42,7 @@ export default function AgendaHub({ profile, showToast, mode, onLogged, tab, onT
         <button type="button" className="rk-nav-btn" onClick={() => onTab('planificar')}>{t('mc_ag_routines')}</button>
       )} />
       <WeeklyAgenda key={date} initialDate={date} profile={profile} showToast={showToast} mode={mode}
-        onGoActivity={onGoActivity} onGoStrength={onGoStrength} onGoBoxing={onGoBoxing} onLogged={onLogged}
-        onGoPlanificar={() => onTab('planificar')} />
+        onGoActivity={onGoActivity} onGoStrength={onGoStrength} onGoBoxing={onGoBoxing} onLogged={onLogged} />
     </>
   );
 }

@@ -132,7 +132,7 @@ export function Field({ label, hint, children }: { label: ReactNode; hint?: Reac
 export function Stepper({ label, value, onChange, step = 1, min = 0, max = 9999, unit }: {
   label: string; value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; unit?: string;
 }) {
-  const set = (v: number) => onChange(Math.round(Math.min(max, Math.max(min, v)) * 10) / 10);
+  const set = (v: number) => onChange(Math.round(Math.min(max, Math.max(min, v)) * 100) / 100);
   return (
     <div className="ap-stepper" role="group" aria-label={label}>
       <span>{label}</span>

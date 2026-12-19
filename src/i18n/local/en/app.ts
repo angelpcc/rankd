@@ -186,7 +186,6 @@ export default {
 
   // Calendar
   ap_more_kinds: 'More…',
-  ap_more_data: 'More details',
   ap_minutes: 'Minutes',
   ap_ag_add: 'Add',
   ap_ag_add_strength: 'Pick the muscles for the day',

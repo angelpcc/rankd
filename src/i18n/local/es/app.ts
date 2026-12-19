@@ -196,7 +196,6 @@ export default {
 
   // Agenda
   ap_more_kinds: 'Más…',
-  ap_more_data: 'Más datos',
   ap_minutes: 'Minutos',
   ap_ag_add: 'Añadir',
   ap_ag_add_strength: 'Elige qué músculos tocan',
