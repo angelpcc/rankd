@@ -182,6 +182,7 @@ export default {
   ap_usual: 'Lo de siempre',
   ap_food_hint: 'Con sus calorías',
   ap_shake_hint: 'Con los números del bote',
+  ap_guide_hint: 'Antes, durante y después de entrenar',
   ap_new_tub: 'Otro bote',
   ap_protein: 'Proteína',
   ap_carbs: 'Carbos',

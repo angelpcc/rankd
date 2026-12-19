@@ -2,7 +2,8 @@ import '../nutricion.css';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Profile } from '@/lib/supabase';
-import { Tabs } from '@/components/app/ui';
+import BottomSheet from '@/components/base/BottomSheet';
+import { Item, Tabs } from '@/components/app/ui';
 import DayIntake from './DayIntake';
 import MealLog from './MealLog';
 import MealPlanner from './MealPlanner';
@@ -21,7 +22,6 @@ const TABS = [
   { id: 'diario', key: 'mc_ng_tab_diary' },
   { id: 'plan', key: 'ap_nu_plan' },
   { id: 'suplementos', key: 'mc_ng_tab_supplements' },
-  { id: 'guia', key: 'mc_ng_tab_guide' },
 ];
 
 /** Nutrición: lo de hoy (con el agua), el plan de la semana y los suplementos. */
@@ -30,6 +30,7 @@ export default function NutritionHub({ profile, showToast, isHobby, tab, onTab }
   const active = TABS.some((x) => x.id === tab) ? (tab as string) : 'diario';
   // Sube cuando cambia lo apuntado hoy: las cifras de arriba se releen.
   const [diary, setDiary] = useState(0);
+  const [guide, setGuide] = useState(false);
   const changed = () => setDiary((k) => k + 1);
 
   return (
@@ -39,12 +40,14 @@ export default function NutritionHub({ profile, showToast, isHobby, tab, onTab }
         <div className="space-y-3">
           <DayIntake profile={profile} showToast={showToast} refreshKey={diary} />
           <MealLog profile={profile} showToast={showToast} onChange={changed} />
+          <div className="ap-list"><Item icon="ri-book-open-line" label={t('mc_ng_tab_guide')} hint={t('ap_guide_hint')} onClick={() => setGuide(true)} /></div>
         </div>
       )}
       {active === 'plan' && <MealPlanner profile={profile} showToast={showToast} onMealLogged={changed} />}
       {active === 'suplementos' && <SupplementTracker profile={profile} showToast={showToast} />}
-      {active === 'guia' && <NutritionGuide isHobby={isHobby} />}
       <p className="ap-sub mt-8">{t('mc_ng_safety_banner')}</p>
+
+      <BottomSheet open={guide} onClose={() => setGuide(false)} title={t('mc_ng_tab_guide')}><NutritionGuide isHobby={isHobby} /></BottomSheet>
     </>
   );
 }

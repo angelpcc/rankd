@@ -172,6 +172,7 @@ export default {
   ap_usual: 'The usual',
   ap_food_hint: 'With its calories',
   ap_shake_hint: 'With the numbers on the tub',
+  ap_guide_hint: 'Before, during and after training',
   ap_new_tub: 'Another tub',
   ap_protein: 'Protein',
   ap_carbs: 'Carbs',
