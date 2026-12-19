@@ -55,7 +55,7 @@ function WeightTooltip({ active, payload }: { active?: boolean; payload?: { payl
   return (
     <div style={{ background: '#0d0d0d', border: '1px solid var(--s-3)', borderRadius: 12, padding: '10px 12px', minWidth: 148 }}>
       <p style={{ fontSize: 11, color: 'var(--t-3)', margin: 0 }}>{d.date}</p>
-      <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, lineHeight: 1.1, color: 'var(--t-1)', margin: '2px 0 0' }}>
+      <p style={{ fontFamily: 'var(--font-display)', fontSize: 26, lineHeight: 1.1, color: 'var(--t-1)', margin: '2px 0 0' }}>
         {fmtDecimal(d.kg)}<span style={{ fontSize: 13, color: 'var(--t-3)', marginLeft: 3 }}>kg</span>
       </p>
       {d.delta !== null && d.delta !== 0 && (
@@ -335,7 +335,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
                   key={currentWeight}
                   value={currentWeight} decimals={1} duration={800}
                   className={justSaved ? 'rk-pop' : undefined}
-                  style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 40, lineHeight: 0.85, color: '#fff', display: 'inline-block' }}
+                  style={{ fontFamily: 'var(--font-display)', fontSize: 40, lineHeight: 0.85, color: '#fff', display: 'inline-block' }}
                 />
                 <span className="text-sm text-zinc-500 mb-1">kg</span>
                 {weightTrend !== null && weightTrend !== 0 && (
@@ -499,7 +499,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
       <div className="grid grid-cols-3 gap-3">
         <div className="rk-card" style={{ padding: 14, background: 'var(--s-2)' }}>
           <p className="text-[10px] text-zinc-500 uppercase tracking-wider">{t('mc_w_change')}</p>
-          <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, lineHeight: 1, marginTop: 4, color: rangeStats ? (rangeStats.delta <= 0 ? '#4ade80' : '#fb923c') : 'var(--t-3)' }}>
+          <p style={{ fontFamily: 'var(--font-display)', fontSize: 24, lineHeight: 1, marginTop: 4, color: rangeStats ? (rangeStats.delta <= 0 ? '#4ade80' : '#fb923c') : 'var(--t-3)' }}>
             {rangeStats ? `${rangeStats.delta > 0 ? '+' : ''}${fmtDecimal(rangeStats.delta)}` : t('mc_w_no_data')}
           </p>
           <p className="text-[10px] text-zinc-600 mt-0.5">{rangeStats ? `kg · ${RANGES.find((r) => r.days === range)?.label}` : ' '}</p>
@@ -513,7 +513,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
           {classLabel ? (
             <p className="text-sm font-bold mt-1.5 truncate text-white">{classLabel}</p>
           ) : targetWeight !== null ? (
-            <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, lineHeight: 1, marginTop: 4, color: 'var(--t-1)' }}>{fmtDecimal(targetWeight)}<span className="text-[10px] text-zinc-500"> kg</span></p>
+            <p style={{ fontFamily: 'var(--font-display)', fontSize: 24, lineHeight: 1, marginTop: 4, color: 'var(--t-1)' }}>{fmtDecimal(targetWeight)}<span className="text-[10px] text-zinc-500"> kg</span></p>
           ) : (
             <p className="text-xs text-zinc-600 mt-1.5">{t('mc_w_no_goal')}</p>
           )}
@@ -523,7 +523,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
           <p className="text-[10px] text-zinc-500 uppercase tracking-wider">{weighInDate ? t('mc_fp_weigh_in') : t('mc_w_records')}</p>
           {/* Con el pesaje ya pasado no se cuenta hacia atrás ("-77 días"): se
               dice que pasó y se pide la fecha del siguiente. */}
-          <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, lineHeight: 1, marginTop: 4, color: daysToWeighIn !== null && daysToWeighIn >= 0 ? '#E10600' : '#fff' }}>
+          <p style={{ fontFamily: 'var(--font-display)', fontSize: 24, lineHeight: 1, marginTop: 4, color: daysToWeighIn !== null && daysToWeighIn >= 0 ? '#E10600' : '#fff' }}>
             {!weighInDate ? weights.length
               : daysToWeighIn === null ? t('mc_w_no_data')
               : daysToWeighIn < 0 ? t('mc_w_weigh_past')

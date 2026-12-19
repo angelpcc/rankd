@@ -56,7 +56,7 @@ function RingSvg({ ring, label, unit, delay }: { ring: Ring; label: string; unit
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <CountUp
             value={center} delay={delay}
-            style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, lineHeight: 1, color: 'var(--t-1)' }}
+            style={{ fontFamily: 'var(--font-display)', fontSize: 20, lineHeight: 1, color: 'var(--t-1)' }}
           />
           <span className="text-[9px] text-zinc-500">{unit}</span>
         </div>

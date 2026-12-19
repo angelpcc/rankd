@@ -693,11 +693,11 @@ export default function FighterTraining({ profile, showToast, initialDate, initi
                     <p className="rs-kicker mb-2">{t('mc_av_week_eyebrow')}</p>
                     <div className="flex items-end gap-5 flex-wrap">
                       <div>
-                        <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 40, lineHeight: 0.85, color: '#fff' }}>{weekAgg.count}</span>
+                        <span style={{ fontFamily: 'var(--font-display)', fontSize: 40, lineHeight: 0.85, color: '#fff' }}>{weekAgg.count}</span>
                         <span className="text-sm text-zinc-500 ml-1.5">{t('mc_av_week_sessions_u')}</span>
                       </div>
                       <div>
-                        <CountUp value={weekAgg.mins} delay={80} style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 40, lineHeight: 0.85, color: 'var(--t-1)' }} />
+                        <CountUp value={weekAgg.mins} delay={80} style={{ fontFamily: 'var(--font-display)', fontSize: 40, lineHeight: 0.85, color: 'var(--t-1)' }} />
                         <span className="text-sm text-zinc-500 ml-1.5">min</span>
                       </div>
                     </div>
@@ -772,7 +772,7 @@ export default function FighterTraining({ profile, showToast, initialDate, initi
                     <div className="grid grid-cols-3 gap-2 mt-4 items-stretch">
                       {statCards.map((s) => (
                         <div key={s.l} className="text-center h-full flex flex-col justify-center" style={{ background: 'var(--s-2)', border: '1px solid var(--s-3)', borderRadius: 'var(--r-cta)', padding: '14px 8px' }}>
-                          <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(20px,4.5vw,26px)', lineHeight: 1, color: 'var(--t-1)', margin: 0 }}>{s.v}</p>
+                          <p style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(20px,4.5vw,26px)', lineHeight: 1, color: 'var(--t-1)', margin: 0 }}>{s.v}</p>
                           <p className="rk-label" style={{ fontSize: 10, marginTop: 5 }}>{s.l}</p>
                         </div>
                       ))}

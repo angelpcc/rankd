@@ -7,13 +7,8 @@ import {
   type AlertInput, type AlertKind,
 } from '../lib/alerts';
 
-// Pila de avisos del Resumen. Cada uno se puede posponer (3 días) o descartar.
-// Máximo 2 a la vez: más de dos avisos dejan de leerse y empiezan a ignorarse.
-//
-// Carga sus propios datos (mismo patrón que TodayCard/SummaryMetrics) para no
-// engordar page.tsx con consultas que solo usa este bloque.
-
-const MAX_VISIBLE = 2;
+// El aviso de Hoy: uno, el más importante. Se puede descartar o posponer 3 días.
+// Con más de uno dejan de leerse.
 
 function todayISO(): string {
   const d = new Date();
@@ -92,56 +87,26 @@ export default function AlertStack({ profile, mode, daysSinceActivity, onAction 
     if (!loaded) return [];
     const all = buildAlerts({ ...loaded, mode, daysSinceActivity });
     pruneAlertState(all.map((a) => a.id));
-    return applyAlertState(all).slice(0, MAX_VISIBLE);
+    return applyAlertState(all).slice(0, 1);
     // `tick` fuerza el recálculo tras descartar o posponer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, mode, daysSinceActivity, tick]);
 
-  if (visible.length === 0) return null;
+  const a = visible[0];
+  if (!a) return null;
 
   return (
-    <div className="rk-stack">
-      {visible.map((a) => {
-        const urgent = a.severity === 'urgent';
-        return (
-          <div key={a.id} className="rk-card" style={{ padding: '14px 16px' }} role="status">
-            <div className="flex items-start gap-3">
-              <span className="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-xl"
-                style={{
-                  background: urgent ? 'var(--accent-dim)' : 'var(--s-2)',
-                  border: `1px solid ${urgent ? 'rgba(225,6,0,0.3)' : 'var(--s-3)'}`,
-                  color: urgent ? 'var(--accent)' : 'var(--t-2)',
-                }}>
-                <i className={a.icon} />
-              </span>
-              <p className="flex-1 min-w-0 text-sm leading-snug" style={{ color: 'var(--t-1)' }}>
-                {t(a.titleKey, a.params)}
-              </p>
-              <button
-                onClick={() => { dismissAlert(a.id); setTick((v) => v + 1); }}
-                aria-label={t('mc_al_dismiss')} title={t('mc_al_dismiss')}
-                className="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg cursor-pointer"
-                style={{ color: 'var(--t-3)' }}
-              >
-                <i className="ri-close-line" />
-              </button>
-            </div>
-            <div className="flex items-center gap-2 mt-3 flex-wrap">
-              {a.ctaKey && (
-                <button onClick={() => onAction(a.kind)} style={{ minHeight: 36, padding: '0 14px' }}
-                  className="rk-nav-btn text-xs font-bold">
-                  {t(a.ctaKey)}
-                </button>
-              )}
-              <button onClick={() => { snoozeAlert(a.id); setTick((v) => v + 1); }}
-                style={{ minHeight: 36, padding: '0 10px' }}
-                className="text-xs font-semibold cursor-pointer" >
-                <span style={{ color: 'var(--t-3)' }}>{t('mc_al_snooze')}</span>
-              </button>
-            </div>
-          </div>
-        );
-      })}
+    <div className="ap-note" role="status">
+      <i aria-hidden className={a.icon} />
+      <div className="flex-1 min-w-0">
+        <p>{t(a.titleKey, a.params)}</p>
+        <div className="flex gap-4">
+          {a.ctaKey && <button className="ap-more" style={{ margin: 0, padding: 0, color: 'var(--text)' }} onClick={() => onAction(a.kind)}>{t(a.ctaKey)}</button>}
+          <button className="ap-more" style={{ margin: 0, padding: 0, fontWeight: 400 }} onClick={() => { snoozeAlert(a.id); setTick((v) => v + 1); }}>{t('mc_al_snooze')}</button>
+        </div>
+      </div>
+      <button className="ap-icon self-start" style={{ margin: '-8px -10px 0 0' }} aria-label={t('mc_al_dismiss')}
+        onClick={() => { dismissAlert(a.id); setTick((v) => v + 1); }}><i aria-hidden className="ri-close-line" /></button>
     </div>
   );
 }

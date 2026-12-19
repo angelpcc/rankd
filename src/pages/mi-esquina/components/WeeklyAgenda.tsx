@@ -42,6 +42,8 @@ interface Props {
    * queda enseñando como pendiente lo que aquí ya está tachado.
    */
   onLogged?: () => void;
+  /** Día con el que abrir (viene de la semana de Hoy). Sin él, hoy. */
+  initialDate?: string;
 }
 
 interface CompEvent { id: string; event_date: string; kind: 'fight' | 'weigh_in'; title: string }
@@ -152,7 +154,7 @@ const esOpcional = (i: DayPlanItem) => !!(i.payload as { optional?: boolean })?.
  */
 const cuentaComoPrevisto = (i: DayPlanItem) => TICK_KINDS.includes(i.kind) && (!esOpcional(i) || i.completed);
 
-export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoActivity, onGoStrength, onGoBoxing, onGoPlanificar, onLogged }: Props) {
+export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoActivity, onGoStrength, onGoBoxing, onGoPlanificar, onLogged, initialDate }: Props) {
   const { t, i18n } = useTranslation();
   /** Día que se va a vaciar y si es solo ese o de ahí en adelante. */
   const [confirmarVaciar, setConfirmarVaciar] = useState<{ date: string; enAdelante: boolean; tipo: DayPlanKind | null } | null>(null);
@@ -165,9 +167,9 @@ export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoAct
   // Se abre en DÍA: al entrar en Agenda lo que se quiere ver es lo de hoy, no
   // el panorama de la semana. La semana y el mes siguen a un toque.
   const [view, setView] = useState<'day' | 'week' | 'month'>('day');
-  const [weekStart, setWeekStart] = useState(() => mondayOf(new Date()));
+  const [weekStart, setWeekStart] = useState(() => mondayOf(initialDate ? new Date(`${initialDate}T12:00:00`) : new Date()));
   const [monthCursor, setMonthCursor] = useState(() => { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); return d; });
-  const [dayISO, setDayISO] = useState<string>(todayISO());
+  const [dayISO, setDayISO] = useState<string>(initialDate || todayISO());
 
   const [items, setItems] = useState<DayPlanItem[]>([]);
   const [comp, setComp] = useState<CompEvent[]>([]);
@@ -707,7 +709,7 @@ export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoAct
               <i className="ri-arrow-left-s-line text-xl"></i>
             </button>
             <div className="text-center flex items-center gap-3">
-              <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, letterSpacing: 1.5, color: '#fff' }}>{rangeLabel}</h3>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, letterSpacing: 1.5, color: '#fff' }}>{rangeLabel}</h3>
               {!isCurrentWeek && (
                 <button onClick={() => setWeekStart(mondayOf(new Date()))} className="text-[11px] font-bold uppercase tracking-wider text-red-400 bg-red-600/10 border border-red-500/30 px-2.5 py-1 rounded-full cursor-pointer hover:bg-red-600/20 transition-colors">{t('mc_today')}</button>
               )}
@@ -777,7 +779,7 @@ export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoAct
                     <span className={`text-[10px] font-bold uppercase tracking-wider ${isToday ? 'text-red-400' : 'text-zinc-500'}`}>
                       {d.toLocaleDateString(locale, { weekday: 'short' })}
                     </span>
-                    <span className={`text-lg font-bold leading-none ${isToday ? 'text-red-400' : 'text-white'}`} style={{ fontFamily: "'Bebas Neue', sans-serif" }}>{d.getDate()}</span>
+                    <span className={`text-lg font-bold leading-none ${isToday ? 'text-red-400' : 'text-white'}`} style={{ fontFamily: 'var(--font-display)' }}>{d.getDate()}</span>
                   </div>
 
                   <div className="mt-2 flex-1 space-y-1">
@@ -871,7 +873,7 @@ export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoAct
         <button onClick={() => goMonth(-1)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer">
           <i className="ri-arrow-left-s-line text-xl"></i>
         </button>
-        <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, letterSpacing: 2, color: '#fff' }}>
+        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 26, letterSpacing: 2, color: '#fff' }}>
           {MONTHS[monthCursor.getMonth()]} <span className="text-zinc-500">{monthCursor.getFullYear()}</span>
         </h3>
         <button onClick={() => goMonth(1)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer">
@@ -1005,7 +1007,7 @@ function DayView({ supps, suppNames, date, locale, items, comp, logged, mode, un
           <i className="ri-arrow-left-s-line text-xl"></i>
         </button>
         <div className="flex-1 min-w-0 text-center">
-          <h3 className="uppercase" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(1.5rem,4.5vw,2.1rem)', letterSpacing: 1, color: '#fff', lineHeight: 1 }}>
+          <h3 className="uppercase" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.5rem,4.5vw,2.1rem)', letterSpacing: 1, color: '#fff', lineHeight: 1 }}>
             {dObj.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
           </h3>
           <p className="text-zinc-500 text-xs mt-1">
@@ -1074,7 +1076,7 @@ function DayView({ supps, suppNames, date, locale, items, comp, logged, mode, un
             {/* Fuerza: una línea por sesión, con su franja y sus ejercicios. */}
             {logged.strSessions.map((s, i) => (
               <div key={`s${i}`} className="flex items-start gap-2.5">
-                <i className="ri-hammer-line mt-0.5 flex-shrink-0" style={{ color: KIND_META.strength.hex }} />
+                <i className="ri-weight-line mt-0.5 flex-shrink-0" style={{ color: KIND_META.strength.hex }} />
                 <div className="min-w-0">
                   <p className="text-sm text-zinc-200">
                     {s.groups.length > 0
@@ -1440,7 +1442,7 @@ function DayItemRow({ item, unidad, onRemove, onMove, onRun, opening, onToggleDo
             return (
               <div key={i} className="flex items-baseline gap-2 text-[11px]">
                 <span className={`flex-1 min-w-0 truncate ${done ? 'text-zinc-600' : 'text-zinc-300'}`}>{name}</span>
-                {detail && <span className="text-zinc-500 flex-shrink-0" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>{detail}</span>}
+                {detail && <span className="text-zinc-500 flex-shrink-0" style={{ fontFamily: 'var(--font-ui)' }}>{detail}</span>}
               </div>
             );
           })}

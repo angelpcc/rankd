@@ -672,7 +672,7 @@ export default function StrengthLog({ profile, showToast, hideSummaryBlocks, hid
     return (
       <div className="rk-card text-center max-w-lg mx-auto" style={{ padding: '48px 28px' }}>
         <div className="w-16 h-16 mx-auto mb-5 flex items-center justify-center rounded-2xl bg-red-600/10 border border-red-500/25 anim-float">
-          <i className="ri-hammer-line text-3xl text-red-400"></i>
+          <i className="ri-weight-line text-3xl text-red-400"></i>
         </div>
         <h3 className="rk-h3" style={{ fontSize: '1.2rem', color: '#fff' }}>{t('mc_coming_soon_title')}</h3>
         <p className="text-sm text-zinc-400 mt-2 leading-relaxed">{t('mc_coming_soon_desc')}</p>
@@ -699,7 +699,7 @@ export default function StrengthLog({ profile, showToast, hideSummaryBlocks, hid
       {rows.length === 0 ? (
         <div className="rk-card text-center" style={{ padding: '48px 28px' }}>
           <div className="w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-2xl bg-white/[0.04] border border-white/10">
-            <i className="ri-hammer-line text-3xl text-zinc-600"></i>
+            <i className="ri-weight-line text-3xl text-zinc-600"></i>
           </div>
           <p className="text-white font-bold">{t('mc_str_empty')}</p>
           <p className="text-sm text-zinc-400 mt-1.5 max-w-sm mx-auto leading-relaxed">{t('mc_str_empty_desc')}</p>
@@ -729,7 +729,7 @@ export default function StrengthLog({ profile, showToast, hideSummaryBlocks, hid
                       <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'var(--s-3)' }}>
                         <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: zero ? 'transparent' : 'var(--accent)' }} />
                       </div>
-                      <span className="w-8 flex-shrink-0 text-right" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 16, color: zero ? 'var(--t-3)' : 'var(--gold)' }}>
+                      <span className="w-8 flex-shrink-0 text-right" style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: zero ? 'var(--t-3)' : 'var(--gold)' }}>
                         {n}
                       </span>
                     </div>
@@ -862,7 +862,7 @@ export default function StrengthLog({ profile, showToast, hideSummaryBlocks, hid
                                             </span>
                                           )}
                                         </span>
-                                        <span className="text-sm font-semibold text-zinc-300 flex-shrink-0" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
+                                        <span className="text-sm font-semibold text-zinc-300 flex-shrink-0" style={{ fontFamily: 'var(--font-ui)' }}>
                                           {summary}
                                         </span>
                                         <i className={`ri-arrow-down-s-line text-xs text-zinc-600 flex-shrink-0 transition-transform ${exOpen ? 'rotate-180' : ''}`}></i>

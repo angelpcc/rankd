@@ -581,7 +581,7 @@ export default function PlanChat({ profile, showToast, onGoAgenda, semilla, onSe
               const st = planTotals(plan);
               return [
                 { icon: 'ri-calendar-2-line', hex: '#a1a1aa', txt: plan.weeks > 1 ? t('mc_pc_weeks_n', { n: plan.weeks }) : t('mc_pc_weeks_1') },
-                { icon: 'ri-hammer-line', hex: '#fb923c', txt: t('mc_pc_stat_strength', { n: st.strengthDays }) },
+                { icon: 'ri-weight-line', hex: '#fb923c', txt: t('mc_pc_stat_strength', { n: st.strengthDays }) },
                 ...(st.cardioSlots > 0 ? [{ icon: 'ri-heart-pulse-line', hex: '#4ade80', txt: t('mc_pc_stat_cardio', { n: st.cardioSlots }) }] : []),
                 ...(st.meals > 0 ? [{ icon: 'ri-restaurant-line', hex: '#38bdf8', txt: t('mc_pc_stat_meals', { n: st.meals }) }] : []),
               ].map(({ icon, hex, txt }) => (
@@ -784,7 +784,7 @@ function PlanCard({ plan, vigente }: { plan: WeekPlan; vigente: boolean }) {
         <div className="flex flex-wrap gap-1.5 mt-2">
           {[
             { icon: 'ri-calendar-2-line', hex: '#a1a1aa', txt: total > 1 ? t('mc_pc_weeks_n', { n: total }) : t('mc_pc_weeks_1') },
-            { icon: 'ri-hammer-line', hex: '#fb923c', txt: t('mc_pc_stat_strength', { n: stats.strengthDays }) },
+            { icon: 'ri-weight-line', hex: '#fb923c', txt: t('mc_pc_stat_strength', { n: stats.strengthDays }) },
             ...(stats.cardioSlots > 0 ? [{ icon: 'ri-heart-pulse-line', hex: '#4ade80', txt: t('mc_pc_stat_cardio', { n: stats.cardioSlots }) }] : []),
             ...(stats.meals > 0 ? [{ icon: 'ri-restaurant-line', hex: '#38bdf8', txt: t('mc_pc_stat_meals', { n: stats.meals }) }] : []),
           ].map(({ icon, hex, txt }) => (
@@ -809,7 +809,7 @@ function PlanCard({ plan, vigente }: { plan: WeekPlan; vigente: boolean }) {
             <div className="mt-2 space-y-2 pl-3">
               {fuerza.map((s, i) => (
                 <div key={`f${i}`} className="flex gap-2.5">
-                  <i className="ri-hammer-line text-sm mt-0.5 flex-shrink-0" style={{ color: s.optional ? 'var(--t-3)' : '#fb923c' }} />
+                  <i className="ri-weight-line text-sm mt-0.5 flex-shrink-0" style={{ color: s.optional ? 'var(--t-3)' : '#fb923c' }} />
                   <div className="min-w-0">
                     <p className={`text-xs font-semibold leading-snug flex items-center gap-1.5 flex-wrap ${s.optional ? 'text-zinc-400' : 'text-white'}`}>
                       {s.name || s.groups.join(' + ')}

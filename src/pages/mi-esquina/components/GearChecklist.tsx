@@ -130,15 +130,10 @@ export function GearReplacementAlert({ profile, onOpen }: { profile: Profile; on
   if (count === 0) return null;
 
   return (
-    <button onClick={onOpen}
-      className="w-full flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition-colors cursor-pointer bg-orange-500/10 border-orange-500/35 hover:bg-orange-500/15"
-      style={{ minHeight: 44 }}>
-      <i className="ri-alarm-warning-line text-xl flex-shrink-0 text-orange-400"></i>
-      <span className="flex-1 min-w-0">
-        <span className="block text-sm font-bold text-orange-300">{t('mc_gk_alert', { count })}</span>
-        <span className="block text-[11px] text-zinc-400 mt-0.5">{t('mc_gk_alert_cta')}</span>
-      </span>
-      <i className="ri-arrow-right-s-line text-zinc-500 flex-shrink-0"></i>
+    <button type="button" onClick={onOpen} className="ap-note w-full text-left cursor-pointer">
+      <i aria-hidden className="ri-t-shirt-line" />
+      <span className="flex-1">{t('mc_gk_alert', { count })}</span>
+      <b className="ap-more">{t('ap_review')}</b>
     </button>
   );
 }
@@ -307,7 +302,7 @@ export default function GearChecklist({ profile, showToast }: Props) {
         <div className="rk-card" style={{ padding: '20px 22px' }}>
           <div className="flex items-center justify-between mb-2">
             <h3 className="rk-h3" style={{ fontSize: '1rem', color: '#fff' }}>{t('mc_gk_essential')}</h3>
-            <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, color: pct === 100 ? '#4ade80' : '#fff' }}>{ownedEssentials}<span className="text-zinc-600">/{ESSENTIALS.length}</span></span>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 22, color: pct === 100 ? '#4ade80' : '#fff' }}>{ownedEssentials}<span className="text-zinc-600">/{ESSENTIALS.length}</span></span>
           </div>
           <div className="h-2.5 rounded-full bg-white/[0.05] overflow-hidden mb-4">
             <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: pct === 100 ? 'linear-gradient(90deg,#22c55e,#4ade80)' : 'linear-gradient(90deg,#E10600,#ff4020)' }} />

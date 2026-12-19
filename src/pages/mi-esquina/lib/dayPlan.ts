@@ -135,7 +135,7 @@ export interface DayPlanItem {
 export const KIND_ORDER: DayPlanKind[] = ['strength', 'activity', 'meal', 'supplement', 'note'];
 
 export const KIND_META: Record<DayPlanKind, { icon: string; hex: string; labelKey: string; tick: boolean }> = {
-  strength:   { icon: 'ri-hammer-line',      hex: '#fb923c', labelKey: 'mc_dp_kind_strength',   tick: true },
+  strength:   { icon: 'ri-weight-line',      hex: '#fb923c', labelKey: 'mc_dp_kind_strength',   tick: true },
   activity:   { icon: 'ri-run-line',         hex: '#4ade80', labelKey: 'mc_dp_kind_activity',   tick: true },
   meal:       { icon: 'ri-restaurant-line',  hex: '#38bdf8', labelKey: 'mc_dp_kind_meal',       tick: false },
   supplement: { icon: 'ri-capsule-line',     hex: '#C9A84C', labelKey: 'mc_dp_kind_supplement', tick: false },

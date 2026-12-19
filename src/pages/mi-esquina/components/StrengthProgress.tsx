@@ -271,7 +271,7 @@ export default function StrengthProgress({ profile }: Props) {
     return (
       <div style={{ background: '#0d0d0d', border: '1px solid var(--s-3)', borderRadius: 12, padding: '10px 12px', minWidth: 160, maxWidth: 230 }}>
         <p style={{ fontSize: 11, color: 'var(--t-3)', margin: 0 }}>{d.date}</p>
-        <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, lineHeight: 1.1, color: 'var(--t-1)', margin: '2px 0 6px' }}>
+        <p style={{ fontFamily: 'var(--font-display)', fontSize: 24, lineHeight: 1.1, color: 'var(--t-1)', margin: '2px 0 6px' }}>
           {d.v}<span style={{ fontSize: 12, color: 'var(--t-3)', marginLeft: 3 }}>{unitShort}</span>
         </p>
         <p style={{ fontSize: 11, color: 'var(--t-2)', margin: 0 }}>
@@ -482,7 +482,7 @@ export default function StrengthProgress({ profile }: Props) {
                   { v: String(exProg.times), l: t('mc_sp_stat_times'), sub: '' },
                 ].map((s) => (
                   <div key={s.l} className="text-center" style={{ background: 'var(--s-2)', border: '1px solid var(--s-3)', borderRadius: 'var(--r-cta)', padding: '12px 6px' }}>
-                    <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(18px,4vw,22px)', lineHeight: 1, color: s.up ? RED : 'var(--t-1)', margin: 0 }}>{s.v}</p>
+                    <p style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(18px,4vw,22px)', lineHeight: 1, color: s.up ? RED : 'var(--t-1)', margin: 0 }}>{s.v}</p>
                     <p className="rk-label" style={{ fontSize: 9, marginTop: 5 }}>{s.l}</p>
                     {s.sub && <p className="text-[9px] text-zinc-600 mt-0.5 leading-tight">{s.sub}</p>}
                   </div>

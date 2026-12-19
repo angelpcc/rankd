@@ -159,7 +159,7 @@ export default function WeeklySummary({ profile, refreshKey, onOpenGoals }: Prop
             return (
               <div key={m.labelKey} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
                 <i className={m.icon} style={{ color: m.color, fontSize: 15 }}></i>
-                <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 30, lineHeight: 1, color: m.color, marginTop: 6 }}>{m.value}</p>
+                <p style={{ fontFamily: 'var(--font-display)', fontSize: 30, lineHeight: 1, color: m.color, marginTop: 6 }}>{m.value}</p>
                 <p className="text-[10px] text-zinc-500 uppercase tracking-wider mt-1 leading-tight">{t(m.labelKey)}</p>
                 {m.prev > 0 || m.value > 0 ? (
                   <p className={`text-[10px] mt-1.5 font-semibold ${diff > 0 ? 'text-green-400' : diff < 0 ? 'text-orange-400' : 'text-zinc-600'}`}>

@@ -119,7 +119,7 @@ export default function SavedRoutines({ profile, showToast, onChanged }: Props) 
           return (
             <div key={r.id} className="rk-card" style={{ padding: '14px 16px' }}>
               <div className="flex items-start gap-2.5">
-                <i className="ri-hammer-line text-lg flex-shrink-0 mt-0.5" style={{ color: 'var(--accent)' }} />
+                <i className="ri-weight-line text-lg flex-shrink-0 mt-0.5" style={{ color: 'var(--accent)' }} />
                 <button onClick={() => setAbierta(abiertaEsta ? null : r.id)} aria-expanded={abiertaEsta}
                   className="min-w-0 flex-1 text-left cursor-pointer">
                   <p className="text-sm font-bold text-white leading-snug line-clamp-2">{r.name}</p>

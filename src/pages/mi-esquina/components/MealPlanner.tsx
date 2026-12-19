@@ -376,7 +376,7 @@ function DayCard({ day, plan, open, lang, locale, items, logged, onToggleOpen, o
       <button onClick={onToggleOpen} className="w-full flex items-center gap-3 text-left cursor-pointer"
         style={{ padding: '14px 16px', minHeight: 56 }}>
         <span className="flex items-center justify-center rounded-xl flex-shrink-0"
-          style={{ width: 36, height: 36, background: 'rgba(225,6,0,0.12)', border: '1px solid rgba(225,6,0,0.3)', color: '#ff6b66', fontFamily: "'Bebas Neue', sans-serif", fontSize: 17 }}>
+          style={{ width: 36, height: 36, background: 'rgba(225,6,0,0.12)', border: '1px solid rgba(225,6,0,0.3)', color: '#ff6b66', fontFamily: 'var(--font-display)', fontSize: 17 }}>
           {day.day}
         </span>
         <span className="flex-1 min-w-0">
@@ -389,7 +389,7 @@ function DayCard({ day, plan, open, lang, locale, items, logged, onToggleOpen, o
         {hasTraining && (
           <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider rounded-full px-2 py-1 flex-shrink-0"
             style={{ background: 'rgba(74,222,128,0.12)', border: '1px solid rgba(74,222,128,0.3)', color: '#4ade80' }}>
-            <i className={day.strength ? 'ri-hammer-line' : 'ri-run-line'} />
+            <i className={day.strength ? 'ri-weight-line' : 'ri-run-line'} />
             {t('mc_mp_training_badge')}
           </span>
         )}

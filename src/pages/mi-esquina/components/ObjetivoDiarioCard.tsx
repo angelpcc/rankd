@@ -61,7 +61,7 @@ export default function ObjetivoDiarioCard({ profileId, target, showToast, onCha
 
   const macro = (v: number, k: string) => (
     <div className="rounded-xl px-2 py-2.5 text-center" style={{ background: 'var(--s-2)' }}>
-      <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, lineHeight: 1, color: 'var(--t-1)' }}>{v}g</p>
+      <p style={{ fontFamily: 'var(--font-display)', fontSize: 22, lineHeight: 1, color: 'var(--t-1)' }}>{v}g</p>
       <p className="text-[10px] text-zinc-500 uppercase tracking-wider mt-1 truncate">{t(k)}</p>
     </div>
   );
@@ -83,7 +83,7 @@ export default function ObjetivoDiarioCard({ profileId, target, showToast, onCha
       </div>
 
       <div className="flex items-end justify-between gap-3 mt-3">
-        <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 38, lineHeight: 1, color: '#fff' }}>
+        <p style={{ fontFamily: 'var(--font-display)', fontSize: 38, lineHeight: 1, color: '#fff' }}>
           {fmt(target.kcal, locale)}
           <span className="text-sm text-zinc-500 ml-1.5">{t('mc_obj_kcal_day')}</span>
         </p>

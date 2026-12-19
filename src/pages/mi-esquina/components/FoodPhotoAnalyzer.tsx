@@ -179,7 +179,7 @@ export default function FoodPhotoAnalyzer({ showToast, onSave }: Props) {
                 { l: t('mc_food_photo_fat'), v: `${Math.round(result.total.grasas)}g`, c: '#38bdf8' },
               ].map((m) => (
                 <div key={m.l} className="bg-white/[0.03] border border-white/[0.08] rounded-lg px-2 py-2 text-center">
-                  <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, lineHeight: 1, color: m.c }}>{m.v}</p>
+                  <p style={{ fontFamily: 'var(--font-display)', fontSize: 20, lineHeight: 1, color: m.c }}>{m.v}</p>
                   <p className="text-[10px] text-zinc-500 mt-0.5 truncate">{m.l}</p>
                 </div>
               ))}

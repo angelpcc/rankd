@@ -383,14 +383,14 @@ export default function WeekPlanStudio({ profile, showToast, onGoAgenda }: Props
                     {str && (
                       <div className="mt-2.5 pl-3" style={{ borderLeft: '2px solid #fb923c' }}>
                         <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: '#fb923c' }}>
-                          <i className="ri-hammer-line mr-1" />{t('mc_dp_kind_strength')}
+                          <i className="ri-weight-line mr-1" />{t('mc_dp_kind_strength')}
                           {str.name && <span className="text-zinc-400 normal-case tracking-normal"> · {str.name}</span>}
                         </p>
                         <div className="mt-1.5 space-y-0.5">
                           {str.exercises.map((e) => (
                             <div key={e.id} className="flex items-baseline gap-2 text-[11px]">
                               <span className="flex-1 min-w-0 truncate text-zinc-300">{e.name}</span>
-                              <span className="text-zinc-500 flex-shrink-0" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
+                              <span className="text-zinc-500 flex-shrink-0" style={{ fontFamily: 'var(--font-ui)' }}>
                                 {fmtSetCount(e.sets, {
                                   repsMin: e.reps_min, repsMax: e.reps_max, value: e.value, trackingMode: e.tracking_mode,
                                 }, t)}
@@ -497,7 +497,7 @@ export default function WeekPlanStudio({ profile, showToast, onGoAgenda }: Props
               <ul className="space-y-1.5">
                 {committed.routineId && (
                   <li className="text-xs text-zinc-300 flex items-start gap-2 leading-relaxed">
-                    <i className="ri-hammer-line mt-0.5 flex-shrink-0" style={{ color: '#fb923c' }} />
+                    <i className="ri-weight-line mt-0.5 flex-shrink-0" style={{ color: '#fb923c' }} />
                     {t('mc_sem_done_routine')}
                   </li>
                 )}
@@ -595,7 +595,7 @@ export default function WeekPlanStudio({ profile, showToast, onGoAgenda }: Props
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div className="rounded-xl px-2 py-2.5 text-center" style={{ background: 'var(--s-2)' }}>
-      <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(20px,5.5vw,26px)', lineHeight: 1, color: 'var(--t-1)', margin: 0 }}>{value}</p>
+      <p style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(20px,5.5vw,26px)', lineHeight: 1, color: 'var(--t-1)', margin: 0 }}>{value}</p>
       <p className="text-[10px] text-zinc-500 uppercase tracking-wider mt-1 truncate">{label}</p>
     </div>
   );

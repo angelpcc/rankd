@@ -557,7 +557,7 @@ export default function ObjectiveWizard({ profile, showToast, onGoPlan }: Props)
     return (
       <div className="rk-card text-center" style={{ padding: '44px 26px' }}>
         <div className="w-14 h-14 mx-auto mb-4 flex items-center justify-center rounded-2xl bg-white/[0.04] border border-white/10">
-          <i className="ri-hammer-line text-2xl text-zinc-500" />
+          <i className="ri-weight-line text-2xl text-zinc-500" />
         </div>
         <h3 className="rk-h3" style={{ fontSize: '1.2rem', color: '#fff' }}>{t('mc_coming_soon_title')}</h3>
         <p className="text-sm text-zinc-400 mt-2 leading-relaxed max-w-sm mx-auto">{t('mc_coming_soon_desc')}</p>
@@ -1043,7 +1043,7 @@ function PlanWeeksRender({ plan }: { plan: Plan }) {
                       className="rounded-xl overflow-hidden bg-white/[0.02] border border-white/[0.06]"
                       style={{ borderLeft: `3px solid ${color}` }}>
                       <div className="px-3 pt-2.5 pb-1.5 flex items-baseline justify-between gap-2">
-                        <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 15, letterSpacing: 1.5, color: '#fff' }}>
+                        <span style={{ fontFamily: 'var(--font-display)', fontSize: 15, letterSpacing: 1.5, color: '#fff' }}>
                           {dayLabel.toUpperCase()}
                         </span>
                         <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: isRest ? 'rgba(255,255,255,0.35)' : color }}>

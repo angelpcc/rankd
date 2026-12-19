@@ -41,7 +41,7 @@ export default function StreakRow({ activeDates, streak, days = 14 }: Props) {
         <p className="rk-label" style={{ color: 'var(--t-2)' }}>{t('mc_streak_row_title')}</p>
         <p className="flex items-baseline gap-1.5">
           <i className="ri-fire-fill" style={{ color: streak > 0 ? 'var(--accent)' : 'var(--t-3)', fontSize: 16 }} />
-          <CountUp value={streak} style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 24, color: 'var(--t-1)', lineHeight: 1 }} />
+          <CountUp value={streak} style={{ fontFamily: 'var(--font-display)', fontSize: 24, color: 'var(--t-1)', lineHeight: 1 }} />
           <span className="text-xs" style={{ color: 'var(--t-3)' }}>
             {t(streak === 1 ? 'mc_metric_day' : 'mc_metric_days')}
           </span>

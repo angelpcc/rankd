@@ -221,12 +221,12 @@ export default function SparringLog({ profile, showToast }: Props) {
         <div className="grid grid-cols-2 gap-3 max-w-sm">
           <div className="rk-card" style={{ padding: '16px 18px' }}>
             <i className="ri-boxing-line text-[#E10600]"></i>
-            <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 34, lineHeight: 1, color: '#fff', marginTop: 6 }}>{stats.rounds}</p>
+            <p style={{ fontFamily: 'var(--font-display)', fontSize: 34, lineHeight: 1, color: '#fff', marginTop: 6 }}>{stats.rounds}</p>
             <p className="text-[10px] text-zinc-500 uppercase tracking-wider mt-1">{t('mc_sp_total_rounds')}</p>
           </div>
           <div className="rk-card" style={{ padding: '16px 18px' }}>
             <i className="ri-calendar-check-line text-sky-400"></i>
-            <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 34, lineHeight: 1, color: '#fff', marginTop: 6 }}>{stats.sessions}</p>
+            <p style={{ fontFamily: 'var(--font-display)', fontSize: 34, lineHeight: 1, color: '#fff', marginTop: 6 }}>{stats.sessions}</p>
             <p className="text-[10px] text-zinc-500 uppercase tracking-wider mt-1">{t('mc_sp_sessions_count')}</p>
           </div>
         </div>
@@ -276,7 +276,7 @@ export default function SparringLog({ profile, showToast }: Props) {
                     </button>
                   ) : (
                     <div className="w-12 h-12 flex-shrink-0 flex flex-col items-center justify-center rounded-xl bg-red-600/12 border border-red-500/30">
-                      <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, lineHeight: 1, color: '#E10600' }}>{x.rounds}</span>
+                      <span style={{ fontFamily: 'var(--font-display)', fontSize: 20, lineHeight: 1, color: '#E10600' }}>{x.rounds}</span>
                       <span className="text-[8px] text-zinc-500 uppercase tracking-wider">{t('mc_sp_rounds_short')}</span>
                     </div>
                   )}

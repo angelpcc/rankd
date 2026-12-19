@@ -70,7 +70,7 @@ export default function MobilityRoutines() {
             </p>
           )}
         </div>
-        <span className="flex-shrink-0 text-xs font-semibold text-[#C9A84C]" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
+        <span className="flex-shrink-0 text-xs font-semibold text-[#C9A84C]" style={{ fontFamily: 'var(--font-ui)' }}>
           {m.seconds}s{m.perSide ? ` ${t('mc_mob_per_side')}` : ''}
         </span>
       </div>

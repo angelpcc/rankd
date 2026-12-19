@@ -1,0 +1,37 @@
+/* Nutrición: el día de un vistazo y las comidas por franja. */
+.nu-day { display: block; width: 100%; padding: 16px; border-radius: var(--r-card); background: var(--panel); text-align: left; color: var(--muted); font-size: 14px; cursor: pointer; }
+.nu-day-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.nu-day-top strong { font: 400 46px/0.9 var(--font-display); color: var(--text); font-variant-numeric: tabular-nums; }
+.nu-day-top small { display: inline-flex; align-items: center; font-size: 14px; color: var(--body); }
+.nu-bar { display: block; height: 4px; border-radius: 2px; background: var(--raised); overflow: hidden; }
+.nu-bar--big { height: 8px; margin-top: 12px; border-radius: 4px; }
+.nu-bar i { display: block; height: 100%; border-radius: inherit; background: var(--text); transition: width 300ms var(--ease-out); }
+.nu-macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.nu-macros p { font-size: 13px; white-space: nowrap; }
+.nu-macros p strong { font-weight: 600; font-size: 16px; color: var(--text); }
+.nu-macros .nu-bar { margin: 6px 0; }
+.nu-macros small { font-size: 13px; }
+
+.nu-water { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 12px 12px 12px 16px; border-radius: var(--r-card); background: var(--panel); }
+.nu-water > button:first-child { min-width: 0; text-align: left; font-size: 13px; color: var(--muted); cursor: pointer; }
+.nu-water small { display: block; font-size: 14px; color: var(--body); }
+.nu-water strong { font: 400 26px/1.1 var(--font-display); color: var(--text); }
+.nu-water .nu-bar { margin-top: 6px; }
+.nu-water .rk-nav-btn { padding-inline: 11px; }
+
+.nu-slot { padding: 4px 8px 4px 16px; }
+.nu-slot + .nu-slot { box-shadow: inset 0 1px 0 var(--line); }
+.nu-slot-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding-right: 10px; text-align: left; cursor: pointer; }
+.nu-slot-head > i { font-size: 20px; color: var(--body); }
+.nu-slot-head > span { flex: 1; font: 600 16px/1.3 var(--font-ui); }
+.nu-slot-head > small { font-size: 14px; color: var(--muted); }
+.nu-meal { display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding-left: 32px; font-size: 15px; line-height: 1.4; color: var(--body); }
+.nu-meal p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.nu-meal .ap-icon { font-size: 18px; color: var(--muted); }
+.nu-meal--todo { color: var(--muted); }
+.nu-past { padding: 8px 0; font-size: 15px; line-height: 1.4; color: var(--body); }
+.nu-past small { display: block; font-size: 13px; color: var(--muted); }
+
+.nu-topic + .nu-topic { border-top: 1px solid var(--line); }
+.nu-topic > summary { min-height: 56px; color: var(--text); }
+.nu-topic p { padding-bottom: 16px; font-size: 15px; line-height: 1.6; color: var(--body); }

@@ -126,7 +126,7 @@ export default function AdjustPlanReview({ current, proposed, applying, mode, on
                   <div key={d.day} className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5"
                     style={{ opacity: st !== 'same' && !accepted.has(k) ? 0.5 : 1 }}>
                     <div className="flex items-center gap-2 mb-1">
-                      <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 14, letterSpacing: 1.2, color: '#fff' }}>{label.toUpperCase()}</span>
+                      <span style={{ fontFamily: 'var(--font-display)', fontSize: 14, letterSpacing: 1.2, color: '#fff' }}>{label.toUpperCase()}</span>
                       {badge(st)}
                       {st !== 'same' && (
                         <label className="ml-auto flex items-center gap-1 cursor-pointer">

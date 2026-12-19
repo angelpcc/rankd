@@ -150,7 +150,7 @@ export default function GearBrands({ profile, mode = 'pro' }: Props) {
                 <div className="rk-card h-full flex flex-col" style={{ padding: 18 }}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 22, letterSpacing: 1, color: '#fff', lineHeight: 1.1 }}>{b.name}</h3>
+                      <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, letterSpacing: 1, color: '#fff', lineHeight: 1.1 }}>{b.name}</h3>
                       <p className="text-[10px] text-zinc-600 uppercase tracking-wider mt-0.5">{b.origin}</p>
                     </div>
                     <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-1 rounded-full flex-shrink-0"

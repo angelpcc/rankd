@@ -89,7 +89,7 @@ export default function LastStrengthSession({ profile, onOpen }: Props) {
       <div className="relative flex items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-xl bg-orange-500/12 border border-orange-500/30 text-orange-400">
-            <i className="ri-hammer-line"></i>
+            <i className="ri-weight-line"></i>
           </div>
           <div>
             <p className="text-sm font-bold text-white">{t('mc_last_session_title')}</p>

@@ -172,15 +172,15 @@ export default function WeightCutPlanner({ current, target, weighIn, classLabel,
         {/* Resumen del corte */}
         <div className="grid grid-cols-3 gap-3">
           <div className="rk-card" style={{ padding: '16px 14px', textAlign: 'center' }}>
-            <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, lineHeight: 0.9, color: '#E10600' }}>{plan.toLose}</span>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 32, lineHeight: 0.9, color: '#E10600' }}>{plan.toLose}</span>
             <p className="text-[11px] text-zinc-500 uppercase tracking-wider mt-1.5">{t('mc_wc_to_lose')}</p>
           </div>
           <div className="rk-card" style={{ padding: '16px 14px', textAlign: 'center' }}>
-            <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, lineHeight: 0.9, color: '#fff' }}>{plan.daysToWeighIn}</span>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 32, lineHeight: 0.9, color: '#fff' }}>{plan.daysToWeighIn}</span>
             <p className="text-[11px] text-zinc-500 uppercase tracking-wider mt-1.5">{t('mc_wc_days')}</p>
           </div>
           <div className="rk-card" style={{ padding: '16px 14px', textAlign: 'center' }}>
-            <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, lineHeight: 0.9, color: plan.needsGradual ? verdictCfg.color : '#E10600' }}>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 32, lineHeight: 0.9, color: plan.needsGradual ? verdictCfg.color : '#E10600' }}>
               {plan.needsGradual ? plan.weeklyLoss : '—'}
             </span>
             <p className="text-[11px] text-zinc-500 uppercase tracking-wider mt-1.5">{t('mc_wc_per_week')}</p>

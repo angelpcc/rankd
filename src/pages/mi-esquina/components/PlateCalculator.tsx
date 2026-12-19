@@ -112,7 +112,7 @@ export default function PlateCalculator({ open, onClose, onUse }: Props) {
 
         {/* Total */}
         <div className="text-center py-2">
-          <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 40, lineHeight: 1, color: '#fff' }}>
+          <p style={{ fontFamily: 'var(--font-display)', fontSize: 40, lineHeight: 1, color: '#fff' }}>
             {t('mc_plc_total')} {total} kg
           </p>
           <p className="text-[11px] text-zinc-500 mt-1">{breakdown}</p>

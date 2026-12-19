@@ -78,10 +78,10 @@ export default function AgendaWeekStrip({ profile }: Props) {
           return (
             <button key={dISO} onClick={() => setExpanded((cur) => cur === dISO ? null : dISO)}
               className="flex flex-col items-center gap-1.5 cursor-pointer flex-1 min-w-0">
-              <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--t-3)' }}>{dayLabel(d)}</span>
+              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--t-3)' }}>{dayLabel(d)}</span>
               <span className="flex items-center justify-center"
                 style={{
-                  fontFamily: "'Bebas Neue', sans-serif", fontSize: 18, lineHeight: 1,
+                  fontFamily: 'var(--font-display)', fontSize: 18, lineHeight: 1,
                   width: 30, height: 30, borderRadius: '50%', color: numColor,
                   border: isToday ? '2px dashed var(--accent)' : expanded === dISO ? '2px solid var(--s-3)' : '2px solid transparent',
                 }}>

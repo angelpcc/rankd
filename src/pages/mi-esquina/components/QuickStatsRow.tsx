@@ -13,7 +13,7 @@ interface Props {
 }
 
 const SESSION_ICONS: Record<string, string> = {
-  sparring: 'ri-boxing-line', tecnica: 'ri-focus-3-line', fuerza: 'ri-hammer-line',
+  sparring: 'ri-boxing-line', tecnica: 'ri-focus-3-line', fuerza: 'ri-weight-line',
   cardio: 'ri-run-line', flexibilidad: 'ri-body-scan-line', recuperacion: 'ri-heart-pulse-line',
 };
 
@@ -84,7 +84,7 @@ export default function QuickStatsRow({ profile, weekSessions, weekTarget = 5, o
         <button key={c.key} onClick={c.onClick}
           className="group rk-card text-left cursor-pointer relative overflow-hidden" style={{ padding: '14px 10px', transform: 'none' }}>
           <i className={c.icon} style={{ color: c.color, fontSize: 16 }}></i>
-          <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(18px,4vw,24px)', lineHeight: 1, color: c.color, marginTop: 6 }} className="truncate">
+          <p style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(18px,4vw,24px)', lineHeight: 1, color: c.color, marginTop: 6 }} className="truncate">
             {c.big}
           </p>
           <p className="text-[9px] text-zinc-500 uppercase tracking-wider mt-1 leading-tight truncate">{c.label}</p>

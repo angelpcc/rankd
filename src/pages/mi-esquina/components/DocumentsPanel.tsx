@@ -83,17 +83,10 @@ export function DocumentExpiryAlert({ profile, onOpen }: { profile: Profile; onO
   const n = isExpired ? alert.expired : alert.warning;
 
   return (
-    <button onClick={onOpen}
-      className={`w-full flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition-colors cursor-pointer ${isExpired ? 'bg-red-600/10 border-red-500/35 hover:bg-red-600/15' : 'bg-orange-500/10 border-orange-500/35 hover:bg-orange-500/15'}`}
-      style={{ minHeight: 44 }}>
-      <i className={`text-xl flex-shrink-0 ${isExpired ? 'ri-error-warning-fill text-red-400' : 'ri-time-line text-orange-400'}`}></i>
-      <span className="flex-1 min-w-0">
-        <span className={`block text-sm font-bold ${isExpired ? 'text-red-300' : 'text-orange-300'}`}>
-          {isExpired ? t('mc_docs_alert_expired', { count: n }) : t('mc_docs_alert_warning', { count: n })}
-        </span>
-        <span className="block text-[11px] text-zinc-400 mt-0.5">{t('mc_docs_alert_cta')}</span>
-      </span>
-      <i className="ri-arrow-right-s-line text-zinc-500 flex-shrink-0"></i>
+    <button type="button" onClick={onOpen} className="ap-note w-full text-left cursor-pointer">
+      <i aria-hidden className="ri-folder-warning-line" style={isExpired ? { color: 'var(--red-ink)' } : undefined} />
+      <span className="flex-1">{isExpired ? t('mc_docs_alert_expired', { count: n }) : t('mc_docs_alert_warning', { count: n })}</span>
+      <b className="ap-more">{t('ap_review')}</b>
     </button>
   );
 }

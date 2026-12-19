@@ -521,14 +521,14 @@ export default function ProtocolPlayer({ protocol, saving, ultima, onExit, onFin
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 {abierto ? (
                   <>
-                    <p className="leading-none tabular-nums" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(56px, 17vw, 84px)', color: '#fff' }}>
+                    <p className="leading-none tabular-nums" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(56px, 17vw, 84px)', color: '#fff' }}>
                       {clock(segElapsed)}
                     </p>
                     <p className="rk-label mt-1" style={{ fontSize: 11 }}>{t('mc_pt_free')}</p>
                   </>
                 ) : manual ? (
                   <>
-                    <p className="rk-num leading-none" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(48px, 15vw, 72px)', color: '#fff' }}>
+                    <p className="rk-num leading-none" style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(48px, 15vw, 72px)', color: '#fff' }}>
                       {byReps ? segment.reps : (segment.meters! >= 1000 ? +(segment.meters! / 1000).toFixed(2) : segment.meters)}
                     </p>
                     <p className="rk-label mt-1" style={{ fontSize: 11 }}>
@@ -541,7 +541,7 @@ export default function ProtocolPlayer({ protocol, saving, ultima, onExit, onFin
                 ) : (
                   <>
                     <p className={`leading-none tabular-nums ${final ? 'animate-pulse' : ''}`}
-                      style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(56px, 17vw, 84px)', color: final ? '#ff6b66' : '#fff' }}>
+                      style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(56px, 17vw, 84px)', color: final ? '#ff6b66' : '#fff' }}>
                       {clock(remaining)}
                     </p>
                     <p className="text-xs mt-1 tabular-nums" style={{ color: 'var(--t-3)' }}>
@@ -560,7 +560,7 @@ export default function ProtocolPlayer({ protocol, saving, ultima, onExit, onFin
                   return (
                     <div key={v.id} className="rounded-2xl px-2 py-2.5 transition-colors"
                       style={{ background: on ? tinte(tono, 0.14) : 'rgba(255,255,255,0.04)', border: `1px solid ${on ? tinte(tono, 0.5) : 'var(--line)'}` }}>
-                      <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(30px, 9vw, 42px)', lineHeight: 0.95, color: '#fff', margin: 0 }}>
+                      <p style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px, 9vw, 42px)', lineHeight: 0.95, color: '#fff', margin: 0 }}>
                         {formatVarValue(v, segment.values[v.id] as number)}
                         {v.unit && <span className="text-sm ml-1" style={{ color: 'var(--t-3)' }}>{v.unit}</span>}
                       </p>
@@ -818,7 +818,7 @@ function Campo({ label, value, onChange, inputMode, placeholder, sufijo }: {
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div className="rounded-2xl px-2 py-3.5 text-center" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--line)' }}>
-      <p style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(22px,6vw,28px)', lineHeight: 1, color: '#fff', margin: 0 }}>{value}</p>
+      <p style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(22px,6vw,28px)', lineHeight: 1, color: '#fff', margin: 0 }}>{value}</p>
       <p className="rk-label" style={{ fontSize: 10, marginTop: 6 }}>{label}</p>
     </div>
   );
