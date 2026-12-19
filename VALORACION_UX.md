@@ -104,12 +104,12 @@ Nada de esto borra datos: las tablas y lo que hayan guardado los usuarios se que
 | Q1 | **Asesor** de la barra (Consulta, Plan y Sesión) | No funciona mientras esté en pausa y ocupa el sitio de algo útil | Aviso "disponible pronto" en Perfil. El código se conserva para cuando vuelva | Hecho. En Perfil pone "Asesor · Disponible pronto" |
 | Q2 | Pestaña **Foto** del plato | No funciona todavía | Se conserva el código | Hecho. El código sigue guardado |
 | Q3 | Pestaña **Guía** de nutrición | Texto largo que se lee una vez | Enlace al final del Diario | Hecho. Ahora es un enlace al final del Diario |
-| Q4 | **Inicio** del panel del peleador | Contadores a cero y accesos repetidos | Perfil | Pendiente |
-| Q5 | Resumen intermedio de **Fuerza** y de **Nutrición** | Un escalón de más | Fusionados con la pantalla de trabajo | Pendiente |
+| Q4 | **Inicio** del panel del peleador | Contadores a cero y accesos repetidos | Perfil | Hecho |
+| Q5 | Resumen intermedio de **Fuerza** y de **Nutrición** | Un escalón de más | Fusionados con la pantalla de trabajo | Hecho |
 | Q6 | **Programar** dentro de Fuerza | Repite lo que hace la Agenda | Agenda | Pendiente |
 | Q7 | Pestaña **Asesor** de Material | No funciona todavía | Se conserva el código | Hecho. El código sigue guardado |
 | Q8 | **Tienda** | No hay nada que vender | Se quita la página. Vuelve cuando haya producto | Pendiente |
-| Q9 | Tarjetas repetidas en los paneles y consejos de la marca | Repiten la barra o son relleno | — | Pendiente |
+| Q9 | Tarjetas repetidas en los paneles y consejos de la marca | Repiten la barra o son relleno | — | Hecho |
 | Q10 | **Compartir progreso** | Ningún botón lleva a esa pantalla: ya era inaccesible | Se conserva el código | Hecho. El código sigue guardado |
 | Q11 | Bloques repetidos de la portada | Dicen lo mismo tres veces | — | Pendiente |
 | Q12 | Fotos con franja roja en la cabecera de cada sección | Empujan lo importante hacia abajo y hacen que todo parezca igual | Se quedan donde dicen algo: tarjeta de Hoy, días vacíos, portada y ficha | Pendiente |
