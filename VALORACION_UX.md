@@ -2,7 +2,9 @@
 
 19 de diciembre de 2026 · rama `claude/simplificar-movil`
 
-Cómo se ha hecho: he recorrido la app con las ocho cuentas demo a 390 px de ancho, abriendo cada sección y los formularios principales **sin guardar nada**. Las capturas del "antes" están en [docs/capturas-ux/antes](docs/capturas-ux/antes). "Tocables" es el número de botones, enlaces y campos que hay en la pantalla completa, contando la barra de abajo. "Pantallas" es cuántas veces hay que deslizar un móvil entero para llegar al final.
+Cómo se ha hecho: he recorrido la app con las ocho cuentas demo a 390 px de ancho, abriendo las secciones y los formularios principales **sin guardar nada**. Las capturas del "antes" están en [docs/capturas-ux/antes](docs/capturas-ux/antes). "Tocables" es el número de botones, enlaces y campos que hay en la pantalla completa, contando la barra de abajo. "Pantallas" es cuántas veces hay que deslizar un móvil entero para llegar al final.
+
+**Lo que no llegué a recorrer en esta fase:** el ancho de 375 px, las secciones interiores de Mi Esquina con las cuentas de aficionado y autónomo, la gestión del club con la cuenta de gimnasio, las pestañas "Premium" y "Mi Marca" de la marca, Logros, el modo "El Rincón" del temporizador, el panel de administración y Creator Studio. Las cifras salen de un contador automático: sirven para comparar, no son exactas al elemento.
 
 ---
 

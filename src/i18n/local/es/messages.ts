@@ -26,4 +26,6 @@ export default {
   msg_input_ph: 'Mensaje a {{name}}...',
   msg_input_name_fallback: 'usuario',
   msg_hint: 'Enter para enviar · Shift+Enter para nueva línea',
+  msg_send_failed: 'No se ha enviado. Tu texto sigue aquí: inténtalo otra vez.',
+  msg_text_label: 'Tu mensaje',
 };

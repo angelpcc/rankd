@@ -35,16 +35,17 @@ export function useBrands() {
       let servicesMap: Record<string, BrandService[]> = {};
 
       if (userIds.length > 0) {
-        const { data: profilesData } = await supabase
+        const { data: profilesData, error: profilesError } = await supabase
           .from('profiles')
           .select('id, user_type')
           .in('id', userIds)
           .eq('user_type', 'brand');
+        if (profilesError) throw profilesError;
 
         if (profilesData && profilesData.length > 0) {
           const profileIds = profilesData.map((p) => p.id);
 
-          const [{ data: productsData }, { data: servicesData }] = await Promise.all([
+          const [{ data: productsData, error: productsError }, { data: servicesData, error: servicesError }] = await Promise.all([
             supabase
               .from('brand_products')
               .select('*')
@@ -57,6 +58,7 @@ export function useBrands() {
               .order('created_at', { ascending: false }),
           ]);
 
+          if (productsError || servicesError) throw productsError || servicesError;
           if (productsData) {
             productsData.forEach((p) => {
               if (!productsMap[p.brand_profile_id]) productsMap[p.brand_profile_id] = [];

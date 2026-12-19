@@ -39,6 +39,7 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'en' ? 'en-GB' : 'es-ES';
   const [input, setInput] = useState('');
+  const [sendError, setSendError] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const other = conversation.other_user;
@@ -51,8 +52,10 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
   const handleSend = async () => {
     if (!input.trim() || sending) return;
     const text = input;
-    setInput('');
-    await onSend(text);
+    setSendError(false);
+    const sent = await onSend(text);
+    if (sent) setInput(current => current === text ? '' : current);
+    else setSendError(true);
     inputRef.current?.focus();
   };
 
@@ -65,6 +68,7 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
 
   return (
     <div className="rs-thread flex flex-col flex-1 min-h-0">
+      {sendError && <p role="alert" className="text-sm text-amber-200 p-4 border-b border-white/10">{t('msg_send_failed')}</p>}
       {/* Header */}
       <div className="flex items-center gap-3 px-5 py-4 border-b border-zinc-800 flex-shrink-0">
         <div className="relative flex-shrink-0">
@@ -146,6 +150,7 @@ export default function ChatWindow({ conversation, messages, loading, sending, c
       <div className="flex-shrink-0 px-4 py-3 border-t border-zinc-800">
         <div className="rs-write flex items-end gap-2 rounded-xl p-2">
           <textarea
+            aria-label={t('msg_text_label')}
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
