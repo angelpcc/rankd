@@ -32,7 +32,6 @@ import FighterTraining from './components/FighterTraining';
 import NutritionHub from './components/NutritionHub';
 import RingHub from './components/RingHub';
 
-const AsesorHub = lazy(() => import('./components/AsesorHub'));
 const ShareProgress = lazy(() => import('./components/ShareProgress'));
 
 // ════════════════════════════════════════════════════════════════
@@ -47,7 +46,7 @@ const ShareProgress = lazy(() => import('./components/ShareProgress'));
 //   kind  tipo de actividad ya elegido
 // ════════════════════════════════════════════════════════════════
 
-type Section = 'hoy' | 'agenda' | 'asesor' | 'compartir' | TrackId;
+type Section = 'hoy' | 'agenda' | 'compartir' | TrackId;
 
 const TRACK_LABEL: Record<TrackId, string> = {
   peso: 'mc_pr_tab_weight',
@@ -76,7 +75,7 @@ export default function MiEsquinaPage() {
   const mode: 'pro' | 'hobby' = isHobby ? 'hobby' : 'pro';
   const asked = params.get('s') || 'hoy';
   const isTrack = (TRACK as readonly string[]).includes(asked) && !(isHobby && asked === 'ring');
-  const section: Section = asked === 'agenda' || asked === 'asesor' || asked === 'compartir' ? asked : isTrack ? (asked as TrackId) : 'hoy';
+  const section: Section = asked === 'agenda' || asked === 'compartir' ? asked : isTrack ? (asked as TrackId) : 'hoy';
   const tab = params.get('tab') || undefined;
   const date = params.get('date') || undefined;
   const kind = params.get('kind') || undefined;
@@ -179,11 +178,6 @@ export default function MiEsquinaPage() {
           <AgendaHub {...common} mode={mode} tab={tab} onTab={setTab} date={date} onLogged={bump}
             onGoStrength={logStrength} onGoActivity={logActivity}
             onGoBoxing={(id) => navigate(`/mi-esquina/timer?session=${encodeURIComponent(id)}`)} />
-        )}
-        {section === 'asesor' && (
-          <Suspense fallback={<ShellLoading />}>
-            <AsesorHub {...common} initialTab={tab} onGoPlan={() => go('agenda', { tab: 'planificar' })} onGoAgenda={() => go('agenda')} />
-          </Suspense>
         )}
         {section === 'compartir' && <Suspense fallback={<ShellLoading />}><ShareProgress {...common} mode={mode} /></Suspense>}
         {section === 'peso' && <WeightTracker {...common} mode={mode} />}
