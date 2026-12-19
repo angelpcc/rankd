@@ -106,7 +106,7 @@ Nada de esto borra datos: las tablas y lo que hayan guardado los usuarios se que
 | Q3 | Pestaña **Guía** de nutrición | Texto largo que se lee una vez | Enlace al final del Diario | Hecho. Ahora es un enlace al final del Diario |
 | Q4 | **Inicio** del panel del peleador | Contadores a cero y accesos repetidos | Perfil | Hecho |
 | Q5 | Resumen intermedio de **Fuerza** y de **Nutrición** | Un escalón de más | Fusionados con la pantalla de trabajo | Hecho |
-| Q6 | **Programar** dentro de Fuerza | Repite lo que hace la Agenda | Agenda | Pendiente |
+| Q6 | **Programar** dentro de Fuerza | Repite lo que hace la Agenda | Agenda | Hecho. En Fuerza queda un enlace a la Agenda |
 | Q7 | Pestaña **Asesor** de Material | No funciona todavía | Se conserva el código | Hecho. El código sigue guardado |
 | Q8 | **Tienda** | No hay nada que vender | Se quita la página. Vuelve cuando haya producto | Pendiente |
 | Q9 | Tarjetas repetidas en los paneles y consejos de la marca | Repiten la barra o son relleno | — | Hecho |

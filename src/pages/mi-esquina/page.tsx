@@ -180,7 +180,7 @@ export default function MiEsquinaPage() {
         {section === 'peso' && <WeightTracker {...common} mode={mode} />}
         {section === 'fuerza' && (
           <FuerzaSection {...common} tab={tab} onTab={setTab} initialDate={date} onLogged={bump}
-            onGoAgenda={() => go('agenda', { tab: 'planificar' })} />
+            onGoAgenda={() => go('agenda')} />
         )}
         {section === 'actividad' && (
           <FighterTraining {...common} initialDate={date} initialKind={kind} refreshKey={refreshKey}

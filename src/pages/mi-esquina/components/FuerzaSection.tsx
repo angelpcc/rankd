@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Profile } from '@/lib/supabase';
-import { Tabs } from '@/components/app/ui';
+import { Item, Tabs } from '@/components/app/ui';
 import StrengthLog from './StrengthLog';
-import StrengthProgram from './StrengthProgram';
 import StrengthProgress from './StrengthProgress';
 import ExerciseLibrary from './ExerciseLibrary';
 import MobilityRoutines from './MobilityRoutines';
@@ -32,7 +31,7 @@ const TABS = [
   { id: 'movilidad', key: 'mc_str_tab_mobility' },
 ];
 
-export default function FuerzaSection({ profile, showToast, onLogged, tab, onTab, initialDate }: Props) {
+export default function FuerzaSection({ profile, showToast, onLogged, tab, onTab, initialDate, onGoAgenda }: Props) {
   const { t } = useTranslation();
   const active = TABS.some((x) => x.id === tab) ? (tab as string) : 'registrar';
   // Sube al guardar desde aquí: el historial y la progresión vuelven a cargar.
@@ -45,7 +44,9 @@ export default function FuerzaSection({ profile, showToast, onLogged, tab, onTab
         <>
           <StrengthLog profile={profile} showToast={showToast} hideSummaryBlocks hideHistory onSeeHistory={() => onTab('historial')}
             initialDate={initialDate} onLogged={() => { setSaved((k) => k + 1); onLogged?.(); }} />
-          <StrengthProgram profile={profile} showToast={showToast} />
+          <div className="ap-list mt-4">
+            <Item icon="ri-calendar-event-line" label={t('ap_str_plan')} hint={t('ap_str_plan_hint')} onClick={onGoAgenda} />
+          </div>
         </>
       )}
       {active === 'historial' && <StrengthLog key={saved} profile={profile} showToast={showToast} hideSummaryBlocks hideRegisterCta />}
