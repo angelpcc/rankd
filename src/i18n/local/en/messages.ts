@@ -18,7 +18,7 @@ export default {
   msg_today: 'Today',
 
   msg_empty_title: 'No conversations',
-  msg_empty_desc: 'Conversations will appear here when you accept or are accepted for an opportunity.',
+  msg_empty_desc: 'When someone writes to you, or you write to someone, the conversation will show up here.',
 
   msg_chat_empty_title: 'Start the conversation',
   msg_chat_empty_desc: 'Send the first message to {{name}}',

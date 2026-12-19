@@ -3,7 +3,7 @@ export default {
   esl_members: 'Exclusivo para miembros',
   esl_title_1: 'Mi',
   esl_title_2: 'esquina',
-  esl_sub: 'Tu rincón de entrenamiento en RANKD: registra tus sesiones, mantén tu racha, controla tu progreso y muy pronto entrena con tu Coach IA personal. Compitas o entrenes por afición.',
+  esl_sub: 'Tu rincón de entrenamiento en RANKD: registra tus sesiones, mantén tu racha, controla tu progreso y muy pronto entrena con tu Asesor personal. Compitas o entrenes por afición.',
   esl_cta_go: 'Ir a Mi Esquina →',
   esl_cta_join: 'Crear cuenta gratis →',
 
@@ -29,8 +29,8 @@ export default {
   esl_f1_desc: 'Registra cada sesión: tipo, duración, intensidad y notas',
   esl_f2_title: 'Rachas y progreso',
   esl_f2_desc: 'Mantén la disciplina con tu racha de días y estadísticas',
-  esl_f3_title: 'Coach IA',
-  esl_f3_desc: 'Rutinas, estrategia y dudas resueltas por tu entrenador IA',
+  esl_f3_title: 'Asesor',
+  esl_f3_desc: 'Rutinas, estrategia y dudas resueltas por tu Asesor personal',
   esl_f4_title: 'Para todos',
   esl_f4_desc: 'Compitas o entrenes por afición, esta es tu esquina',
 };

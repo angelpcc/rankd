@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Opportunity, Profile } from '@/lib/supabase';
 import { isFighterType, isSponsorshipType } from '../lib/opportunityTypes';
+import { initialsOf } from '@/lib/initials';
 
 // Las dos listas y sus comprobaciones viven en lib/opportunityTypes: las usan
 // tres pantallas y no pintan nada.
@@ -29,7 +30,7 @@ export default function OpportunityCard({ opportunity: opp, publisher, isApplied
   const locale = i18n.language === 'en' ? 'en-GB' : 'es-ES';
   const isSponsorship = isSponsorshipType(opp.type);
   const cfg = typeConfig[opp.type] || typeConfig.combate;
-  const initials = (publisher?.full_name || 'E').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+  const initials = initialsOf(publisher?.full_name, 'E');
 
   const disciplineLabels: Record<string, string> = {
     boxing: t('disc_boxing'), mma: t('disc_mma'), kickboxing: t('disc_kickboxing'),

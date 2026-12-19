@@ -75,7 +75,7 @@ export default function CombosLibrary({
               {targetRound != null ? t('tm_round_n', { n: targetRound + 1 }) : t('tm_lib_sub')}
             </p>
           </div>
-          <button onClick={onClose} className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-zinc-300 hover:text-white cursor-pointer">
+          <button onClick={onClose} aria-label={t('btn_close')} className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-zinc-300 hover:text-white cursor-pointer">
             <i className="ri-close-line text-xl"></i>
           </button>
         </div>

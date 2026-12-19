@@ -133,6 +133,8 @@ export default {
   btn_saving: 'Saving...',
   btn_save_brand: 'Save brand',
   btn_close: 'Close',
+  btn_decrease: 'Decrease',
+  btn_increase: 'Increase',
   btn_visit_web: 'Visit website',
 
   // Brand labels
@@ -198,6 +200,18 @@ export default {
   error_password_short: 'Password must be at least 6 characters.',
   error_email_not_confirmed: 'You must confirm your email before signing in. Check your inbox.',
   error_wrong_credentials: 'Incorrect email or password.',
+  error_server_unreachable: "We can't reach RANKD right now. Check your connection and try again in a few minutes.",
+  // Default tab titles (src/router/routeTitle.ts)
+  title_default: 'RANKD — The platform for combat sports fighters, promoters and brands',
+  title_auth: 'Sign in',
+  title_register: 'Create account',
+  title_onboarding: 'Complete your profile',
+  title_dashboard: 'My dashboard',
+  title_admin: 'Admin',
+  title_terms: 'Terms and conditions',
+  title_privacy: 'Privacy policy',
+  title_legal: 'Legal notice',
+  title_not_found: 'Page not found',
   error_select_account_type: 'Please select an account type.',
   error_fill_name_email: 'Please fill in your name and email to continue.',
   error_save: 'Error saving. Please try again.',

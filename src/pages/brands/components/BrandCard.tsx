@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Brand } from '@/lib/supabase';
+import { initialsOf } from '@/lib/initials';
 
 interface BrandCardProps {
   brand: Brand;
@@ -8,12 +9,7 @@ interface BrandCardProps {
 export default function BrandCard({ brand }: BrandCardProps) {
   const { t } = useTranslation();
 
-  const initials = brand.name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = initialsOf(brand.name);
 
   return (
     <div className="group bg-white/[0.03] border border-white/[0.08] rounded-2xl overflow-hidden hover:border-red-500/40 transition-all duration-300">

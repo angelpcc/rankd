@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase, Profile, Fighter } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { initialsOf } from '@/lib/initials';
 
 interface FighterWithProfile {
   fighter: Fighter;
@@ -107,7 +108,9 @@ export default function BrandTalentSearch({ showToast, onOpenMessages }: Props) 
 
   useEffect(() => {
     const load = async () => {
-      const { data: fighters } = await supabase.from('fighters').select('*');
+      // Solo perfiles públicos: quien pulsa "Ocultar" en su panel deja de
+      // aparecer a marcas y promotoras. Antes salían todos igualmente.
+      const { data: fighters } = await supabase.from('fighters').select('*').eq('is_public', true);
       if (!fighters || fighters.length === 0) { setLoading(false); return; }
       const profileIds = fighters.map((f) => f.profile_id);
       const { data: profiles } = await supabase.from('profiles').select('*').in('id', profileIds);
@@ -276,7 +279,7 @@ export default function BrandTalentSearch({ showToast, onOpenMessages }: Props) 
       ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map(({ fighter, profile, score }) => {
-            const initials = (profile.full_name || 'F').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+            const initials = initialsOf(profile.full_name, 'F');
             const discColor = disciplineColors[fighter.discipline || ''] || disciplineColors.other;
             const followers = fakeFollowers(score);
             const hasSocial = profile.instagram || profile.youtube || profile.twitter;
@@ -416,7 +419,7 @@ export default function BrandTalentSearch({ showToast, onOpenMessages }: Props) 
         /* LIST VIEW */
         <div className="space-y-2">
           {filtered.map(({ fighter, profile, score }) => {
-            const initials = (profile.full_name || 'F').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+            const initials = initialsOf(profile.full_name, 'F');
             const discColor = disciplineColors[fighter.discipline || ''] || disciplineColors.other;
             const followers = fakeFollowers(score);
             const hasSocial = profile.instagram || profile.youtube || profile.twitter;

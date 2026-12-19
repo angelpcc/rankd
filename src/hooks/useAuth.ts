@@ -4,6 +4,7 @@ import { supabase, Profile } from '@/lib/supabase';
 import { getViewAs, VIEW_AS_EVENT, type ViewAsState } from '@/lib/viewAs';
 import { isAdminEmail } from '@/lib/admin';
 import { trackVisit } from '@/lib/trackVisit';
+import { unlockPreview } from '@/lib/previewGate';
 
 interface AuthState {
   user: User | null;
@@ -77,6 +78,10 @@ export function useAuth() {
       if (!active) return;
       setState(prev => ({ ...prev, session, user: session?.user ?? null }));
       if (session?.user) {
+        // Quien ha entrado con su cuenta en este dispositivo es de dentro: se
+        // le deja la marca de acceso para que, si un día se le cierra la
+        // sesión, no caiga en "Próximamente" sin forma de volver.
+        unlockPreview();
         const uid = session.user.id;
         setTimeout(() => { if (active) fetchProfile(uid); }, 0);
       } else {

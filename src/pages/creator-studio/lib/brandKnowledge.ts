@@ -49,10 +49,10 @@ export const AUDIENCES: AudienceProfile[] = [
 // Secciones principales del producto, con el valor que ofrece cada una —
 // esto es lo que un vídeo/post/mensaje promocional debería transmitir.
 export const SECTIONS: ProductSection[] = [
-  { key: 'mi-esquina', label: 'Mi Esquina', value: 'El entrenador personal 24/7: diario de entrenos, peso, fuerza, nutrición y Coach IA en un solo sitio.' },
+  { key: 'mi-esquina', label: 'Mi Esquina', value: 'El entrenador personal 24/7: diario de entrenos, peso, fuerza, nutrición y un Asesor personal en un solo sitio.' },
   { key: 'opportunities', label: 'Oportunidades', value: 'Combates, castings y colaboraciones publicados por organizaciones y marcas, filtrables por disciplina y categoría.' },
   { key: 'fighters', label: 'Directorio de peleadores', value: 'Perfiles verificados y con récord real, buscables por disciplina, categoría de peso y nivel.' },
-  { key: 'timer', label: 'Temporizador de asaltos', value: 'Cronómetro de boxeo con combos sugeridos por IA y sonido de esquina real.' },
+  { key: 'timer', label: 'Temporizador de asaltos', value: 'Cronómetro de boxeo con combos sugeridos por el Asesor y sonido de esquina real.' },
   { key: 'club', label: 'Club / Gimnasios', value: 'Vincula un gimnasio con sus alumnos para seguir su progreso desde un mismo panel.' },
 ];
 

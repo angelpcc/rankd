@@ -103,7 +103,7 @@ export default function DashMobileNav({ tabs, activeId, onSelect, accent = 'red'
       )}
 
       {/* Barra inferior */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-zinc-950/95 backdrop-blur border-t border-white/10 flex rk-safe-bottom">
+      <div data-bottom-bar className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-zinc-950/95 backdrop-blur border-t border-white/10 flex rk-safe-bottom">
         {inline.map(slot)}
         {needsMore && (
           <button

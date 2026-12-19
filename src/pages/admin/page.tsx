@@ -235,7 +235,7 @@ export default function AdminPage() {
     { id: 'comunicados', label: 'Comunicados', icon: 'ri-mail-send-line' },
     { id: 'soporte', label: 'Soporte', icon: 'ri-customer-service-2-line', badge: stats?.openTickets || undefined },
     { id: 'usuarios', label: 'Usuarios', icon: 'ri-group-line' },
-    { id: 'ia', label: 'Consumo IA', icon: 'ri-sparkling-2-line' },
+    { id: 'ia', label: 'Consumo del Asesor', icon: 'ri-sparkling-2-line' },
     { id: 'vercomo', label: 'Ver como', icon: 'ri-eye-line' },
   ];
 
@@ -431,7 +431,7 @@ export default function AdminPage() {
                         <i className="ri-magic-line text-xl"></i>
                       </div>
                       <p className="text-sm font-bold text-white">Creator Studio</p>
-                      <p className="text-xs text-zinc-400 mt-1 leading-relaxed">Genera vídeos, publicaciones y mensajes con IA</p>
+                      <p className="text-xs text-zinc-400 mt-1 leading-relaxed">Genera vídeos, publicaciones y mensajes de forma automatizada</p>
                       <p className="text-xs font-bold mt-3 flex items-center gap-1 group-hover:gap-2 transition-all" style={{ color: '#E10600' }}>
                         Abrir <i className="ri-arrow-right-line"></i>
                       </p>

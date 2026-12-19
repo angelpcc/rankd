@@ -5,7 +5,9 @@
 export default function SEOContent() {
   return (
     <div style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap' }} aria-hidden="false">
-      <h1>La plataforma para peleadores, promotoras y marcas de deportes de combate</h1>
+      {/* h2, no h1: la portada ya tiene su h1 visible en el Hero, y dos h1 en
+          la misma página confunden a los buscadores. */}
+      <h2>La plataforma para peleadores, promotoras y marcas de deportes de combate</h2>
       <p>
         RANKD es la plataforma gratuita que conecta peleadores profesionales y amateurs con promotoras,
         managers y marcas de deportes de combate en España y Latinoamérica. Boxeo, MMA, kickboxing,

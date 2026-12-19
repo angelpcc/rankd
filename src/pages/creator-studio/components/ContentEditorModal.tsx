@@ -89,7 +89,7 @@ export default function ContentEditorModal<T>({ row, accent, available, onClose,
         {error && <p className="px-6 text-xs text-red-400">{error}</p>}
 
         <div className="flex-shrink-0 flex gap-2.5 px-6 py-4 border-t border-white/[0.08]" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}>
-          <button onClick={variation} disabled={varying || !available} title={!available ? 'IA disponible pronto' : undefined}
+          <button onClick={variation} disabled={varying || !available} title={!available ? 'Disponible pronto' : undefined}
             style={{ minHeight: 44 }}
             className="flex items-center gap-1.5 px-4 rounded-xl border border-white/15 text-zinc-300 text-xs font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:border-white/30 transition-colors">
             {varying ? <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> : <i className="ri-refresh-line"></i>}

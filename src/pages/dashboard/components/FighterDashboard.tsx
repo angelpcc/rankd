@@ -14,6 +14,7 @@ import VerificationPanel from './VerificationPanel';
 import ProfileCompletionBanner from './ProfileCompletionBanner';
 import GearHub from '@/pages/mi-esquina/components/GearHub';
 import { useFighterCompletion } from '@/hooks/useProfileCompletion';
+import { initialsOf } from '@/lib/initials';
 
 interface Props { profile: Profile; }
 
@@ -259,7 +260,7 @@ export default function FighterDashboard({ profile }: Props) {
   }
 
   const isHobby = currentProfile.athlete_mode === 'hobby';
-  const initials = (fullName || profile.full_name || 'F').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+  const initials = initialsOf(fullName || profile.full_name, 'F');
   const totalFights = (parseInt(wins, 10) || 0) + (parseInt(losses, 10) || 0) + (parseInt(draws, 10) || 0);
   const winRate = totalFights > 0 ? Math.round(((parseInt(wins, 10) || 0) / totalFights) * 100) : null;
 
@@ -378,10 +379,13 @@ export default function FighterDashboard({ profile }: Props) {
                   fondo cinematográfico con brillo rojo. Card primaria: 1 por
                   pantalla; el resto del overview queda como .rk-card. */}
               <div className="card-primary relative overflow-hidden anim-fade-up" style={{ padding: 0 }}>
-                {/* Fondo diseñado del sistema (sin foto): degradado + glow rojo */}
-                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(10,10,11,0.9) 0%, rgba(10,10,11,0.7) 55%, rgba(10,10,11,0.92) 100%)' }} />
-                <div className="rk-glow-red" style={{ width: 340, height: 340, top: -160, right: -80, borderRadius: '50%' }} />
-                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(115deg, rgba(225,6,0,0.10) 0%, transparent 42%)' }} />
+                {/* Fondo diseñado del sistema (sin foto): degradado + glow rojo.
+                    `position: absolute` va en línea a propósito: la regla global
+                    `.card-primary > *` los vuelve `relative`, y entonces el
+                    brillo de 340 px ocupaba sitio y abría un hueco enorme. */}
+                <div className="inset-0 pointer-events-none" style={{ position: 'absolute', zIndex: 0, background: 'linear-gradient(115deg, rgba(10,10,11,0.9) 0%, rgba(10,10,11,0.7) 55%, rgba(10,10,11,0.92) 100%)' }} />
+                <div className="rk-glow-red" style={{ position: 'absolute', zIndex: 0, width: 340, height: 340, top: -160, right: -80, borderRadius: '50%' }} />
+                <div className="inset-0 pointer-events-none" style={{ position: 'absolute', zIndex: 0, background: 'linear-gradient(115deg, rgba(225,6,0,0.10) 0%, transparent 42%)' }} />
                 <div className="relative flex items-center gap-4 sm:gap-5 p-5 sm:p-7">
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="" className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover object-top border-2 border-red-500/40 flex-shrink-0" style={{ boxShadow: '0 10px 40px rgba(225,6,0,0.28)' }} />
@@ -749,7 +753,7 @@ export default function FighterDashboard({ profile }: Props) {
                       <option value="highlight">Highlight</option><option value="fight">Combate</option>
                       <option value="training">Entrenamiento</option><option value="interview">Entrevista</option>
                     </select>
-                    <button onClick={addVideo} disabled={!fighter || !videoTitle.trim() || !videoUrl.trim()} className="bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white px-4 rounded-xl transition-colors cursor-pointer whitespace-nowrap"><i className="ri-add-line"></i></button>
+                    <button onClick={addVideo} aria-label={t('dash_video_add')} disabled={!fighter || !videoTitle.trim() || !videoUrl.trim()} className="bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white px-4 rounded-xl transition-colors cursor-pointer whitespace-nowrap"><i className="ri-add-line"></i></button>
                   </div>
                 </div>
               </div>
@@ -788,7 +792,7 @@ export default function FighterDashboard({ profile }: Props) {
                   <input type="number" value={achYear} onChange={(e) => setAchYear(e.target.value)} className="bg-white/[0.04] border border-white/10 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-500" placeholder={t('dash_ach_year_ph')} disabled={!fighter} />
                   <div className="flex gap-2">
                     <input value={achDesc} onChange={(e) => setAchDesc(e.target.value)} className="flex-1 bg-white/[0.04] border border-white/10 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-500" placeholder={t('dash_ach_desc_ph')} disabled={!fighter} />
-                    <button onClick={addAchievement} disabled={!fighter || !achTitle.trim()} className="bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white px-4 rounded-xl transition-colors cursor-pointer whitespace-nowrap"><i className="ri-add-line"></i></button>
+                    <button onClick={addAchievement} aria-label={t('dash_ach_add')} disabled={!fighter || !achTitle.trim()} className="bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white px-4 rounded-xl transition-colors cursor-pointer whitespace-nowrap"><i className="ri-add-line"></i></button>
                   </div>
                 </div>
               </div>

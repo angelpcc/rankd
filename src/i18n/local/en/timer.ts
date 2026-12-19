@@ -155,10 +155,10 @@ export default {
   tm_focus_exits: 'Exits',
 
   // ── AI combos ──
-  tm_ai_title: 'Let the AI build your session',
+  tm_ai_title: 'Let the Advisor build your session',
   tm_ai_sub: 'Tell it what you want to work on and it hands you one combo per round, loaded straight into the timer.',
   tm_ai_ph: 'e.g. 6 rounds working counters',
-  tm_ai_cta: 'Ask the AI',
+  tm_ai_cta: 'Ask the Advisor',
   tm_ai_generating: 'Building your session...',
   tm_ai_loaded: 'Combos loaded into your rounds',
   tm_ai_error: 'Could not build the session. Try again.',

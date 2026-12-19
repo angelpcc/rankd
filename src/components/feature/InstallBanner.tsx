@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import RankdLogo from '@/components/base/RankdLogo';
 
@@ -29,6 +30,25 @@ function detectPlatform(): 'ios' | 'android' | 'other' {
   return 'other';
 }
 
+// Pantallas donde el banner estorba: el login y el alta (lo primero que ve
+// alguien nuevo, y tapaba "¿Has olvidado la contraseña?"), el temporizador a
+// pantalla completa y los imprimibles.
+const HIDDEN_ON = [/^\/auth/, /^\/registro/, /^\/onboarding/, /^\/unirse/, /^\/mi-esquina\/timer/, /\/imprimir$/, /^\/vista-previa/];
+
+/**
+ * Alto que ocupan las barras fijas de abajo (navegación de los paneles, botón
+ * de empezar del temporizador). Llevan `data-bottom-bar`. El banner se coloca
+ * encima: antes las tapaba y no se podía navegar hasta cerrarlo.
+ */
+function bottomBarsHeight(): number {
+  let h = 0;
+  document.querySelectorAll<HTMLElement>('[data-bottom-bar]').forEach((el) => {
+    if (getComputedStyle(el).display === 'none') return;
+    h = Math.max(h, window.innerHeight - el.getBoundingClientRect().top);
+  });
+  return Math.max(0, Math.round(h));
+}
+
 function recentlyDismissed(): boolean {
   try {
     const raw = localStorage.getItem(DISMISS_KEY);
@@ -53,6 +73,20 @@ export default function InstallBanner() {
   const [showSteps, setShowSteps] = useState(false);
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [platform, setPlatform] = useState<'ios' | 'android' | 'other'>('other');
+  const [lift, setLift] = useState(0);
+  const { pathname } = useLocation();
+  const hiddenHere = HIDDEN_ON.some((re) => re.test(pathname));
+
+  // Se vuelve a medir al cambiar de pantalla (las páginas cargan con retraso,
+  // de ahí el segundo intento) y al girar el móvil.
+  useEffect(() => {
+    if (!visible) return;
+    const measure = () => setLift(bottomBarsHeight());
+    measure();
+    const later = window.setTimeout(measure, 800);
+    window.addEventListener('resize', measure);
+    return () => { window.clearTimeout(later); window.removeEventListener('resize', measure); };
+  }, [visible, pathname]);
 
   useEffect(() => {
     // En escritorio no molestamos, y si ya está instalada tampoco.
@@ -103,7 +137,7 @@ export default function InstallBanner() {
     setShowSteps(true);
   }, [deferred, dismiss]);
 
-  if (!visible) return null;
+  if (!visible || hiddenHere) return null;
 
   const steps = platform === 'ios'
     ? { title: t('pwa_ios_title'), icon: 'ri-share-box-line', items: [t('pwa_ios_1'), t('pwa_ios_2'), t('pwa_ios_3')] }
@@ -116,7 +150,8 @@ export default function InstallBanner() {
         className="rk-install-banner"
         style={{
           position: 'fixed', left: 12, right: 12,
-          bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
+          // Con barra abajo, su alto ya incluye la zona segura del iPhone.
+          bottom: lift > 0 ? lift + 10 : 'calc(12px + env(safe-area-inset-bottom, 0px))',
           zIndex: 10040,
           background: 'linear-gradient(135deg, rgba(14,14,14,0.98) 0%, rgba(8,8,8,0.98) 100%)',
           border: '1px solid rgba(255,255,255,0.12)',

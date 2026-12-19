@@ -9,12 +9,10 @@
 // insinúa que haya nada detrás. Se probó a poner uno ("Ya tengo cuenta") y se
 // quitó por decisión del dueño.
 //
-// OJO al efecto secundario: la puerta se abre con la marca de PreviewEntry O
-// con sesión iniciada. Quien entra por la sesión (la app instalada en el móvil)
-// no tiene la marca en ese dispositivo, así que el día que se le cierre la
-// sesión cae aquí — y en modo standalone no hay barra de direcciones donde
-// escribir /vista-previa-rk28. La salida entonces es abrir
-// rankd-black.vercel.app/vista-previa-rk28 en el navegador normal del móvil.
+// La app instalada en el móvil nunca se queda aquí atrapada: su icono abre
+// /app (tu espacio o el login), PublicGate la manda al login si llega a una
+// ruta cerrada sin sesión, y quien inicia sesión en un dispositivo se queda
+// con la marca de acceso aunque luego la cierre.
 export default function ComingSoonPage() {
   return (
     <div

@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Profile, Fighter } from '@/lib/supabase';
 import VerifiedBadge from '@/components/base/VerifiedBadge';
+import { initialsOf } from '@/lib/initials';
 
 // Claves i18n para disciplina y nivel (comparten traducción en toda la app).
 const disciplineKey: Record<string, string> = {
@@ -29,7 +30,7 @@ interface Props {
 export default function FighterCard({ profile, fighter }: Props) {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const initials = (profile.full_name || 'F').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+  const initials = initialsOf(profile.full_name, 'F');
   const disciplineColor = disciplineColors[fighter.discipline || ''] || disciplineColors.other;
   const totalFights = fighter.wins + fighter.losses + fighter.draws;
   const winRate = totalFights > 0 ? Math.round((fighter.wins / totalFights) * 100) : null;

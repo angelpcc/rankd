@@ -25,6 +25,16 @@ function isRecoveryUrl(): boolean {
     || hash.includes('type=recovery');
 }
 
+/**
+ * ¿El fallo es que no hemos llegado al servidor (sin red, o Supabase caído o
+ * en pausa)? Las respuestas de verdad traen un código 4xx (contraseña mala,
+ * demasiados intentos…). Sin código, o con un 5xx, el problema no es de la
+ * persona — y decirle "contraseña incorrecta" la manda a buscar donde no es.
+ */
+function isUnreachable(err: { status?: number }): boolean {
+  return !err.status || err.status >= 500;
+}
+
 // Logo de Google en sus colores, para el botón de acceso.
 function GoogleIcon() {
   return (
@@ -288,7 +298,9 @@ export default function AuthPage() {
     const { data, error: err } = await supabase.auth.signInWithPassword({ email, password });
     if (err) {
       let msg = t('error_wrong_credentials');
-      if (err.message.toLowerCase().includes('rate limit') || err.message.toLowerCase().includes('email rate')) {
+      if (isUnreachable(err)) {
+        msg = t('error_server_unreachable');
+      } else if (err.message.toLowerCase().includes('rate limit') || err.message.toLowerCase().includes('email rate')) {
         msg = t('error_rate_limit');
       } else if (err.message.toLowerCase().includes('email not confirmed')) {
         msg = t('error_email_not_confirmed');
@@ -318,9 +330,16 @@ export default function AuthPage() {
     e.preventDefault();
     setLoading(true);
     setError('');
-    await supabase.auth.resetPasswordForEmail(email.trim(), {
+    const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/auth?recuperar=1`,
     });
+    // Sin conexión sí se dice: no revela nada sobre la cuenta, y si no, la
+    // persona se queda esperando un correo que nunca salió.
+    if (err && isUnreachable(err)) {
+      setError(t('error_server_unreachable'));
+      setLoading(false);
+      return;
+    }
     setSuccess(t('auth_forgot_sent'));
     setLoading(false);
   };
@@ -374,7 +393,9 @@ export default function AuthPage() {
 
     if (signUpErr) {
       let msg = signUpErr.message;
-      if (msg.toLowerCase().includes('rate limit') || msg.toLowerCase().includes('email rate')) {
+      if (isUnreachable(signUpErr)) {
+        msg = t('error_server_unreachable');
+      } else if (msg.toLowerCase().includes('rate limit') || msg.toLowerCase().includes('email rate')) {
         msg = t('error_rate_limit');
       } else if (msg.toLowerCase().includes('already registered') || msg.toLowerCase().includes('already been registered')) {
         msg = t('error_already_registered');

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase, Opportunity, Profile } from '@/lib/supabase';
+import { initialsOf } from '@/lib/initials';
 
 interface OppWithPublisher extends Opportunity {
   publisher?: Profile;
@@ -139,7 +140,7 @@ export default function BrandEventSearch({ showToast }: Props) {
           {filtered.map((opp) => {
             const cfg = typeConfig[opp.type] || typeConfig.combate;
             const pub = opp.publisher;
-            const pubInitials = (pub?.full_name || 'O').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+            const pubInitials = initialsOf(pub?.full_name, 'O');
 
             return (
               <div key={opp.id} className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-zinc-600 transition-all">

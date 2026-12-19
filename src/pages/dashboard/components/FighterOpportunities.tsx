@@ -380,7 +380,7 @@ export default function FighterOpportunities({ profile, fighter, showToast }: Pr
               <p className="text-xs text-zinc-500 mt-0.5">
                 {showAll
                   ? `${filteredExplore.length} oportunidad${filteredExplore.length !== 1 ? 'es' : ''} en total`
-                  : `${matchingOpps.length} oportunidad${matchingOpps.length !== 1 ? 'es' : ''} que coinciden con tu perfil`
+                  : `${matchingOpps.length} oportunidad${matchingOpps.length !== 1 ? 'es que coinciden' : ' que coincide'} con tu perfil`
                 }
               </p>
             </div>
@@ -408,10 +408,16 @@ export default function FighterOpportunities({ profile, fighter, showToast }: Pr
             <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 flex items-center gap-3">
               <i className="ri-filter-3-line text-red-400 text-sm flex-shrink-0"></i>
               <p className="text-xs text-zinc-400">
-                Mostrando oportunidades compatibles con tu perfil:
-                {fighter.discipline && <span className="text-white ml-1 font-medium">{fighter.discipline.replace('_', ' ')}</span>}
-                {fighter.weight_class && <span className="text-white ml-1 font-medium">· {fighter.weight_class}</span>}
-                {fighter.experience_level && <span className="text-white ml-1 font-medium">· {fighter.experience_level}</span>}
+                {/* Los valores se guardan en inglés (boxing, semi_pro…): aquí se
+                    traducen, que antes salía "perfil:boxing· Ligero· professional". */}
+                Mostrando oportunidades compatibles con tu perfil:{' '}
+                <span className="text-white font-medium">
+                  {[
+                    fighter.discipline && t(`disc_${fighter.discipline}`, { defaultValue: fighter.discipline }),
+                    fighter.weight_class,
+                    fighter.experience_level && t(`exp_${fighter.experience_level.replace('_', '')}`, { defaultValue: fighter.experience_level }),
+                  ].filter(Boolean).join(' · ')}
+                </span>
                 . Las oportunidades abiertas a todos también aparecen aquí.
               </p>
             </div>

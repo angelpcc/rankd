@@ -92,7 +92,7 @@ export default function EventTicketsManager({ event, profile, onClose, showToast
             <p className="rk-eyebrow" style={{ fontSize: '0.6rem' }}>ENTRADAS</p>
             <h3 className="text-base font-bold text-white truncate">{event.title}</h3>
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full bg-white/[0.05] text-zinc-400 hover:text-white cursor-pointer transition-colors flex-shrink-0">
+          <button onClick={onClose} aria-label="Cerrar" className="w-8 h-8 flex items-center justify-center rounded-full bg-white/[0.05] text-zinc-400 hover:text-white cursor-pointer transition-colors flex-shrink-0">
             <i className="ri-close-line"></i>
           </button>
         </div>

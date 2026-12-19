@@ -3,7 +3,7 @@ export default {
   esl_members: 'Members only',
   esl_title_1: 'My',
   esl_title_2: 'corner',
-  esl_sub: 'Your training corner in RANKD: log your sessions, keep your streak, track your progress and, very soon, train with your personal AI Coach. Whether you compete or train for fun.',
+  esl_sub: 'Your training corner in RANKD: log your sessions, keep your streak, track your progress and, very soon, train with your personal Advisor. Whether you compete or train for fun.',
   esl_cta_go: 'Go to My Corner →',
   esl_cta_join: 'Create a free account →',
 
@@ -29,8 +29,8 @@ export default {
   esl_f1_desc: 'Log every session: type, duration, intensity and notes',
   esl_f2_title: 'Streaks and progress',
   esl_f2_desc: 'Stay disciplined with your day streak and stats',
-  esl_f3_title: 'AI Coach',
-  esl_f3_desc: 'Routines, strategy and questions answered by your AI coach',
+  esl_f3_title: 'Advisor',
+  esl_f3_desc: 'Routines, strategy and questions answered by your personal Advisor',
   esl_f4_title: 'For everyone',
   esl_f4_desc: 'Whether you compete or train for fun, this is your corner',
 };

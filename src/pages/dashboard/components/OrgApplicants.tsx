@@ -5,6 +5,7 @@ import type { TFunction } from 'i18next';
 import { supabase, Opportunity, Profile, Fighter } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import VerifiedBadge from '@/components/base/VerifiedBadge';
+import { initialsOf } from '@/lib/initials';
 
 interface Application {
   id: string;
@@ -68,7 +69,7 @@ function ApplicantCard({
   const locale = i18n.language === 'en' ? 'en-GB' : 'es-ES';
   const p = app.fighter_profile;
   const f = app.fighter;
-  const initials = (p?.full_name || 'F').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+  const initials = initialsOf(p?.full_name, 'F');
   const cfg = statusConfig[app.status];
   const level = f?.experience_level || '';
   const hasSocials = p?.instagram || p?.tiktok || p?.youtube || p?.twitter;

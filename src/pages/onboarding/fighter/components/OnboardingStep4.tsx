@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
+import { initialsOf } from '@/lib/initials';
 
 interface Props {
   profileId: string;
@@ -18,7 +19,7 @@ export default function OnboardingStep4({ profileId, fullName, onBack, onFinish,
   const [uploadError, setUploadError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const initials = (fullName || 'F').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+  const initials = initialsOf(fullName, 'F');
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

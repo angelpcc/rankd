@@ -18,7 +18,7 @@ export default {
   msg_today: 'Hoy',
 
   msg_empty_title: 'Sin conversaciones',
-  msg_empty_desc: 'Las conversaciones aparecerán aquí cuando aceptes o seas aceptado en una oportunidad.',
+  msg_empty_desc: 'Cuando alguien te escriba, o escribas tú a alguien, la conversación aparecerá aquí.',
 
   msg_chat_empty_title: 'Inicia la conversación',
   msg_chat_empty_desc: 'Envía el primer mensaje a {{name}}',

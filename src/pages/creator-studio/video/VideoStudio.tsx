@@ -94,7 +94,7 @@ export default function VideoStudio() {
             : <><i className="ri-movie-2-line"></i> 🎬 Generar vídeo</>}
         </button>
         {available === false && (
-          <p className="text-[11px] text-[#C9A84C] flex items-center gap-1.5"><i className="ri-time-line"></i>IA disponible pronto: falta la clave de Anthropic en el servidor.</p>
+          <p className="text-[11px] text-[#C9A84C] flex items-center gap-1.5"><i className="ri-time-line"></i>La generación automatizada estará disponible pronto.</p>
         )}
       </div>
 

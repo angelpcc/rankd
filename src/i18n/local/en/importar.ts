@@ -42,7 +42,7 @@ export default {
 
   // Said on purpose: with no AI key the screen is NOT half-broken, the browser
   // reader parses the same text. Without this line it would look broken.
-  mc_imp_no_ai: 'No AI configured: the text is still read.',
+  mc_imp_no_ai: 'Automated reading is coming soon: the text is still read.',
 
   // Photo of the document. AI only: the browser cannot read an image, so the
   // button stays hidden when no key is configured.
