@@ -503,4 +503,18 @@ export default {
   ap_gy_empty_text: 'When your club adds you to its group on Rankd, it will show here.',
   ap_gy_share: 'Share my activity',
   ap_gy_leave_ask: 'Leave “{{what}}”? They will stop seeing your activity.',
+  // Entreno guiado
+  ap_rn_hint: 'The weight is the one from your last time. Change it if today is different.',
+  ap_rn_exit: 'You have done {{done}} of {{total}} sets. You can save them before leaving.',
+  ap_rn_finish: '{{done}} of {{total}} sets done. Only the ones you ticked are saved.',
+  ap_rn_save: 'Save workout',
+  ap_rn_slot: 'If you train twice that day',
+  ap_rn_so_far: 'So far',
+  ap_rn_next: 'Next:',
+  ap_rn_meters: 'metres',
+  ap_rn_km: 'Kilometres',
+  ap_rn_m: 'Metres',
+  ap_rn_pace: 'Pace per km',
+  ap_rn_hr: 'Heart rate',
+  ap_rn_exit_pt: 'You are {{time}} in, with {{n}} of {{total}} blocks done. You can save it as a session.',
 };

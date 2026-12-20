@@ -513,4 +513,18 @@ export default {
   ap_gy_empty_text: 'Cuando tu club te añada a su grupo en Rankd, aparecerá aquí.',
   ap_gy_share: 'Compartir mi actividad',
   ap_gy_leave_ask: '¿Salir de «{{what}}»? Dejará de ver tu actividad.',
+  // Entreno guiado
+  ap_rn_hint: 'El peso es el de tu última vez. Cámbialo si hoy es otro.',
+  ap_rn_exit: 'Llevas {{done}} de {{total}} series. Puedes guardarlas antes de salir.',
+  ap_rn_finish: '{{done}} de {{total}} series hechas. Se guardan solo las que has marcado.',
+  ap_rn_save: 'Guardar entreno',
+  ap_rn_slot: 'Si entrenas dos veces ese día',
+  ap_rn_so_far: 'Llevas',
+  ap_rn_next: 'Después:',
+  ap_rn_meters: 'metros',
+  ap_rn_km: 'Kilómetros',
+  ap_rn_m: 'Metros',
+  ap_rn_pace: 'Ritmo por km',
+  ap_rn_hr: 'Pulsaciones',
+  ap_rn_exit_pt: 'Llevas {{time}} y {{n}} de {{total}} tramos. Puedes guardarlo como una sesión.',
 };

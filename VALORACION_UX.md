@@ -114,6 +114,9 @@ Nada de esto borra datos: las tablas y lo que hayan guardado los usuarios se que
 | Q11 | Bloques repetidos de la portada | Dicen lo mismo tres veces | — | Pendiente |
 | Q12 | Fotos con franja roja en la cabecera de cada sección | Empujan lo importante hacia abajo y hacen que todo parezca igual | Se quedan donde dicen algo: tarjeta de Hoy, días vacíos, portada y ficha | Pendiente |
 | Q13 | En el **Temporizador**: filtro por "trabajo", categorías de combinaciones, vista previa de la sesión en bloques y ventanas de vídeo de técnica | Opciones que se abrían todas a la vez. De los vídeos no había ningún archivo | Se elige por deporte, nivel o buscando el golpe | Hecho |
+| Q14 | En **Nutrición**: botón "Apuntar en el diario" aparte del de "Marcar hecha", barra de progreso del plan, objetivo repetido dentro del Plan y filtro de la biblioteca de suplementos | Eran dos toques para lo mismo y datos que ya están en el Diario | Comer un plato del plan lo tacha y lo apunta de un toque | Hecho |
+| Q15 | En **Material**: formulario completo para cada pieza y filtro de marcas por nivel | Nueve campos para decir "tengo guantes" | Se toca la pieza y ya está; la fecha y la marca se cambian dentro | Hecho |
+| Q16 | En los **entrenos guiados**: anillo, tabla de todos los tramos debajo y segunda fila de botones | Cuatro bloques que leer con las manos ocupadas | Un tramo a pantalla completa. Los demás, en el botón de lista | Hecho |
 
 ---
 
