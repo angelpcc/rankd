@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, Profile } from '@/lib/supabase';
 import { isMissingTable } from '@/lib/dbState';
+import { fmtDecimal } from '@/lib/formatNumber';
+import { BlockHead, ScreenHead } from '@/components/app/ui';
 import VoiceButton from '@/components/feature/VoiceButton';
 
 export interface SparringLite {
@@ -133,6 +135,7 @@ export default function SparringPlayer({ profile, sparring, showToast, onBack }:
   };
 
   const removeNote = async (id: string) => {
+    if (!window.confirm(t('ap_rg_confirm_delete'))) return;
     setNotes((prev) => prev.filter((n) => n.id !== id));
     const { error } = await supabase.from('sparring_notes').delete().eq('id', id);
     if (error) { showToast(t('error_save'), 'error'); loadNotes(); }
@@ -145,104 +148,45 @@ export default function SparringPlayer({ profile, sparring, showToast, onBack }:
     v.play().catch(() => { /* el navegador puede bloquear autoplay */ });
   };
 
-  const dateLabel = new Date(sparring.session_date + 'T12:00:00').toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  const dateLabel = new Date(`${sparring.session_date}T12:00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
-    <div className="space-y-5 max-w-3xl">
-      {/* Cabecera */}
-      <div className="flex items-center gap-3">
-        <button onClick={onBack} aria-label={t('btn_back')} className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white transition-colors cursor-pointer flex-shrink-0">
-          <i className="ri-arrow-left-line text-lg"></i>
-        </button>
-        <div className="min-w-0">
-          <h2 className="rk-h2" style={{ fontSize: 'clamp(1.3rem,3vw,1.8rem)', color: '#fff', margin: 0 }}>
-            {sparring.rounds} × {sparring.round_minutes} min
-            {sparring.partner ? <span className="text-zinc-400 font-normal text-base"> · {t('mc_sp_with')} {sparring.partner}</span> : ''}
-          </h2>
-          <p className="text-zinc-500 text-sm first-letter:uppercase">{dateLabel}</p>
-        </div>
+    <>
+      <ScreenHead onBack={onBack} title={`${sparring.rounds} × ${fmtDecimal(Number(sparring.round_minutes))} min`}
+        sub={[dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1), sparring.partner && `${t('mc_sp_with')} ${sparring.partner}`].filter(Boolean).join(' · ')} />
+
+      <div className="rg-video">
+        {loadingSrc ? <p>{t('mc_state_loading')}</p>
+          : nativePlayer && src ? <video ref={videoRef} src={src} controls playsInline onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)} />
+            : embed ? <iframe src={embed} title={t('mc_sv_video')} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+              : external ? <><p>{t('mc_sv_external_only')}</p><a href={external} target="_blank" rel="noopener noreferrer" className="rk-cta">{t('mc_sv_open_link')}</a></>
+                : <p>{t('mc_sv_no_video')}</p>}
       </div>
 
-      {/* Reproductor */}
-      <div className="rounded-2xl overflow-hidden border border-white/10 bg-black" style={{ aspectRatio: '16 / 9' }}>
-        {loadingSrc ? (
-          <div className="w-full h-full flex items-center justify-center"><div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div></div>
-        ) : nativePlayer && src ? (
-          <video ref={videoRef} src={src} controls playsInline className="w-full h-full"
-            onTimeUpdate={(e) => setCurrentTime((e.target as HTMLVideoElement).currentTime)} />
-        ) : embed ? (
-          <iframe src={embed} title="sparring" className="w-full h-full" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
-        ) : external ? (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
-            <i className="ri-external-link-line text-3xl text-zinc-500"></i>
-            <p className="text-sm text-zinc-400">{t('mc_sv_external_only')}</p>
-            <a href={external} target="_blank" rel="noopener noreferrer" className="rk-btn rk-btn-primary" style={{ fontSize: '0.85rem' }}>{t('mc_sv_open_link')}</a>
+      <BlockHead title={t('mc_sv_notes_title')} />
+      {notesUnavailable ? <p className="ap-sub">{t('mc_coming_soon_desc')}</p> : (
+        <>
+          <div className="flex items-start gap-2">
+            <textarea className="ap-input" rows={2} value={body} maxLength={400} placeholder={t('mc_sv_note_ph')} aria-label={t('mc_sv_note_ph')} onChange={(e) => setBody(e.target.value)} />
+            <VoiceButton onResult={(txt) => setBody((prev) => (prev.trim() ? `${prev} ${txt}` : txt))} compact />
           </div>
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center">
-            <i className="ri-camera-off-line text-3xl text-zinc-600"></i>
-            <p className="text-sm text-zinc-500">{t('mc_sv_no_video')}</p>
+          <div className="flex items-center gap-2 mt-2">
+            {nativePlayer && <button type="button" className="ap-chip" aria-pressed={attachTime} onClick={() => setAttachTime((v) => !v)}><i aria-hidden className="ri-time-line" />{attachTime ? t('mc_sv_at_time', { time: fmt(currentTime) }) : t('mc_sv_no_time')}</button>}
+            <button type="button" className="rk-nav-btn flex-1" onClick={addNote} disabled={saving || !body.trim()}>{saving ? t('mc_saving') : t('mc_sv_add_note')}</button>
           </div>
-        )}
-      </div>
-
-      {/* Notas */}
-      <div>
-        <div className="flex items-center gap-2 mb-3">
-          <i className="ri-sticky-note-line text-red-400"></i>
-          <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-zinc-500">{t('mc_sv_notes_title')}</p>
-        </div>
-
-        {notesUnavailable ? (
-          <div className="rk-card text-center text-zinc-500 text-sm" style={{ padding: '20px 16px' }}>{t('mc_coming_soon_desc')}</div>
-        ) : (
-          <>
-            {/* Añadir nota */}
-            <div className="rk-card space-y-2.5" style={{ padding: 16 }}>
-              <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} maxLength={400}
-                className="w-full bg-white/[0.04] border border-white/10 text-white text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-red-500 resize-none"
-                placeholder={t('mc_sv_note_ph')} />
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-2 flex-wrap">
-                <VoiceButton onResult={(txt) => setBody((prev) => (prev.trim() ? prev + ' ' + txt : txt))} compact />
-                {nativePlayer ? (
-                  <button onClick={() => setAttachTime((v) => !v)}
-                    className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-colors cursor-pointer ${attachTime ? 'text-red-400 bg-red-600/10 border-red-500/30' : 'text-zinc-500 border-white/10'}`}>
-                    <i className={attachTime ? 'ri-time-fill' : 'ri-time-line'}></i>
-                    {attachTime ? t('mc_sv_at_time', { time: fmt(currentTime) }) : t('mc_sv_no_time')}
-                  </button>
-                ) : <span className="text-[11px] text-zinc-600">{t('mc_sv_session_note')}</span>}
+          {notes.length > 0 && (
+            <div className="ap-list mt-4">
+              {notes.map((n) => (
+                <div key={n.id} className="rg-note">
+                  {n.ts_seconds != null && <button type="button" className="ap-chip" disabled={!nativePlayer} onClick={() => seekTo(n.ts_seconds as number)}><i aria-hidden className="ri-play-line" />{fmt(n.ts_seconds)}</button>}
+                  <p>{n.body}</p>
+                  <button type="button" className="ap-icon" aria-label={t('ap_delete')} onClick={() => removeNote(n.id)}><i aria-hidden className="ri-delete-bin-line" /></button>
                 </div>
-                <button onClick={addNote} disabled={saving || !body.trim()} className="rk-btn rk-btn-primary disabled:opacity-50" style={{ fontSize: '0.8rem', padding: '0.5rem 1.1rem' }}>
-                  {saving ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> : t('mc_sv_add_note')}
-                </button>
-              </div>
+              ))}
             </div>
-
-            {/* Lista de notas */}
-            {notes.length > 0 && (
-              <div className="space-y-2 mt-3">
-                {notes.map((n) => (
-                  <div key={n.id} className="rk-card group flex items-start gap-3" style={{ padding: '12px 14px' }}>
-                    {n.ts_seconds != null ? (
-                      <button onClick={() => nativePlayer && seekTo(n.ts_seconds as number)}
-                        className={`flex-shrink-0 text-[11px] font-bold tabular-nums px-2 py-1 rounded-md border ${nativePlayer ? 'text-red-400 bg-red-600/10 border-red-500/30 cursor-pointer hover:bg-red-600/20' : 'text-zinc-500 border-white/10'}`}>
-                        <i className="ri-play-mini-line"></i> {fmt(n.ts_seconds)}
-                      </button>
-                    ) : (
-                      <span className="flex-shrink-0 text-[11px] text-zinc-600 px-2 py-1"><i className="ri-sticky-note-line"></i></span>
-                    )}
-                    <p className="flex-1 min-w-0 text-sm text-zinc-200 leading-relaxed">{n.body}</p>
-                    <button onClick={() => removeNote(n.id)} className="w-7 h-7 flex items-center justify-center text-zinc-600 hover:text-red-400 cursor-pointer flex-shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                      <i className="ri-delete-bin-line text-sm"></i>
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
-        )}
-      </div>
-    </div>
+          )}
+        </>
+      )}
+    </>
   );
 }

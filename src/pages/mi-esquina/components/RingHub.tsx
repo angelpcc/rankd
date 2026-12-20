@@ -4,6 +4,7 @@ import { Tabs } from '@/components/app/ui';
 import SparringLog from './SparringLog';
 import FightAnalysis from './FightAnalysis';
 import TechniqueNotes from './TechniqueNotes';
+import '../fuerza.css';
 
 interface Props {
   profile: Profile;

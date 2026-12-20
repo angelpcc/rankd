@@ -53,7 +53,7 @@ export default function FighterTraining({ profile, showToast, initialDate, initi
   // Quien decide qué abre un cardio previsto: el mismo que usa la Agenda.
   const launcher = useActivityLauncher({
     profile, showToast, onDone: changed,
-    onGoBoxing: (id) => navigate(`/timer?session=${id}`),
+    onGoBoxing: (id) => navigate(`/mi-esquina/timer?session=${encodeURIComponent(id)}`),
     onLogManual: (date, k) => setForm({ date, kind: k }),
   });
 
