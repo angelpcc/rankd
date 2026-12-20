@@ -40,7 +40,6 @@
 .nu-plan[data-on] .ap-item-text > span { color: var(--muted); text-decoration: line-through; }
 .nu-goal { font-size: 16px; color: var(--muted); }
 .nu-goal strong { font: 400 46px/0.9 var(--font-display); font-variant-numeric: tabular-nums; color: var(--text); }
-.nu-how { font-size: 15px; line-height: 1.6; color: var(--body); }
 .nu-shop li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 16px; color: var(--text); }
 .nu-shop li + li { border-top: 1px solid var(--line); }
 .nu-shop li[data-have] { color: var(--muted); }

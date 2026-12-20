@@ -88,6 +88,9 @@ body.ap-has-bar { padding-bottom: calc(var(--bar-h) + var(--safe-bottom)); }
 .ap-chips--row::-webkit-scrollbar { display: none; }
 .ap-chips--row > button { flex: none; background: var(--panel); }
 .ap-chips--fit > button { flex: 1 1 0; padding: 0 6px; background: var(--panel); }
+/* Párrafo para leer (recetas, explicaciones). */
+.ap-read { font-size: 15px; line-height: 1.6; color: var(--body); }
+.ap-chips--page > button { background: var(--panel); }
 .ap-chips--in > button { background: var(--raised); }
 .ap-chips--in > button[aria-pressed='true'] { background: var(--text); }
 /* Una pregunta, pocas respuestas: botones altos, uno debajo de otro. */

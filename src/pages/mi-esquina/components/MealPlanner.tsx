@@ -293,7 +293,7 @@ function MealSheet({ day, index, plan, items, busy, onClose, onEat }: {
         )}
         <div>
           <p className="ap-legend">{t('ap_np_how')}</p>
-          <p className="nu-how">{recipeHow(r, i18n.language)}</p>
+          <p className="ap-read">{recipeHow(r, i18n.language)}</p>
         </div>
         {yours.length > 0 && <p className="ap-sub">{t('mc_mp_uses_yours', { list: yours.slice(0, 3).join(', ') })}</p>}
       </div>

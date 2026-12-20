@@ -164,7 +164,7 @@ export default function SupplementTracker({ profile, showToast }: Props) {
         )}>
         {open ? (
           <div className="space-y-5">
-            {sup?.description && <p className="nu-how">{sup.description}</p>}
+            {sup?.description && <p className="ap-read">{sup.description}</p>}
             <div>
               <p className="ap-legend">{t('ap_su_when')}</p>
               <div className="ap-chips">{SLOTS.map((s) => <button key={s.id} type="button" aria-pressed={slot === s.id} onClick={() => setSlot(s.id)}>{t(s.labelKey)}</button>)}</div>
@@ -174,7 +174,7 @@ export default function SupplementTracker({ profile, showToast }: Props) {
             {more.length > 0 && (
               <details className="ap-fold">
                 <summary>{t('mc_sup_benefits')}</summary>
-                <div className="nu-how space-y-2 pb-2">{more.map((x) => <p key={x}>{x}</p>)}</div>
+                <div className="ap-read space-y-2 pb-2">{more.map((x) => <p key={x}>{x}</p>)}</div>
               </details>
             )}
             <p className="ap-sub">{t('ap_su_disclaimer')}</p>

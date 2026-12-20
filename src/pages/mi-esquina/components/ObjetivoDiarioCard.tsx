@@ -66,7 +66,7 @@ export default function ObjetivoDiarioCard({ profileId, target, showToast, onCha
       <div>
         <details className="ap-fold">
           <summary>{t('mc_obj_why')}</summary>
-          <div className="nu-how space-y-2 pb-3">
+          <div className="ap-read space-y-2 pb-3">
             {target.manual ? <p>{t('mc_obj_manual_explain', { n: fmt(target.calculatedKcal ?? target.kcal) })}</p>
               : target.personalised && <><p>{t('mc_obj_explain_base', { m: fmt(target.maintenance), dias: days })}</p><p>{t(`mc_obj_explain_dir_${target.direction}`)}</p></>}
             <p>{t('mc_obj_explain_macros')}</p>
