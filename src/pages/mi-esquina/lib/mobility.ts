@@ -532,14 +532,14 @@ export const FULL_ROUTINES: FullRoutine[] = [
   {
     id: 'warmup',
     title: bi('Antes de entrenar', 'Before training'),
-    subtitle: bi('Movilidad de arriba abajo, unos 5 minutos', 'Mobility head to toe, about 5 minutes'),
+    subtitle: bi('Movilidad de arriba abajo', 'Mobility head to toe'),
     icon: 'ri-fire-line',
     itemIds: ['neck-rotations', 'arm-circles', 'pass-throughs', 'thoracic-cat-cow', 'leg-swings', 'deep-squat-hold', 'ankle-circles'],
   },
   {
     id: 'cooldown',
     title: bi('Después de entrenar', 'After training'),
-    subtitle: bi('Estiramientos para bajar pulsaciones, unos 4 minutos', 'Stretches to bring the heart rate down, about 4 minutes'),
+    subtitle: bi('Estiramientos para bajar pulsaciones', 'Stretches to bring the heart rate down'),
     icon: 'ri-heart-pulse-line',
     itemIds: ['childs-pose', 'cross-body-shoulder', 'standing-hamstring', 'standing-quad', 'wall-calf', 'figure-four'],
   },

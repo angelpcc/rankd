@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Profile } from '@/lib/supabase';
-import { Item, Tabs } from '@/components/app/ui';
+import { Tabs } from '@/components/app/ui';
 import StrengthLog from './StrengthLog';
 import StrengthProgress from './StrengthProgress';
 import ExerciseLibrary from './ExerciseLibrary';
@@ -41,15 +41,10 @@ export default function FuerzaSection({ profile, showToast, onLogged, tab, onTab
     <>
       <Tabs items={TABS.map((x) => ({ id: x.id, label: t(x.key) }))} value={active} onChange={onTab} />
       {active === 'registrar' && (
-        <>
-          <StrengthLog profile={profile} showToast={showToast} hideSummaryBlocks hideHistory onSeeHistory={() => onTab('historial')}
-            initialDate={initialDate} onLogged={() => { setSaved((k) => k + 1); onLogged?.(); }} />
-          <div className="ap-list mt-4">
-            <Item icon="ri-calendar-event-line" label={t('ap_str_plan')} hint={t('ap_str_plan_hint')} onClick={onGoAgenda} />
-          </div>
-        </>
+        <StrengthLog view="register" profile={profile} showToast={showToast} initialDate={initialDate} onPlan={onGoAgenda}
+          onLogged={() => { setSaved((k) => k + 1); onLogged?.(); }} />
       )}
-      {active === 'historial' && <StrengthLog key={saved} profile={profile} showToast={showToast} hideSummaryBlocks hideRegisterCta />}
+      {active === 'historial' && <StrengthLog key={saved} view="history" profile={profile} showToast={showToast} onLogged={onLogged} />}
       {active === 'progresion' && <StrengthProgress key={saved} profile={profile} />}
       {active === 'biblioteca' && <ExerciseLibrary isPro={profile.athlete_mode !== 'hobby'} />}
       {active === 'movilidad' && <MobilityRoutines />}

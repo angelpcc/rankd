@@ -1,45 +1,27 @@
+import '../muscles.css';
 import { useTranslation } from 'react-i18next';
 import BodyFigure from './BodyFigure';
-import '../muscles.css';
 
 export type MapGroup = 'chest' | 'shoulders' | 'biceps' | 'triceps' | 'back' | 'core' | 'legs';
 export type TrainState = 'none' | 'week' | 'today';
 
 interface Props {
   status: Record<MapGroup, TrainState>;
-  /** El muñeco es solo un SELECTOR: tocar un músculo abre el formulario de esa
-   * zona (ejercicio + peso + reps + series). No registra nada por sí mismo. */
+  /** Tocar un músculo abre el registro con ese grupo ya elegido. */
   onSelect: (g: MapGroup) => void;
 }
 
-const GROUPS: MapGroup[] = ['chest', 'shoulders', 'biceps', 'triceps', 'back', 'core', 'legs'];
-
+/** El cuerpo, con lo trabajado esta semana encendido. Se puede tocar. */
 export default function MuscleMap({ status, onSelect }: Props) {
   const { t } = useTranslation();
   return (
-    <section className="rk-card rs-muscles">
-      <h2 className="rs-kicker">{t('mc_str_map_title')}</h2>
+    <section className="rs-muscles" aria-label={t('mc_str_map_title')}>
       <div className="rs-bodies">
-        {(['front', 'back'] as const).map(side => (
-          <figure key={side}>
-            <BodyFigure side={side} status={status} onSelect={onSelect} />
-            <figcaption>{t(`mc_str_map_${side}`)}</figcaption>
-          </figure>
-        ))}
+        {(['front', 'back'] as const).map((side) => <BodyFigure key={side} side={side} status={status} onSelect={onSelect} />)}
       </div>
-      <div className="rs-legend">
-        {(['today', 'week', 'none'] as const).map(state => (
-          <span key={state} data-state={state}>{t(`mc_str_map_${state}`)}</span>
-        ))}
-      </div>
-      <div className="rs-muscle-list">
-        {GROUPS.map(g => (
-          <button key={g} type="button" onClick={() => onSelect(g)} data-zone={g} data-state={status[g]}>
-            {t(`mc_str_mg_${g}`)}
-            <span className="sr-only"> {t(`mc_str_map_${status[g]}`)}</span>
-          </button>
-        ))}
-      </div>
+      <p className="rs-legend">
+        {(['today', 'week', 'none'] as const).map((s) => <span key={s} data-state={s}>{t(`mc_str_map_${s}`)}</span>)}
+      </p>
     </section>
   );
 }

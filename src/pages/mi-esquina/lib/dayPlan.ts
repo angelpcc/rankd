@@ -7,6 +7,7 @@
 import type { MuscleGroup, WeightMode, TrackingMode } from './exercises';
 import { weightModeOf, trackingModeOf } from './exercises';
 import { desdeKg, type WeightUnit } from '@/lib/units';
+import { fmtDecimal } from '@/lib/formatNumber';
 
 export type DayPlanKind = 'strength' | 'activity' | 'meal' | 'supplement' | 'note';
 
@@ -234,15 +235,16 @@ export function paceToSec(raw: string): number {
  */
 export function fmtWeight(weightKg: number | undefined, mode: WeightMode | undefined, t: TFn, unidad: WeightUnit = 'kg'): string {
   const w = desdeKg(weightKg ?? 0, unidad);
+  const n = fmtDecimal(w, 2);
   const m = mode ?? 'total';
   // `u` es la unidad que se pinta. Iba escrita a mano dentro del texto
   // traducido ("{{n}} kg"), que es lo que hacía imposible cambiarla.
   const u = unidad;
-  if (m === 'bodyweight') return w > 0 ? t('mc_str_wt_bw_load', { n: w, u }) : t('mc_str_wt_bw');
+  if (m === 'bodyweight') return w > 0 ? t('mc_str_wt_bw_load', { n, u }) : t('mc_str_wt_bw');
   if (w <= 0) return '';
-  if (m === 'per_side') return t('mc_str_wt_per_side', { n: w, u });
-  if (m === 'per_dumbbell') return t('mc_str_wt_per_dumbbell', { n: w, u });
-  return t('mc_str_wt_total', { n: w, u });
+  if (m === 'per_side') return t('mc_str_wt_per_side', { n, u });
+  if (m === 'per_dumbbell') return t('mc_str_wt_per_dumbbell', { n, u });
+  return t('mc_str_wt_total', { n, u });
 }
 
 interface SetOpts { repsMin?: number; repsMax?: number; value?: number; trackingMode?: TrackingMode }

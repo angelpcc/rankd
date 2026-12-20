@@ -113,7 +113,7 @@ export function computePRs(rows: PRRow[]): Map<string, PRHit[]> {
         const volume = sets.reduce((a, s) => a + s.reps * (Number(s.weight_kg) || 0), 0);
         const loaded = wm !== 'bodyweight' && maxWeight > 0;
 
-        if (seenAny && loaded && maxWeight > run.bestWeight) {
+        if (seenAny && loaded && maxWeight > run.bestWeight + 0.2) { // menos es redondeo kg↔lb
           hits.push({ kind: 'weight', exercise, label, date, value: maxWeight, prev: run.bestWeight });
         }
         // Más repeticiones al mismo peso: se mira serie a serie, quedándose con

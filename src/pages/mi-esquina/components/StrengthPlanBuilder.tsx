@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
 import BottomSheet from '@/components/base/BottomSheet';
-import { MUSCLE_GROUPS, exercisesByGroup, trackingModeOf, weightModeOf, type MuscleGroup } from '../lib/exercises';
+import { MUSCLE_GROUPS, trackingModeOf, weightModeOf, type MuscleGroup } from '../lib/exercises';
 import { parseRepsInput } from '../lib/repsInput';
 import type { ExerciseSpec } from '../lib/dayPlan';
+import ExercisePicker from './ExercisePicker';
 
 interface Props {
   fighterProfileId: string;
@@ -19,20 +20,16 @@ interface Props {
 interface Draft { group: MuscleGroup; sets: string; reps: string; kg: string; last?: string }
 
 const norm = (s: string) => s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
-const FIRST = 5;
 
 /**
  * Programar fuerza, por pasos. Con decir qué músculos tocan ya se puede guardar;
  * los ejercicios, y luego sus series, son para quien los tenga decididos.
  */
 export default function StrengthPlanBuilder({ fighterProfileId, when, onClose, onBack, onSave }: Props) {
-  const { t, i18n } = useTranslation();
-  const lang: 'es' | 'en' = i18n.language === 'en' ? 'en' : 'es';
+  const { t } = useTranslation();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [groups, setGroups] = useState<MuscleGroup[]>([]);
   const [picked, setPicked] = useState<Map<string, Draft>>(new Map());
-  const [query, setQuery] = useState('');
-  const [all, setAll] = useState<MuscleGroup[]>([]);
   const [saving, setSaving] = useState(false);
 
   const toggleGroup = (g: MuscleGroup) => {
@@ -67,15 +64,6 @@ export default function StrengthPlanBuilder({ fighterProfileId, when, onClose, o
     }));
     return () => { alive = false; };
   }, [step, names, fighterProfileId]);
-
-  const lists = useMemo(() => {
-    const q = norm(query);
-    return groups.map((g) => {
-      const pool = exercisesByGroup(g, lang);
-      const found = q ? pool.filter((x) => norm(x).includes(q)) : pool;
-      return { group: g, names: q || all.includes(g) ? found : found.slice(0, FIRST), more: !q && !all.includes(g) && found.length > FIRST };
-    }).filter((l) => l.names.length > 0);
-  }, [groups, query, all, lang]);
 
   const save = async () => {
     setSaving(true);
@@ -117,28 +105,7 @@ export default function StrengthPlanBuilder({ fighterProfileId, when, onClose, o
       )}
 
       {step === 2 && (
-        <>
-          <input type="search" className="ap-input mb-5" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('mc_str_pick_exercise')} aria-label={t('mc_str_pick_exercise')} />
-          <div className="space-y-5">
-            {lists.map((l) => (
-              <div key={l.group}>
-                <p className="ap-legend">{t(`mc_str_mg_${l.group}`)}</p>
-                <div className="ap-list ap-list--raised">
-                  {l.names.map((name) => (
-                    <button key={name} type="button" className="ap-item" style={{ minHeight: 48 }} aria-pressed={picked.has(name)} onClick={() => toggleExercise(name, l.group)}>
-                      <span className="ap-item-text"><span>{name}</span></span>
-                      <i aria-hidden className={picked.has(name) ? 'ri-checkbox-circle-fill' : 'ri-checkbox-blank-circle-line'} style={{ fontSize: 22, color: picked.has(name) ? 'var(--text)' : 'var(--muted)' }} />
-                    </button>
-                  ))}
-                </div>
-                {l.more && <button type="button" className="ap-more mt-1" style={{ marginInline: 0 }} onClick={() => setAll((a) => [...a, l.group])}>{t('ap_ag_see_all')}</button>}
-              </div>
-            ))}
-            {lists.length === 0 && query.trim() && (
-              <button type="button" className="rk-nav-btn w-full" onClick={() => { toggleExercise(query.trim(), groups[0]); setQuery(''); }}>{t('ap_ag_use_name', { name: query.trim() })}</button>
-            )}
-          </div>
-        </>
+        <ExercisePicker groups={groups} isOn={(n) => picked.has(n)} onToggle={toggleExercise} />
       )}
 
       {step === 3 && (

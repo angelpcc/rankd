@@ -1,0 +1,53 @@
+/* Fuerza */
+.st-ex { border-radius: var(--r-card); background: var(--raised); }
+.st-ex > .ap-item[aria-expanded='true'] { background: none; }
+.st-ex > .ap-item[aria-expanded='true'] .ap-item-text > span { font-weight: 700; }
+.st-body { padding: 0 14px 4px; }
+.st-body .ap-input, .st-body .ap-chip, .st-body > .rk-nav-btn { background: var(--panel); }
+.st-last { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.st-last p { flex: 1 1 100%; font-size: 14px; line-height: 1.4; color: var(--body); }
+.st-last .ap-chip { flex: 1; justify-content: center; }
+.st-last small { display: block; color: var(--muted); }
+.st-sets { display: grid; grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr) 36px; align-items: center; gap: 6px; margin-bottom: 10px; }
+.st-sets > small { text-align: center; font-size: 13px; color: var(--muted); }
+.st-sets b { text-align: center; font: 400 19px/1 var(--font-display); color: var(--muted); }
+.st-sets .ap-input { text-align: center; font-weight: 600; }
+.st-sets .ap-icon { width: 36px; color: var(--muted); }
+.st-opt { width: 100%; min-height: var(--tap); display: flex; align-items: center; gap: 12px; text-align: left; font: 500 15px/1.3 var(--font-ui); color: var(--body); cursor: pointer; }
+.st-opt i { width: 22px; text-align: center; font-size: 19px; }
+.st-unit { display: flex; padding: 3px; border-radius: var(--r-chip); background: var(--raised); }
+.st-unit button { min-width: 44px; min-height: 38px; border-radius: 6px; font: 600 14px/1 var(--font-ui); color: var(--muted); cursor: pointer; }
+.st-unit button[aria-pressed='true'] { background: var(--text); color: var(--ink); }
+.st-date { position: relative; }
+.st-date[data-on] { background: var(--text); color: var(--ink); font-weight: 600; }
+.st-date input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.st-date input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+
+.st-done { padding: 12px 16px; }
+.st-done + .st-done { box-shadow: inset 0 1px 0 var(--line); }
+.st-done > p { font: 600 16px/1.3 var(--font-ui); color: var(--text); }
+.st-done > span { display: block; margin-top: 3px; font-size: 15px; line-height: 1.5; color: var(--body); white-space: pre-wrap; }
+.st-done > small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.st-done > small[data-pr] { display: flex; align-items: center; gap: 6px; color: var(--gold); }
+
+.st-tips li { display: flex; gap: 10px; font-size: 15px; line-height: 1.5; color: var(--text); }
+.st-tips li + li { margin-top: 8px; }
+.st-tips i { flex: none; font-size: 18px; }
+
+.st-prog { margin-top: 12px; padding: 16px; border-radius: var(--r-card); background: var(--panel); }
+.st-prog > p:first-child { display: flex; align-items: baseline; gap: 5px; font-size: 16px; color: var(--muted); }
+.st-prog > p strong { font: 400 46px/0.9 var(--font-display); font-variant-numeric: tabular-nums; color: var(--text); }
+.st-prog > p b { margin-left: auto; font: 600 15px/1 var(--font-ui); color: var(--body); }
+.st-prog > p b[data-up] { color: var(--ok); }
+.st-prog > small { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
+.st-metric { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.st-metric > span { font: 600 14px/1.3 var(--font-ui); color: var(--body); }
+.st-metric > select { width: auto; max-width: 62%; }
+
+.st-mob + .st-mob { box-shadow: inset 0 1px 0 var(--line); }
+.st-mob summary { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 16px; list-style: none; cursor: pointer; }
+.st-mob summary::-webkit-details-marker { display: none; }
+.st-mob summary > span { flex: 1; min-width: 0; font: 500 16px/1.3 var(--font-ui); color: var(--text); }
+.st-mob summary small { display: block; margin-top: 2px; font: 400 13px/1.4 var(--font-ui); color: var(--muted); }
+.st-mob summary > b { flex: none; text-align: right; font: 400 21px/1 var(--font-display); color: var(--text); }
+.st-mob > p { padding: 0 16px 14px; font-size: 15px; line-height: 1.55; color: var(--body); }
