@@ -11,8 +11,7 @@ import Applicants from '@/components/offers/Applicants';
 import MyOffers from '@/components/offers/MyOffers';
 import OrgProfileForm, { type OrgRow } from './OrgProfileForm';
 import BrandEventSearch from './BrandEventSearch';
-import BrandProducts from './BrandProducts';
-import BrandServices from './BrandServices';
+import BrandCatalog from './BrandCatalog';
 import BrandMetrics from './BrandMetrics';
 import MessagesPanel from './messages/MessagesPanel';
 import VerificationPanel from './VerificationPanel';
@@ -109,7 +108,7 @@ export default function BrandDashboard({ profile: initial }: { profile: Profile 
 
       <BlockHead title={t('dash_brand_group_sponsor')} action={opps.length ? t('dash_brand_view_all') : undefined} onAction={() => open('sponsorships')} />
       {opps.length === 0 ? (
-        <Empty icon="ri-hand-coin-line" title={t('ap_sponsor_empty')} text={t('ap_sponsor_empty_text')} action={t('dash_brand_fn2_publish')} onAction={() => open('sponsorships')} />
+        <Empty icon="ri-hand-coin-line" title={t('ap_sponsor_empty')} text={t('ap_sponsor_empty_text')} action={t('dash_brand_fn2_publish')} onAction={() => setParams({ tab: 'sponsorships', nueva: '1' })} />
       ) : (
         <div className="ap-list">
           {opps.slice(0, 4).map((o) => (
@@ -123,7 +122,7 @@ export default function BrandDashboard({ profile: initial }: { profile: Profile 
       <div className="ap-list">
         <Item icon="ri-store-2-line" label={t('ap_nav_catalog')} onClick={() => open('catalogo')} />
         <Item icon="ri-line-chart-line" label={t('ap_visits')} onClick={() => open('metrics')} />
-        {isPublic && <Item icon="ri-external-link-line" label={t('ap_see_public')} onClick={() => navigate('/brands')} />}
+        {isPublic && <Item icon="ri-external-link-line" label={t('ap_see_public')} onClick={() => navigate(`/marca/${profile.id}`)} />}
       </div>
     </>
   );
@@ -161,8 +160,8 @@ export default function BrandDashboard({ profile: initial }: { profile: Profile 
         <>
           <ScreenHead title={t('ap_nav_catalog')} />
           <Tabs items={catalogTabs} value={catalogTab} onChange={open} />
-          {catalogTab === 'products' && <BrandProducts profile={profile} showToast={showToast} />}
-          {catalogTab === 'services' && <BrandServices profile={profile} showToast={showToast} />}
+          {catalogTab === 'products' && <BrandCatalog key="p" profile={profile} kind="product" onChanged={load} />}
+          {catalogTab === 'services' && <BrandCatalog key="s" profile={profile} kind="service" onChanged={load} />}
           {catalogTab === 'metrics' && <BrandMetrics profile={profile} />}
         </>
       );
@@ -176,7 +175,7 @@ export default function BrandDashboard({ profile: initial }: { profile: Profile 
     }
   };
 
-  const wide = ['catalogo', 'products', 'services', 'metrics', 'messages'].includes(tab);
+  const wide = tab === 'messages';
   return (
     <AppShell profile={profile} section={`marca-${tab}`} wide={wide}>
       {loading ? <ShellLoading /> : screen()}

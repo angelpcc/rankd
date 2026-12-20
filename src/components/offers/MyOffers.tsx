@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase, type Opportunity, type Profile } from '@/lib/supabase';
 import { isPastEvent } from '@/lib/opportunityDate';
@@ -23,7 +24,9 @@ export default function MyOffers({ profile, start, onApplicants, onChanged }: {
   const [failed, setFailed] = useState(false);
   const [replies, setReplies] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<Offer | null>(null);
-  const [form, setForm] = useState<Partial<Opportunity> | null>(null);
+  const [params, setParams] = useSearchParams();
+  const [form, setForm] = useState<Partial<Opportunity> | null>(params.has('nueva') ? start : null);
+  const closeForm = () => { setForm(null); if (params.has('nueva')) setParams((p) => { p.delete('nueva'); return p; }, { replace: true }); };
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -57,7 +60,7 @@ export default function MyOffers({ profile, start, onApplicants, onChanged }: {
   };
   const saved = (o: Opportunity) => {
     setItems((l) => (l?.some((x) => x.id === o.id) ? l.map((x) => (x.id === o.id ? o : x)) : [o, ...(l || [])]));
-    setForm(null);
+    closeForm();
     onChanged?.();
   };
 
@@ -93,7 +96,7 @@ export default function MyOffers({ profile, start, onApplicants, onChanged }: {
           </div>
         </OfferSheet>
       )}
-      {form && <OfferForm profileId={profile.id} start={form} onClose={() => setForm(null)} onSaved={saved} />}
+      {form && <OfferForm profileId={profile.id} start={form} onClose={closeForm} onSaved={saved} />}
     </>
   );
 }

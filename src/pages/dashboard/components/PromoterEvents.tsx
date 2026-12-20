@@ -1,436 +1,149 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { supabase, OrgEvent, Profile } from '@/lib/supabase';
+import { supabase, type OrgEvent, type Profile } from '@/lib/supabase';
+import { isPastEvent } from '@/lib/opportunityDate';
 import { useImageUpload } from '@/hooks/useImageUpload';
-import ImageUploader from '@/components/base/ImageUploader';
+import BottomSheet from '@/components/base/BottomSheet';
+import { ShellLoading } from '@/components/app/AppShell';
+import PhotoField from '@/components/app/PhotoField';
+import { BlockHead, Empty, Facts, Field, Item, ScreenHead, SwitchRow } from '@/components/app/ui';
+import { showToast } from '@/components/app/toast';
 import BoutManager from './BoutManager';
-// Venta interna desconectada: EventTicketsManager sigue en el repositorio por
-// si algún día se activa, pero ya no se monta en la interfaz.
 
-interface Props {
-  profile: Profile;
-  showToast: (msg: string, type?: 'success' | 'error') => void;
-}
-
-const emptyForm = {
-  title: '',
-  description: '',
-  event_date: '',
-  location: '',
-  external_link: '',
-};
-
-export default function PromoterEvents({ profile, showToast }: Props) {
+/**
+ * Eventos de la promotora. Una lista; al tocar uno se ve y se cambia. La
+ * cartelera de combates es otra pantalla y va en la dirección (?cartelera=).
+ */
+export default function PromoterEvents({ profile, onChanged }: { profile: Profile; onChanged?: () => void }) {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language === 'en' ? 'en-GB' : 'es-ES';
-  const [events, setEvents] = useState<OrgEvent[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState(emptyForm);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [formStatus, setFormStatus] = useState<'draft' | 'published'>('published');
-  const [filter, setFilter] = useState<'all' | 'published' | 'draft' | 'past'>('all');
-  const [cardEvent, setCardEvent] = useState<OrgEvent | null>(null);
-  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const [events, setEvents] = useState<OrgEvent[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [open, setOpen] = useState<OrgEvent | null>(null);
+  const [form, setForm] = useState<Partial<OrgEvent> | null>(params.has('nuevo') ? { status: 'published' } : null);
+  const { deleteImage } = useImageUpload({ bucket: 'event-posters', folder: profile.id });
+  const closeForm = () => { setForm(null); if (params.has('nuevo')) setParams({ tab: 'events' }, { replace: true }); };
 
-
-  const { uploading, uploadImage, deleteImage } = useImageUpload({
-    bucket: 'event-posters',
-    folder: profile.id,
-  });
-
-  const fetchEvents = useCallback(async () => {
-    const { data } = await supabase
-      .from('organization_events')
-      .select('*')
-      .eq('org_profile_id', profile.id)
-      .order('event_date', { ascending: true });
+  const load = useCallback(async () => {
+    setFailed(false);
+    const { data, error } = await supabase.from('organization_events').select('*').eq('org_profile_id', profile.id).order('event_date', { ascending: true });
+    if (error) { setFailed(true); return; }
     setEvents(data || []);
-    setLoading(false);
   }, [profile.id]);
+  useEffect(() => { void load(); }, [load]);
 
-  useEffect(() => { fetchEvents(); }, [fetchEvents]);
+  const card = events?.find((e) => e.id === params.get('cartelera'));
+  if (card) return <BoutManager profile={profile} event={card} onBack={() => setParams({ tab: 'events' })} />;
 
-  const openCreate = () => {
-    setEditingId(null);
-    setForm(emptyForm);
-    setFormStatus('published');
-    setImagePreview(null);
-    setPendingFile(null);
-    setShowForm(true);
-  };
+  const day = (e: OrgEvent) => e.event_date && new Date(`${e.event_date}T12:00:00`).toLocaleDateString(i18n.language === 'en' ? 'en-GB' : 'es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const draft = (e: OrgEvent) => e.status === 'draft';
 
-  const openEdit = (ev: OrgEvent) => {
-    setEditingId(ev.id);
-    setForm({
-      title: ev.title,
-      description: ev.description || '',
-      event_date: ev.event_date || '',
-      location: ev.location || '',
-      external_link: ev.external_link || '',
-    });
-    setFormStatus(ev.status === 'draft' ? 'draft' : 'published');
-    setImagePreview(ev.image_url || null);
-    setPendingFile(null);
-    setShowForm(true);
-  };
-
-  // Publicar / pasar a borrador desde la tarjeta, sin abrir el formulario.
-  const toggleStatus = async (ev: OrgEvent) => {
-    const next = ev.status === 'draft' ? 'published' : 'draft';
-    setTogglingId(ev.id);
-    const { error } = await supabase.from('organization_events').update({ status: next, updated_at: new Date().toISOString() }).eq('id', ev.id);
-    setTogglingId(null);
+  const toggle = async (e: OrgEvent) => {
+    const status = draft(e) ? 'published' : 'draft';
+    const { error } = await supabase.from('organization_events').update({ status, updated_at: new Date().toISOString() }).eq('id', e.id);
     if (error) { showToast(t('error_save'), 'error'); return; }
-    setEvents((prev) => prev.map((e) => e.id === ev.id ? { ...e, status: next } : e));
-    showToast(next === 'published' ? t('evb_status_published') : t('evb_status_draft'));
+    setEvents((l) => l && l.map((x) => (x.id === e.id ? { ...x, status } : x)));
+    setOpen(null);
+    showToast(t(status === 'published' ? 'ap_ev_published' : 'ap_ev_hidden'));
+  };
+  const remove = async (e: OrgEvent) => {
+    if (!window.confirm(t('ap_delete_ask', { what: e.title }))) return;
+    const { error } = await supabase.from('organization_events').delete().eq('id', e.id);
+    if (error) { showToast(t('error_save'), 'error'); return; }
+    if (e.image_url) await deleteImage(e.image_url);
+    setEvents((l) => l && l.filter((x) => x.id !== e.id));
+    setOpen(null);
+    onChanged?.();
   };
 
-  const handleImageSelected = (file: File) => {
-    setPendingFile(file);
-    setImagePreview(URL.createObjectURL(file));
-  };
-
-  const handleClearImage = () => {
-    setPendingFile(null);
-    setImagePreview(null);
-  };
-
-  const handleSave = async () => {
-    if (!form.title.trim()) { showToast(t('pev_title_required'), 'error'); return; }
-    setSaving(true);
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { showToast(t('pev_not_auth'), 'error'); return; }
-
-      let finalImageUrl: string | null = imagePreview && !pendingFile ? imagePreview : null;
-
-      if (pendingFile) {
-        const url = await uploadImage(pendingFile);
-        if (!url) { showToast(t('pev_poster_error'), 'error'); setSaving(false); return; }
-        finalImageUrl = url;
-      }
-
-      const payload = {
-        user_id: user.id,
-        org_profile_id: profile.id,
-        title: form.title.trim(),
-        description: form.description.trim() || null,
-        image_url: finalImageUrl,
-        event_date: form.event_date || null,
-        location: form.location.trim() || null,
-        external_link: form.external_link.trim() || null,
-        status: formStatus,
-        updated_at: new Date().toISOString(),
-      };
-
-      if (editingId) {
-        const { error } = await supabase.from('organization_events').update(payload).eq('id', editingId);
-        if (error) throw error;
-        showToast(t('pev_updated'));
-      } else {
-        const { error } = await supabase.from('organization_events').insert(payload);
-        if (error) throw error;
-        showToast(t('pev_created'));
-      }
-      setShowForm(false);
-      fetchEvents();
-    } catch {
-      showToast(t('pev_save_error'), 'error');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleDelete = async (ev: OrgEvent) => {
-    setDeletingId(ev.id);
-    if (ev.image_url) await deleteImage(ev.image_url);
-    const { error } = await supabase.from('organization_events').delete().eq('id', ev.id);
-    if (error) {
-      showToast(t('pev_delete_error'), 'error');
-    } else {
-      showToast(t('pev_deleted'));
-      setEvents((prev) => prev.filter((e) => e.id !== ev.id));
-    }
-    setDeletingId(null);
-  };
-
-  const formatDate = (d: string | null) => {
-    if (!d) return null;
-    const date = new Date(d);
-    const now = new Date();
-    const diffDays = Math.ceil((date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-    const formatted = date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
-    if (diffDays < 0) return { label: formatted, badge: t('pev_badge_past'), color: 'text-zinc-500 bg-zinc-800 border-zinc-700' };
-    if (diffDays <= 7) return { label: formatted, badge: t('pev_badge_week'), color: 'text-red-400 bg-red-500/10 border-red-500/20' };
-    if (diffDays <= 30) return { label: formatted, badge: t('pev_badge_month'), color: 'text-orange-400 bg-orange-500/10 border-orange-500/20' };
-    return { label: formatted, badge: t('pev_badge_upcoming'), color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' };
-  };
-
-  const isBusy = saving || uploading;
-
-  const isPastEvent = (ev: OrgEvent) => !!ev.event_date && new Date(ev.event_date + 'T23:59:59') < new Date();
-  const visibleEvents = events.filter((ev) => {
-    if (filter === 'past') return isPastEvent(ev);
-    if (filter === 'draft') return ev.status === 'draft';
-    if (filter === 'published') return ev.status !== 'draft' && !isPastEvent(ev);
-    return true;
-  });
+  const row = (e: OrgEvent) => (
+    <Item key={e.id} lead={e.image_url ? <img className="ap-thumb" src={e.image_url} alt="" loading="lazy" /> : undefined} icon="ri-calendar-event-line"
+      label={e.title} hint={[day(e), e.location].filter(Boolean).join(' · ')} value={draft(e) ? t('evb_status_draft') : undefined} onClick={() => setOpen(e)} />
+  );
+  const past = (events || []).filter((e) => isPastEvent(e.event_date)).reverse();
+  const next = (events || []).filter((e) => !isPastEvent(e.event_date));
 
   return (
-    <div className="max-w-5xl">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-xl font-bold text-white">{t('pev_title')}</h2>
-          <p className="text-zinc-400 text-sm mt-1">{t('pev_sub')}</p>
+    <>
+      <ScreenHead title={t('ap_nav_events')} />
+      {failed ? <Empty icon="ri-wifi-off-line" title={t('ap_load_error')} action={t('mc_state_retry')} onAction={load} /> : !events ? <ShellLoading /> : (
+        <>
+          <button type="button" className="rk-cta w-full mb-4" onClick={() => setForm({ status: 'published' })}>{t('pev_create')}</button>
+          {next.length === 0 ? <Empty icon="ri-calendar-event-line" title={t(past.length ? 'dash_org_all_past_title' : 'dash_org_no_events_title')} text={t('ap_events_empty')} /> : <div className="ap-list">{next.map(row)}</div>}
+          {past.length > 0 && <><BlockHead title={t('evb_filter_past')} /><div className="ap-list">{past.map(row)}</div></>}
+        </>
+      )}
+
+      {open && (
+        <BottomSheet open onClose={() => setOpen(null)} title={open.title}
+          footer={(
+            <div className="grid grid-cols-3 gap-2">
+              <button type="button" className="rk-nav-btn" onClick={() => { setForm(open); setOpen(null); }}>{t('ap_pl_edit')}</button>
+              <button type="button" className="rk-nav-btn" onClick={() => toggle(open)}>{t(draft(open) ? 'ap_publish' : 'ap_ev_hide')}</button>
+              <button type="button" className="rk-nav-btn" onClick={() => remove(open)}>{t('ap_delete')}</button>
+            </div>
+          )}>
+          <div className="space-y-4">
+            {draft(open) && <p className="ap-note ap-note--raised"><i aria-hidden className="ri-eye-off-line" />{t('ap_ev_draft_note')}</p>}
+            <Facts items={[[t('ap_of_when'), day(open)], [t('ap_of_where'), open.location], [t('ap_ev_tickets'), open.external_link && t('ap_ev_tickets_on')]]} />
+            <div className="ap-list ap-list--raised">
+              <Item icon="ri-boxing-line" label={t('evb_card')} hint={t('ap_ev_card_hint')} onClick={() => setParams({ tab: 'events', cartelera: open.id })} />
+              {!draft(open) && <Item icon="ri-external-link-line" label={t('ap_ev_see')} onClick={() => navigate(`/evento/${open.id}`)} />}
+            </div>
+          </div>
+        </BottomSheet>
+      )}
+      {form && <EventForm profile={profile} start={form} onClose={closeForm} onSaved={() => { closeForm(); void load(); onChanged?.(); }} />}
+    </>
+  );
+}
+
+function EventForm({ profile, start, onClose, onSaved }: { profile: Profile; start: Partial<OrgEvent>; onClose: () => void; onSaved: () => void }) {
+  const { t } = useTranslation();
+  const [f, setF] = useState(start);
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { uploadImage, deleteImage } = useImageUpload({ bucket: 'event-posters', folder: profile.id });
+  const put = (v: Partial<OrgEvent>) => setF((x) => ({ ...x, ...v }));
+  const link = f.external_link?.trim();
+
+  const save = async () => {
+    setBusy(true);
+    const image_url = file ? await uploadImage(file) : f.image_url || null;
+    if (file && !image_url) { setBusy(false); showToast(t('pev_poster_error'), 'error'); return; }
+    const row = {
+      user_id: profile.id, org_profile_id: profile.id, title: f.title!.trim(), description: f.description?.trim() || null, image_url, event_date: f.event_date || null,
+      location: f.location?.trim() || null, external_link: link ? (/^https?:\/\//i.test(link) ? link : `https://${link}`) : null, status: f.status || 'published', updated_at: new Date().toISOString(),
+    };
+    const { error } = f.id ? await supabase.from('organization_events').update(row).eq('id', f.id) : await supabase.from('organization_events').insert(row);
+    setBusy(false);
+    if (error) { showToast(t('pev_save_error'), 'error'); return; }
+    if (f.id && start.image_url && start.image_url !== image_url) void deleteImage(start.image_url);
+    showToast(t(f.id ? 'pev_updated' : 'pev_created'));
+    onSaved();
+  };
+
+  return (
+    <BottomSheet open onClose={onClose} title={t(f.id ? 'pev_edit' : 'pev_new')}
+      footer={<button type="button" className="rk-cta w-full" disabled={busy || !f.title?.trim()} onClick={save}>{t(busy ? 'mc_saving' : 'mc_save')}</button>}>
+      <div className="space-y-5">
+        <Field label={t('ap_of_title')}><input className="ap-input" value={f.title ?? ''} maxLength={120} placeholder={t('ap_ev_title_ph')} onChange={(e) => put({ title: e.target.value })} /></Field>
+        <Field label={t('ap_of_when')}><input type="date" className="ap-input" value={f.event_date?.slice(0, 10) ?? ''} onChange={(e) => put({ event_date: e.target.value || null })} /></Field>
+        <Field label={t('ap_of_where')}><input className="ap-input" value={f.location ?? ''} maxLength={120} placeholder={t('ap_ev_place_ph')} onChange={(e) => put({ location: e.target.value })} /></Field>
+        <PhotoField label={t('ap_ev_poster')} url={f.image_url} file={file} onFile={setFile} onClear={() => { setFile(null); put({ image_url: null }); }} />
+        <details className="ap-fold" open={!!f.id}>
+          <summary>{t('ap_more_data')}</summary>
+          <div className="space-y-5 pt-2">
+            <Field label={t('ap_ev_tickets')} hint={t('ap_ev_tickets_hint')}><input type="url" inputMode="url" autoCapitalize="none" className="ap-input" value={f.external_link ?? ''} placeholder="https://" onChange={(e) => put({ external_link: e.target.value })} /></Field>
+            <Field label={t('ap_of_desc')}><textarea className="ap-input" rows={3} maxLength={500} value={f.description ?? ''} onChange={(e) => put({ description: e.target.value })} /></Field>
+          </div>
+        </details>
+        <div className="ap-list ap-list--raised">
+          <SwitchRow label={t('ap_ev_visible')} hint={t(f.status === 'draft' ? 'ap_ev_draft_note' : 'ap_ev_visible_hint')} on={f.status !== 'draft'} onChange={(v) => put({ status: v ? 'published' : 'draft' })} />
         </div>
-        <button
-          onClick={openCreate}
-          className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
-        >
-          <i className="ri-add-line"></i>
-          {t('pev_create')}
-        </button>
       </div>
-
-      {/* Filtro por estado */}
-      {events.length > 0 && (
-        <div className="flex gap-1.5 mb-5 overflow-x-auto">
-          {(['all', 'published', 'draft', 'past'] as const).map((f) => (
-            <button key={f} onClick={() => setFilter(f)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${filter === f ? 'bg-red-600 text-white' : 'bg-zinc-800 text-zinc-400 hover:text-white'}`}>
-              {f === 'all' ? t('evb_filter_all') : f === 'published' ? t('evb_filter_published') : f === 'draft' ? t('evb_filter_draft') : t('evb_filter_past')}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Form modal */}
-      {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) setShowForm(false); }}>
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
-          <div className="relative bg-zinc-900 border border-zinc-700 rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800">
-              <h3 className="text-base font-bold text-white">{editingId ? t('pev_edit') : t('pev_new')}</h3>
-              <button onClick={() => setShowForm(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer transition-colors">
-                <i className="ri-close-line"></i>
-              </button>
-            </div>
-            <div className="p-6 space-y-4">
-              {/* Poster upload */}
-              <div>
-                <label className="block text-xs text-zinc-400 mb-1.5">{t('pev_poster_label')}</label>
-                <ImageUploader
-                  value={imagePreview}
-                  onChange={handleImageSelected}
-                  onClear={handleClearImage}
-                  uploading={uploading}
-                  label={t('pev_poster_upload')}
-                  hint={t('pev_poster_hint')}
-                  aspectRatio="portrait"
-                  accentColor="red"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs text-zinc-400 mb-1.5">{t('pev_title_label')} <span className="text-red-400">*</span></label>
-                <input
-                  value={form.title}
-                  onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                  className="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-500"
-                  placeholder={t('pev_title_ph')}
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs text-zinc-400 mb-1.5">{t('pev_desc')}</label>
-                <textarea
-                  value={form.description}
-                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                  rows={3}
-                  maxLength={500}
-                  className="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-500 resize-none"
-                  placeholder={t('pev_desc_ph')}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1.5">{t('pev_date')}</label>
-                  <input
-                    type="date"
-                    value={form.event_date}
-                    onChange={(e) => setForm((f) => ({ ...f, event_date: e.target.value }))}
-                    className="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-500"
-                    style={{ colorScheme: 'dark' }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-zinc-400 mb-1.5">{t('pev_location')}</label>
-                  <input
-                    value={form.location}
-                    onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
-                    className="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-500"
-                    placeholder="Madrid, España"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs text-zinc-400 mb-1.5">{t('ev_label_ticket_url')}</label>
-                <input
-                  type="url"
-                  inputMode="url"
-                  value={form.external_link}
-                  onChange={(e) => setForm((f) => ({ ...f, external_link: e.target.value }))}
-                  className="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-500"
-                  placeholder="https://tuweb.com/entradas"
-                />
-                <p className="text-[11px] text-zinc-500 mt-1.5 leading-relaxed">{t('ev_hint_ticket_url')}</p>
-              </div>
-
-              {/* Visibilidad: borrador vs publicado */}
-              <div>
-                <label className="block text-xs text-zinc-400 mb-1.5">{t('evb_visibility')}</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['published', 'draft'] as const).map((s) => (
-                    <button key={s} type="button" onClick={() => setFormStatus(s)}
-                      className={`flex items-center justify-center gap-2 py-2.5 rounded-xl border text-sm font-semibold transition-colors cursor-pointer ${formStatus === s ? (s === 'published' ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'bg-amber-500/15 border-amber-500/40 text-amber-400') : 'bg-zinc-800 border-zinc-700 text-zinc-400 hover:border-zinc-600'}`}>
-                      <i className={s === 'published' ? 'ri-global-line' : 'ri-draft-line'} />{s === 'published' ? t('evb_status_published') : t('evb_status_draft')}
-                    </button>
-                  ))}
-                </div>
-                <p className="text-[11px] text-zinc-500 mt-1.5 leading-relaxed">{formStatus === 'published' ? t('evb_published_hint') : t('evb_draft_hint')}</p>
-              </div>
-
-              <div className="flex gap-3 pt-2">
-                <button onClick={() => setShowForm(false)} disabled={isBusy} className="flex-1 py-3 rounded-xl border border-zinc-700 text-zinc-400 hover:text-white text-sm font-medium transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50">
-                  {t('pev_cancel')}
-                </button>
-                <button
-                  onClick={handleSave}
-                  disabled={isBusy}
-                  className="flex-[2] bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60 flex items-center justify-center gap-2"
-                >
-                  {isBusy
-                    ? <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>{uploading ? t('pev_uploading') : t('pev_saving')}</>
-                    : <><i className="ri-save-line"></i> {editingId ? t('pev_update') : t('pev_create')}</>
-                  }
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-
-      {/* Events list */}
-      {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
-        </div>
-      ) : events.length === 0 ? (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl flex flex-col items-center justify-center py-20 px-6 text-center">
-          <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-red-500/10 border border-red-500/20 mb-5">
-            <i className="ri-calendar-event-line text-3xl text-red-400"></i>
-          </div>
-          <h3 className="text-base font-bold text-white mb-2">{t('pev_empty_title')}</h3>
-          <p className="text-zinc-500 text-sm leading-relaxed max-w-sm mb-6">
-            {t('pev_empty_desc')}
-          </p>
-          <button onClick={openCreate} className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap">
-            <i className="ri-add-line"></i>
-            {t('pev_create_first')}
-          </button>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {visibleEvents.length === 0 ? (
-            <p className="text-center text-zinc-500 text-sm py-10">{t('evb_none_in_filter')}</p>
-          ) : visibleEvents.map((ev) => {
-            const dateInfo = formatDate(ev.event_date);
-            const past = isPastEvent(ev);
-            const isDraft = ev.status === 'draft';
-            return (
-              <div key={ev.id} className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-zinc-700 transition-colors">
-                <div className="flex flex-col sm:flex-row">
-                  {ev.image_url && (
-                    <div className="sm:w-40 h-40 sm:h-auto flex-shrink-0 overflow-hidden">
-                      <img src={ev.image_url} alt={ev.title} className="w-full h-full object-cover object-top" />
-                    </div>
-                  )}
-                  <div className="flex-1 p-5">
-                    <div className="flex items-start justify-between gap-3 mb-2">
-                      <h3 className="text-base font-bold text-white leading-snug">{ev.title}</h3>
-                      <div className="flex items-center gap-1 flex-shrink-0">
-                        <button onClick={() => setCardEvent(ev)} className="h-8 px-2.5 flex items-center gap-1.5 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-700 transition-colors cursor-pointer" title={t('evb_manage_card')}>
-                          <i className="ri-sword-line text-sm"></i><span className="text-xs font-semibold hidden sm:inline">{t('evb_card')}</span>
-                        </button>
-                        {!past && (
-                          <button onClick={() => toggleStatus(ev)} disabled={togglingId === ev.id} className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors cursor-pointer disabled:opacity-50 ${isDraft ? 'bg-emerald-600/15 text-emerald-400 hover:bg-emerald-600/25' : 'bg-zinc-800 text-zinc-400 hover:text-amber-400'}`} title={isDraft ? t('evb_publish') : t('evb_unpublish')}>
-                            {togglingId === ev.id ? <div className="w-3 h-3 border border-current border-t-transparent rounded-full animate-spin"></div> : <i className={isDraft ? 'ri-global-line text-sm' : 'ri-draft-line text-sm'}></i>}
-                          </button>
-                        )}
-                        <button onClick={() => openEdit(ev)} className="w-8 h-8 flex items-center justify-center rounded-lg bg-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-700 transition-colors cursor-pointer">
-                          <i className="ri-edit-line text-sm"></i>
-                        </button>
-                        <button
-                          onClick={() => handleDelete(ev)}
-                          disabled={deletingId === ev.id}
-                          className="w-8 h-8 flex items-center justify-center rounded-lg bg-zinc-800 text-zinc-400 hover:text-red-400 hover:bg-zinc-700 transition-colors cursor-pointer disabled:opacity-50"
-                        >
-                          {deletingId === ev.id
-                            ? <div className="w-3 h-3 border border-red-400 border-t-transparent rounded-full animate-spin"></div>
-                            : <i className="ri-delete-bin-line text-sm"></i>
-                          }
-                        </button>
-                      </div>
-                    </div>
-                    {ev.description && <p className="text-zinc-500 text-sm leading-relaxed line-clamp-2 mb-3">{ev.description}</p>}
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${past ? 'text-zinc-500 bg-zinc-800 border-zinc-700' : isDraft ? 'text-amber-400 bg-amber-500/10 border-amber-500/30' : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30'}`}>
-                        {past ? t('evb_status_past') : isDraft ? t('evb_status_draft') : t('evb_status_published')}
-                      </span>
-                      {dateInfo && (
-                        <div className="flex items-center gap-2">
-                          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${dateInfo.color}`}>{dateInfo.badge}</span>
-                          <span className="text-xs text-zinc-500">{dateInfo.label}</span>
-                        </div>
-                      )}
-                      {ev.location && (
-                        <span className="flex items-center gap-1 text-xs text-zinc-500">
-                          <i className="ri-map-pin-line"></i>{ev.location}
-                        </span>
-                      )}
-                      {ev.external_link && (
-                        <a href={ev.external_link} target="_blank" rel="nofollow noreferrer" className="flex items-center gap-1 text-xs text-red-400 hover:text-red-300 transition-colors cursor-pointer whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                          <i className="ri-ticket-line"></i>{t('ev_tickets_title')}
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Gestor de cartelera de combates (pantalla completa) */}
-      {cardEvent && (
-        <BoutManager
-          profile={profile}
-          eventId={cardEvent.id}
-          eventTitle={cardEvent.title}
-          showToast={showToast}
-          onClose={() => setCardEvent(null)}
-        />
-      )}
-    </div>
+    </BottomSheet>
   );
 }
