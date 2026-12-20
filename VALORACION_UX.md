@@ -113,6 +113,7 @@ Nada de esto borra datos: las tablas y lo que hayan guardado los usuarios se que
 | Q10 | **Compartir progreso** | Ningún botón lleva a esa pantalla: ya era inaccesible | Se conserva el código | Hecho. El código sigue guardado |
 | Q11 | Bloques repetidos de la portada | Dicen lo mismo tres veces | — | Pendiente |
 | Q12 | Fotos con franja roja en la cabecera de cada sección | Empujan lo importante hacia abajo y hacen que todo parezca igual | Se quedan donde dicen algo: tarjeta de Hoy, días vacíos, portada y ficha | Pendiente |
+| Q13 | En el **Temporizador**: filtro por "trabajo", categorías de combinaciones, vista previa de la sesión en bloques y ventanas de vídeo de técnica | Opciones que se abrían todas a la vez. De los vídeos no había ningún archivo | Se elige por deporte, nivel o buscando el golpe | Hecho |
 
 ---
 
@@ -126,7 +127,7 @@ Una sola barra abajo, igual en toda la app, con cinco sitios como máximo. Arrib
 | **Entrenador** | Hoy | Plan | Grupo | Temporizador | Perfil |
 | **Promotora** | Inicio | Eventos | Ofertas | Peleadores | Perfil |
 | **Gimnasio** | Inicio | Club | Ofertas | Peleadores | Perfil |
-| **Manager** | Inicio | Ofertas | Peleadores | Mensajes | Perfil |
+| **Manager** | Inicio | Ofertas | Candidatos | Peleadores | Perfil |
 | **Marca** | Inicio | Productos | Patrocinios | Peleadores | Perfil |
 
 - **Progreso** reúne lo que mides: Peso, Fuerza, Actividad, Nutrición y Ring. Los cinco se ven siempre arriba, sin cajón "Más", y la app recuerda el último que abriste. De Peso a Fuerza hay un toque.

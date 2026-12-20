@@ -64,19 +64,7 @@
   .rs-shop-stats > div span { display: block; margin: 2px 0; }
   .rs-public input, .rs-signin input, .rs-signup input { font-size: 16px; }
 }
-.rs-timer { background: var(--rs-ink); color: var(--rs-white); }
-.rs-timer-title { position: relative; isolation: isolate; overflow: hidden; padding: 18px; border-radius: var(--rs-radius); background: var(--rs-panel); }
-.rs-timer-title .rs-title { font-size: clamp(36px,6vw,51px); margin: 8px 0; text-wrap: balance; }
-.rs-timer-title > p:last-child { color: var(--rs-body); max-width: 46ch; font-size: 13px; line-height: 1.5; text-wrap: pretty; }
-.rs-timer-title .rs-editorial-art { opacity: .66; }
-.rs-timer .text-zinc-500, .rs-timer .text-zinc-600 { color: var(--rs-muted); }
-.rs-rounds button { min-height: 92px; background: var(--rs-panel); }
-.rs-timer .rk-card { background: var(--rs-panel); box-shadow: none; }
-.rs-timer .rk-card h2 { font: 400 26px/1.1 var(--rs-display); }
 @media (max-width: 600px) {
-  .rs-timer-title .rs-editorial-art { width: 70%; opacity: .42; }
-  .rs-timer-title .rs-title { max-width: 12ch; }
-  .rs-timer-title > p:last-child { max-width: 85%; }
 }
 .rs-public .rs-masthead .rs-editorial-art { top: 60px; }
 .rs-public .rs-masthead .rs-editorial-art[data-subject=evento] img { object-position: center bottom; }

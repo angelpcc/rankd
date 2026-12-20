@@ -35,6 +35,10 @@
   --gold-dim: rgba(208, 174, 85, 0.13);
   --ok: #4cc38a;
   --warn: #e5a33d;
+  /* Temporizador: la pantalla entera se pinta según la fase, para leerla de lejos. */
+  --phase-work: #a30500;
+  --phase-rest: #0c6138;
+  --phase-burst: #b8480b;
 
   /* ── Letras ── */
   --font-display: 'Bebas Neue', 'Arial Narrow', sans-serif;   /* títulos y cifras */
