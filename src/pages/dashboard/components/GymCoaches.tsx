@@ -1,201 +1,115 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { supabase, Profile, GymInvitation, GymStaff } from '@/lib/supabase';
+import { supabase, type GymInvitation, type GymStaff, type Profile } from '@/lib/supabase';
 import { isMissingTable } from '@/lib/dbState';
+import BottomSheet from '@/components/base/BottomSheet';
+import { ShellLoading } from '@/components/app/AppShell';
+import { BlockHead, Empty, Face, Field, Item } from '@/components/app/ui';
+import { showToast } from '@/components/app/toast';
 
-interface Props {
-  profile: Profile;
-  showToast: (msg: string, type?: 'success' | 'error') => void;
-}
+type Coach = GymStaff & { name: string | null; avatar: string | null };
 
-interface StaffRow extends GymStaff { full_name: string | null; avatar_url: string | null; }
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (n) => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n % 31]).join('');
+const linkOf = (code: string) => `${window.location.origin}${__BASE_PATH__.replace(/\/$/, '')}/unirse?code=${code}`;
 
-function makeCode(): string {
-  const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  let s = '';
-  for (let i = 0; i < 10; i++) s += alphabet[Math.floor(Math.random() * alphabet.length)];
-  return s;
-}
-
-function inviteLink(code: string): string {
-  const base = __BASE_PATH__.replace(/\/$/, '');
-  return `${window.location.origin}${base}/unirse?code=${code}`;
-}
-
-export default function GymCoaches({ profile, showToast }: Props) {
+/** Los entrenadores del gimnasio: quién está, y un enlace para invitar a otro. */
+export default function GymCoaches({ profile }: { profile: Profile }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const [coaches, setCoaches] = useState<Coach[] | null>(null);
   const [invites, setInvites] = useState<GymInvitation[]>([]);
-  const [staff, setStaff] = useState<StaffRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [unavailable, setUnavailable] = useState(false);
-  const [inviteName, setInviteName] = useState('');
-  const [creating, setCreating] = useState(false);
-  const [freshLink, setFreshLink] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<'ok' | 'error' | 'missing'>('ok');
+  const [inviting, setInviting] = useState(false);
+  const [name, setName] = useState('');
+  const [invite, setInvite] = useState<GymInvitation | null>(null);
+  const [coach, setCoach] = useState<Coach | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
-    const { data: inv, error } = await supabase.from('gym_invitations').select('*')
-      .eq('org_profile_id', profile.id).order('created_at', { ascending: false });
-    if (isMissingTable(error)) { setUnavailable(true); setLoading(false); return; }
-    setInvites((inv || []) as GymInvitation[]);
-
-    const { data: st } = await supabase.from('gym_staff').select('*')
-      .eq('org_profile_id', profile.id).eq('status', 'active').order('created_at', { ascending: true });
-    const staffRows = (st || []) as GymStaff[];
-    if (staffRows.length > 0) {
-      const { data: profs } = await supabase.from('profiles').select('id, full_name, avatar_url')
-        .in('id', staffRows.map((s) => s.coach_profile_id));
-      const map = new Map((profs || []).map((p) => [p.id, p]));
-      setStaff(staffRows.map((s) => ({ ...s, full_name: map.get(s.coach_profile_id)?.full_name ?? null, avatar_url: map.get(s.coach_profile_id)?.avatar_url ?? null })));
-    } else {
-      setStaff([]);
-    }
-    setLoading(false);
+    const [inv, st] = await Promise.all([
+      supabase.from('gym_invitations').select('*').eq('org_profile_id', profile.id).eq('status', 'pending').order('created_at', { ascending: false }),
+      supabase.from('gym_staff').select('*').eq('org_profile_id', profile.id).eq('status', 'active').order('created_at', { ascending: true }),
+    ]);
+    const error = inv.error || st.error;
+    if (error) { setState(isMissingTable(error) ? 'missing' : 'error'); return; }
+    const staff = (st.data || []) as GymStaff[];
+    const { data: people } = staff.length ? await supabase.from('profiles').select('id, full_name, avatar_url').in('id', staff.map((s) => s.coach_profile_id)) : { data: [] };
+    setState('ok');
+    setInvites(inv.data as GymInvitation[]);
+    setCoaches(staff.map((s) => { const p = people?.find((x) => x.id === s.coach_profile_id); return { ...s, name: p?.full_name ?? null, avatar: p?.avatar_url ?? null }; }));
   }, [profile.id]);
+  useEffect(() => { void load(); }, [load]);
 
-  useEffect(() => { load(); }, [load]);
-
-  const createInvite = async () => {
-    setCreating(true);
-    setFreshLink(null);
-    const code = makeCode();
-    const { data, error } = await supabase.from('gym_invitations').insert({
-      org_profile_id: profile.id, code, invited_name: inviteName.trim() || null, role: 'coach', status: 'pending',
-    }).select().maybeSingle();
-    setCreating(false);
+  const create = async () => {
+    setBusy(true);
+    const { data, error } = await supabase.from('gym_invitations').insert({ org_profile_id: profile.id, code: newCode(), invited_name: name.trim() || null, role: 'coach', status: 'pending' }).select().maybeSingle();
+    setBusy(false);
     if (error || !data) { showToast(t('error_save'), 'error'); return; }
-    setInvites((list) => [data as GymInvitation, ...list]);
-    setInviteName('');
-    setFreshLink(inviteLink(code));
+    setInvites((l) => [data as GymInvitation, ...l]);
+    setName('');
+    setInviting(false);
+    setInvite(data as GymInvitation);
   };
-
-  const copyLink = async (link: string) => {
+  const share = async (i: GymInvitation) => {
+    const url = linkOf(i.code);
     try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
+      if (navigator.share) { await navigator.share({ text: t('ap_co_share_text'), url }); return; }
+      await navigator.clipboard.writeText(url);
       showToast(t('cl_coaches_copied'));
-      setTimeout(() => setCopied(false), 2000);
-    } catch { /* noop */ }
+    } catch { /* cerró el menú de compartir */ }
+  };
+  const revoke = async (i: GymInvitation) => {
+    const { error } = await supabase.from('gym_invitations').update({ status: 'revoked' }).eq('id', i.id);
+    if (error) { showToast(t('error_save'), 'error'); return; }
+    setInvites((l) => l.filter((x) => x.id !== i.id));
+    setInvite(null);
+    showToast(t('cl_coaches_revoked'));
+  };
+  const remove = async (c: Coach) => {
+    if (!window.confirm(t('ap_co_remove_ask', { who: c.name || t('ap_co_coach') }))) return;
+    const { error } = await supabase.from('gym_staff').update({ status: 'inactive' }).eq('id', c.id);
+    if (error) { showToast(t('error_save'), 'error'); return; }
+    setCoaches((l) => l && l.filter((x) => x.id !== c.id));
+    setCoach(null);
+    showToast(t('cl_coaches_removed'));
   };
 
-  const revoke = async (inv: GymInvitation) => {
-    setInvites((list) => list.map((i) => i.id === inv.id ? { ...i, status: 'revoked' } : i));
-    const { error } = await supabase.from('gym_invitations').update({ status: 'revoked' }).eq('id', inv.id);
-    if (error) { showToast(t('error_save'), 'error'); load(); } else showToast(t('cl_coaches_revoked'));
-  };
-
-  const removeCoach = async (s: StaffRow) => {
-    setStaff((list) => list.filter((x) => x.id !== s.id));
-    const { error } = await supabase.from('gym_staff').update({ status: 'inactive' }).eq('id', s.id);
-    if (error) { showToast(t('error_save'), 'error'); load(); } else showToast(t('cl_coaches_removed'));
-  };
-
-  if (loading) {
-    return <div className="flex items-center justify-center py-20"><div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin" /></div>;
-  }
-
-  if (unavailable) {
-    return (
-      <div className="rk-card text-center max-w-lg mx-auto" style={{ padding: '40px 24px' }}>
-        <div className="w-14 h-14 mx-auto mb-4 flex items-center justify-center rounded-2xl bg-red-600/10 border border-red-500/25">
-          <i className="ri-user-voice-line text-2xl text-red-400" />
-        </div>
-        <p className="text-sm text-zinc-400 leading-relaxed">{t('cl_coaches_unavailable')}</p>
-      </div>
-    );
-  }
-
-  const pending = invites.filter((i) => i.status === 'pending');
+  if (state === 'missing') return <Empty icon="ri-user-voice-line" title={t('mc_coming_soon_title')} text={t('mc_coming_soon_desc')} />;
+  if (state === 'error') return <Empty icon="ri-wifi-off-line" title={t('ap_load_error')} action={t('mc_state_retry')} onAction={load} />;
+  if (!coaches) return <ShellLoading />;
 
   return (
-    <div className="space-y-6 max-w-3xl">
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <h2 className="rk-h3 text-white">{t('cl_coaches_title')}</h2>
-          <p className="text-zinc-400 text-sm mt-1 max-w-md">{t('cl_coaches_sub')}</p>
-        </div>
-        <button onClick={() => navigate('/club')} className="rk-btn rk-btn-ghost flex items-center gap-2 flex-shrink-0" style={{ fontSize: '0.82rem', padding: '0.55rem 1rem' }}>
-          <i className="ri-user-voice-line" />{t('cl_coaches_open_space')}
-        </button>
-      </div>
-
-      {/* Crear invitación */}
-      <div className="rk-card" style={{ padding: 20 }}>
-        <h3 className="text-sm font-bold text-white flex items-center gap-2"><i className="ri-user-add-line text-red-400" />{t('cl_coaches_invite_title')}</h3>
-        <p className="text-xs text-zinc-500 mt-1 leading-relaxed">{t('cl_coaches_invite_desc')}</p>
-        <div className="mt-4 space-y-3">
-          <div>
-            <label className="block text-xs text-zinc-400 mb-1.5">{t('cl_coaches_name_label')}</label>
-            <input value={inviteName} onChange={(e) => setInviteName(e.target.value)} maxLength={60} className="w-full bg-white/[0.04] border border-white/10 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-red-500" placeholder={t('cl_coaches_name_ph')} />
-          </div>
-          <button onClick={createInvite} disabled={creating} className="rk-btn rk-btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-60" style={{ fontSize: '0.9rem' }}>
-            {creating ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <><i className="ri-link" /> {t('cl_coaches_generate')}</>}
-          </button>
-        </div>
-
-        {freshLink && (
-          <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-3.5">
-            <p className="text-xs font-semibold text-emerald-300 flex items-center gap-1.5"><i className="ri-checkbox-circle-line" />{t('cl_coaches_link_ready')}</p>
-            <div className="flex items-center gap-2 mt-2">
-              <input readOnly value={freshLink} className="flex-1 min-w-0 bg-black/30 border border-white/10 text-zinc-300 text-xs rounded-lg px-3 py-2 focus:outline-none" onFocus={(e) => e.currentTarget.select()} />
-              <button onClick={() => copyLink(freshLink)} className="flex-shrink-0 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer transition-colors flex items-center gap-1">
-                <i className={copied ? 'ri-check-line' : 'ri-file-copy-line'} />{copied ? t('cl_coaches_copied') : t('cl_coaches_copy')}
-              </button>
-            </div>
-            <p className="text-[11px] text-zinc-500 mt-2 leading-relaxed">{t('cl_coaches_share_hint')}</p>
-          </div>
-        )}
-      </div>
-
-      {/* Invitaciones pendientes */}
-      {pending.length > 0 && (
-        <div>
-          <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-zinc-600 mb-3">{t('cl_coaches_pending_title')}</p>
-          <div className="space-y-2">
-            {pending.map((inv) => (
-              <div key={inv.id} className="rk-card flex items-center gap-3" style={{ padding: '12px 14px' }}>
-                <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-400 flex items-center justify-center flex-shrink-0"><i className="ri-time-line" /></div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-white font-medium truncate">{inv.invited_name || t('cl_coaches_status_pending')}</p>
-                  <p className="text-[11px] text-zinc-500 font-mono truncate">{inv.code}</p>
-                </div>
-                <button onClick={() => copyLink(inviteLink(inv.code))} className="w-8 h-8 flex items-center justify-center rounded-lg bg-white/[0.04] border border-white/10 text-zinc-400 hover:text-white cursor-pointer" title={t('cl_coaches_copy')}><i className="ri-file-copy-line text-sm" /></button>
-                <button onClick={() => revoke(inv)} className="text-xs text-zinc-500 hover:text-red-400 cursor-pointer whitespace-nowrap px-1">{t('cl_coaches_revoke')}</button>
-              </div>
-            ))}
-          </div>
-        </div>
+    <>
+      <button type="button" className="rk-cta w-full mb-4" onClick={() => setInviting(true)}>{t('cl_coaches_invite_btn')}</button>
+      {coaches.length === 0 && invites.length === 0 && <Empty icon="ri-user-voice-line" title={t('ap_co_none')} text={t('ap_co_none_text')} />}
+      {coaches.length > 0 && <div className="ap-list">{coaches.map((c) => <Item key={c.id} lead={<Face name={c.name} src={c.avatar} />} label={c.name || t('ap_co_coach')} onClick={() => setCoach(c)} />)}</div>}
+      {invites.length > 0 && (
+        <>
+          <BlockHead title={t('cl_coaches_pending_title')} />
+          <div className="ap-list">{invites.map((i) => <Item key={i.id} icon="ri-time-line" label={i.invited_name || t('ap_co_no_name')} hint={i.code} onClick={() => setInvite(i)} />)}</div>
+        </>
       )}
 
-      {/* Equipo activo */}
-      <div>
-        <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-zinc-600 mb-3">{t('cl_coaches_active_title')}</p>
-        {staff.length === 0 ? (
-          <div className="rk-card text-center" style={{ padding: '36px 20px' }}>
-            <div className="w-12 h-12 mx-auto mb-3 flex items-center justify-center rounded-2xl bg-red-600/10 border border-red-500/25"><i className="ri-team-line text-xl text-red-400" /></div>
-            <p className="text-sm font-bold text-white">{t('cl_coaches_empty_title')}</p>
-            <p className="text-xs text-zinc-500 mt-1 max-w-xs mx-auto">{t('cl_coaches_empty_desc')}</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {staff.map((s) => (
-              <div key={s.id} className="rk-card flex items-center gap-3 group" style={{ padding: '12px 14px' }}>
-                <div className="w-10 h-10 rounded-xl bg-red-600/10 border border-red-500/25 flex items-center justify-center overflow-hidden flex-shrink-0">
-                  {s.avatar_url ? <img src={s.avatar_url} alt="" className="w-full h-full object-cover" /> : <i className="ri-user-line text-red-400" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-white font-medium truncate">{s.full_name || '—'}</p>
-                  <p className="text-[11px] text-emerald-400 inline-flex items-center gap-1"><i className="ri-checkbox-circle-line" />{t('cl_coaches_status_accepted')}</p>
-                </div>
-                <button onClick={() => removeCoach(s)} className="text-xs text-zinc-500 hover:text-red-400 cursor-pointer whitespace-nowrap px-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">{t('cl_coaches_remove_coach')}</button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+      <BottomSheet open={inviting} onClose={() => setInviting(false)} title={t('cl_coaches_invite_btn')}
+        footer={<button type="button" className="rk-cta w-full" disabled={busy} onClick={create}>{t(busy ? 'mc_saving' : 'ap_co_create')}</button>}>
+        <Field label={t('cl_coaches_name_label')} hint={t('ap_co_name_hint')}><input className="ap-input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} /></Field>
+      </BottomSheet>
+      {invite && (
+        <BottomSheet open onClose={() => setInvite(null)} title={invite.invited_name || t('ap_co_no_name')}
+          footer={(
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" className="rk-nav-btn" onClick={() => revoke(invite)}>{t('cl_coaches_revoke')}</button>
+              <button type="button" className="rk-cta" onClick={() => share(invite)}>{t('ap_co_share')}</button>
+            </div>
+          )}>
+          <p className="ap-sub mb-3">{t('ap_co_link_hint')}</p>
+          <p className="ap-note ap-note--raised" style={{ overflowWrap: 'anywhere', userSelect: 'all' }}>{linkOf(invite.code)}</p>
+        </BottomSheet>
+      )}
+      {coach && (
+        <BottomSheet open onClose={() => setCoach(null)} title={coach.name || t('ap_co_coach')}>
+          <button type="button" className="rk-nav-btn w-full" onClick={() => remove(coach)}>{t('cl_coaches_remove_coach')}</button>
+        </BottomSheet>
+      )}
+    </>
   );
 }

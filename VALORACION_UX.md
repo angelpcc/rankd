@@ -121,6 +121,7 @@ Nada de esto borra datos: las tablas y lo que hayan guardado los usuarios se que
 | Q18 | En **Peleadores** (marcas): número de seguidores | Era inventado: salía de una fórmula, no de sus redes | — | Hecho |
 | Q19 | En **Verificación**: nota adicional y ejemplos de insignias | La nota se perdía: no se guardaba en ningún sitio | Estado, qué hace falta y un botón | Hecho |
 | Q20 | En el **directorio**: deducir el país del visitante | Consultaba a una web externa sin avisar | Se elige el país en Filtros | Hecho |
+| Q21 | **Galería** del gimnasio | Las fotos que subía no se veían en ninguna página | Vuelve cuando el gimnasio tenga ficha pública. Las fotos subidas siguen guardadas | Hecho |
 
 ---
 
@@ -160,6 +161,7 @@ En septiembre me pediste no meter secciones en un menú "Más", porque obligaba 
 - **Patrocinar** (marcas): el botón decía "Interés registrado" y no hacía nada. Ahora abre una conversación con el organizador.
 - **Candidatos** (marcas): no había forma de ver quién respondía a sus patrocinios. Ahora tienen la pestaña Candidatos.
 - **Mensajes**: lo que te escribían no aparecía hasta recargar. Ahora se repasa solo cada 15 segundos.
+- **Evento en borrador**: con el enlace lo veía cualquiera. Ahora solo quien lo crea.
 - **Perfil oculto**: la app decía "Solo lo ves tú", pero con el enlace lo veía cualquiera. La pantalla ya lo respeta. **Falta cerrarlo también en la base de datos** (permisos): se puede seguir leyendo desde fuera de la app.
 
 ## 5. Siguientes pasos (huecos, sin construir)
@@ -171,3 +173,4 @@ En septiembre me pediste no meter secciones en un menú "Más", porque obligaba 
 5. **Noticias**: depende de medios externos. En local no carga y hay que comprobarlo publicado.
 6. **Asesor**: cuando vuelva, mejor dentro de cada pantalla ("¿qué ceno con lo que me queda hoy?") que como sección aparte.
 7. **Visitas de la ficha**: un contador de verdad, que sume las visitas de otros.
+8. **Ficha pública del gimnasio**: horarios, entrenadores y fotos, para que alguien que busca dónde entrenar lo encuentre.

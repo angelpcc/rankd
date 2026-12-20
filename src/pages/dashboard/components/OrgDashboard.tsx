@@ -146,7 +146,7 @@ export default function OrgDashboard({ profile: initial }: { profile: Profile })
               ))}
             </div>
           )}
-          <button type="button" className="rk-cta w-full mt-4" onClick={() => open('events')}>{t('ap_new_event')}</button>
+          <button type="button" className="rk-cta w-full mt-4" onClick={() => setParams({ tab: 'events', nuevo: '1' })}>{t('ap_new_event')}</button>
         </>
       )}
 
@@ -161,7 +161,7 @@ export default function OrgDashboard({ profile: initial }: { profile: Profile })
           ))}
         </div>
       )}
-      {!isPromoter && <button type="button" className="rk-cta w-full mt-4" onClick={() => open('opportunities')}>{t('ap_new_offer')}</button>}
+      {!isPromoter && <button type="button" className="rk-cta w-full mt-4" onClick={() => setParams({ tab: 'opportunities', nueva: '1' })}>{t('ap_new_offer')}</button>}
     </>
   );
 
@@ -199,16 +199,16 @@ export default function OrgDashboard({ profile: initial }: { profile: Profile })
       case 'opportunities': return <><ScreenHead title={t('ap_offers')} />{offerTabs}<MyOffers profile={profile} start={{ type: isGym ? 'sparring' : 'combate', location: profile.location }} onApplicants={(oferta) => setParams({ tab: 'applicants', oferta })} onChanged={load} /></>;
       case 'applicants': return <><ScreenHead title={t(isManager ? 'dash_org_tab_applicants' : 'ap_offers')} />{offerTabs}<Applicants me={profile.id} onChat={chat} /></>;
       case 'fighters': return <><ScreenHead title={t('ap_nav_fighters')} /><FighterFinder /></>;
-      case 'events': return isPromoter ? <><ScreenHead title={t('ap_nav_events')} /><PromoterEvents profile={profile} showToast={showToast} /></> : overview();
+      case 'events': return isPromoter ? <PromoterEvents profile={profile} onChanged={load} /> : overview();
       case 'gallery': return isGym ? <><ScreenHead title={t('dash_org_tab_gallery')} onBack={back} /><GymGallery profile={profile} showToast={showToast} /></> : overview();
-      case 'coaches': return isGym ? <><ScreenHead title={t('cl_coaches_tab')} onBack={back} /><GymCoaches profile={profile} showToast={showToast} /></> : overview();
+      case 'coaches': return isGym ? <><ScreenHead title={t('cl_coaches_tab')} onBack={back} /><GymCoaches profile={profile} /></> : overview();
       case 'messages': return <><ScreenHead title={t('dash_org_tab_messages')} /><MessagesPanel currentUserId={profile.id} /></>;
       case 'verification': return <><ScreenHead title={t('dash_org_tab_verification')} onBack={back} /><VerificationPanel profile={profile} showToast={showToast} onUpdate={load} /></>;
       default: return overview();
     }
   };
 
-  const wide = ['events', 'gallery', 'messages'].includes(tab);
+  const wide = ['gallery', 'messages'].includes(tab);
   return (
     <AppShell profile={profile} section={`org-${tab}`} wide={wide}>
       {loading ? <ShellLoading /> : screen()}
