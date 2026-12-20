@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import type { RouteObject } from 'react-router-dom';
 import NotFound from '../pages/NotFound';
@@ -28,7 +29,6 @@ const MiEsquinaPage = lazy(() => import('../pages/mi-esquina/page'));
 const TimerPage = lazy(() => import('../pages/timer/page'));
 const PlanPrintPage = lazy(() => import('../pages/plan-print/page'));
 const ReportPrintPage = lazy(() => import('../pages/informe-print/page'));
-const StorePage = lazy(() => import('../pages/tienda/page'));
 const NewsPage = lazy(() => import('../pages/noticias/page'));
 const AdminPage = lazy(() => import('../pages/admin/page'));
 const CreatorStudioPage = lazy(() => import('../pages/creator-studio/page'));
@@ -299,14 +299,8 @@ const routes: RouteObject[] = [
       </Suspense>
     ),
   },
-  {
-    path: '/tienda',
-    element: (
-      <Suspense fallback={<RouteLoading />}>
-        <PublicGate><StorePage /></PublicGate>
-      </Suspense>
-    ),
-  },
+  // La Tienda se retiró hasta que haya producto: los enlaces antiguos van a Marcas.
+  { path: '/tienda', element: <Navigate to="/brands" replace /> },
   {
     path: '/terms',
     element: (

@@ -108,7 +108,7 @@ Nada de esto borra datos: las tablas y lo que hayan guardado los usuarios se que
 | Q5 | Resumen intermedio de **Fuerza** y de **Nutrición** | Un escalón de más | Fusionados con la pantalla de trabajo | Hecho |
 | Q6 | **Programar** dentro de Fuerza | Repite lo que hace la Agenda | Agenda | Hecho. En Fuerza queda un enlace a la Agenda |
 | Q7 | Pestaña **Asesor** de Material | No funciona todavía | Se conserva el código | Hecho. El código sigue guardado |
-| Q8 | **Tienda** | No hay nada que vender | Se quita la página. Vuelve cuando haya producto | Pendiente |
+| Q8 | **Tienda** | No hay nada que vender | Se quita la página; el enlace antiguo lleva a Marcas. Vuelve cuando haya producto | Hecho |
 | Q9 | Tarjetas repetidas en los paneles y consejos de la marca | Repiten la barra o son relleno | — | Hecho |
 | Q10 | **Compartir progreso** | Ningún botón lleva a esa pantalla: ya era inaccesible | Se conserva el código | Hecho. El código sigue guardado |
 | Q11 | Bloques repetidos de la **portada**: peleadores, ofertas, marcas, caminos, contacto | Decían lo mismo tres veces; si fallaba la conexión salían peleadores inventados | Todo está en el menú y en el pie. La portada enseña la app con capturas reales, para quién es y cuatro preguntas | Hecho |
