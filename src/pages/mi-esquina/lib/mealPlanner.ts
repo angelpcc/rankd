@@ -36,6 +36,13 @@ import { isoOf, type ActivityPayload, type StrengthPayload } from './dayPlan';
 export type TrainingWhen = 'morning' | 'midday' | 'afternoon' | 'evening';
 export type TrainingWhenAnswer = TrainingWhen | 'varies';
 
+/** Cuándo se entrena: la misma lista para las preguntas y para corregir un día. */
+export const WHEN_CHOICES: { id: TrainingWhenAnswer; labelKey: string }[] = [
+  { id: 'morning', labelKey: 'mc_mp_when_morning' }, { id: 'midday', labelKey: 'mc_mp_when_midday' },
+  { id: 'afternoon', labelKey: 'mc_mp_when_afternoon' }, { id: 'evening', labelKey: 'mc_mp_when_evening' },
+  { id: 'varies', labelKey: 'mc_mp_when_varies' },
+];
+
 export interface PlannerParams {
   /** Minutos como mucho por comida. */
   maxMinutes: number;

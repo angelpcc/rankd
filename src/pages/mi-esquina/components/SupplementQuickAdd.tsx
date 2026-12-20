@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ACEPTA_DOCUMENTO, MAX_ADJUNTO_BYTES, mbDe, prepararImagen } from '@/lib/imageInput';
+import { ADVISOR_ON } from '@/lib/advisor';
 import BottomSheet from '@/components/base/BottomSheet';
 import { Field, Stepper } from '@/components/app/ui';
 import {
@@ -116,8 +117,8 @@ export default function SupplementQuickAdd({ profileId, inicial, onAdd, onClose,
               </div>
             </div>
             <input ref={fileRef} type="file" accept={ACEPTA_DOCUMENTO} hidden onChange={(e) => void elegirFoto(e.target.files?.[0])} />
-            <button type="button" className="rk-nav-btn w-full" disabled={leyendo} onClick={() => fileRef.current?.click()}>
-              <i aria-hidden className="ri-camera-line" />{t(leyendo ? 'mc_bat_reading' : 'mc_bat_read_label')}
+            <button type="button" className="rk-nav-btn w-full" disabled={leyendo || !ADVISOR_ON} onClick={() => fileRef.current?.click()}>
+              <i aria-hidden className="ri-camera-line" />{t(leyendo ? 'mc_bat_reading' : 'mc_bat_read_label')}{!ADVISOR_ON && ` · ${t('ap_soon')}`}
             </button>
             {aviso && <p className="ap-sub">{aviso}</p>}
           </div>

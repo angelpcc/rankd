@@ -1,64 +1,54 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BottomSheet from '@/components/base/BottomSheet';
-import {
-  loadPhysical, savePhysical, emptyPhysical, ageFromBirth,
-  type FighterPhysical,
-} from '@/lib/physicalProfile';
-
-// Formulario del perfil físico (Bloque A.2). Todos los campos son OPCIONALES;
-// nada bloquea. Se abre desde la card de completitud (Resumen) y desde Ajustes.
+import { Field } from '@/components/app/ui';
+import { loadPhysical, savePhysical, emptyPhysical, ageFromBirth, type FighterPhysical } from '@/lib/physicalProfile';
+import { isoOf } from '@/lib/week';
 
 interface Props {
   open: boolean;
   onClose: () => void;
   profileId: string;
   showToast: (msg: string, type?: 'success' | 'error') => void;
-  /** Se llama tras guardar, con el perfil actualizado (para refrescar la card). */
+  /** Se llama tras guardar, con los datos nuevos. */
   onSaved?: (p: FighterPhysical) => void;
-  /**
-   * Qué hacer después de guardar. Rellenar el perfil sin más no lleva a
-   * ninguna parte: en cuanto hay datos, lo lógico es montar un plan. Se ofrece
-   * hacerlo a mano o dejárselo al Asesor.
-   */
-  onGoPlanificar?: () => void;
-  onGoAsesor?: () => void;
 }
 
-const SEX_OPTS = ['male', 'female', 'other'] as const;
-const SPORT_OPTS = ['boxeo', 'mma', 'kickboxing', 'muaythai', 'otro'] as const;
-const LEVEL_OPTS = ['principiante', 'amateur', 'competidor', 'profesional'] as const;
-const EQUIP_OPTS = ['gimnasio_completo', 'gimnasio_basico', 'casa_material', 'casa_sin_material'] as const;
+const SEX = ['male', 'female', 'other'] as const;
 
-function num(v: string): number | null {
-  const n = parseFloat(v.replace(',', '.'));
-  return Number.isFinite(n) ? n : null;
-}
-
-export default function PhysicalProfileForm({ open, onClose, profileId, showToast, onSaved, onGoPlanificar, onGoAsesor }: Props) {
+/**
+ * Tus datos: lo que no cambia de un día para otro (peso, altura, edad, sexo y
+ * lesiones). Con eso se calculan las calorías. Ninguno es obligatorio.
+ */
+export default function PhysicalProfileForm({ open, onClose, profileId, showToast, onSaved }: Props) {
   const { t } = useTranslation();
   const [p, setP] = useState<FighterPhysical>(emptyPhysical());
+  // El texto tal cual se escribe: si no, la coma de "65,5" desaparecía al teclearla.
+  const [nums, setNums] = useState({ weight_kg: '', height_cm: '' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  // Tras guardar se muestra el "¿y ahora qué?" en la misma hoja, en vez de
-  // cerrarla y dejar al usuario donde estaba sin saber qué hacer con esos datos.
-  const [donePrompt, setDonePrompt] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     let alive = true;
     setLoading(true);
-    setDonePrompt(false);
-    loadPhysical(profileId).then(({ data }) => { if (alive) { setP(data); setLoading(false); } });
+    loadPhysical(profileId).then(({ data }) => {
+      if (!alive) return;
+      const show = (n: number | null) => (n == null ? '' : String(n).replace('.', ','));
+      setP(data);
+      setNums({ weight_kg: show(data.weight_kg), height_cm: show(data.height_cm) });
+      setLoading(false);
+    });
     return () => { alive = false; };
   }, [open, profileId]);
 
   const set = <K extends keyof FighterPhysical>(k: K, v: FighterPhysical[K]) => setP((prev) => ({ ...prev, [k]: v }));
-
-  // Con el peso y la altura ya se puede montar algo con sentido: son los que
-  // condicionan las cargas y las calorías. Los días y el material los pregunta
-  // el Asesor cuando montas la rutina, que es cuando se saben de verdad.
-  const enoughToPlan = p.weight_kg != null && p.height_cm != null;
+  const typeNum = (k: 'weight_kg' | 'height_cm', raw: string) => {
+    const text = raw.replace(/[^\d.,]/g, '').slice(0, 5);
+    const n = parseFloat(text.replace(',', '.'));
+    setNums((v) => ({ ...v, [k]: text }));
+    set(k, Number.isFinite(n) ? n : null);
+  };
 
   const save = async () => {
     setSaving(true);
@@ -67,134 +57,30 @@ export default function PhysicalProfileForm({ open, onClose, profileId, showToas
     if (!ok) { showToast(t('error_save'), 'error'); return; }
     showToast(t('mc_pp_saved'));
     onSaved?.(p);
-    // Solo se ofrece el siguiente paso si hay a dónde ir y datos suficientes.
-    if (enoughToPlan && (onGoPlanificar || onGoAsesor)) { setDonePrompt(true); return; }
     onClose();
   };
-
   const age = ageFromBirth(p.birth_date);
 
-  const inputCls = 'w-full bg-white/[0.04] border border-white/10 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-red-500';
-  const labelCls = 'block text-xs text-zinc-400 mb-1.5';
-
-  // Selector de opciones como chips (más táctil que un <select> en móvil).
-  const chips = <T extends string>(value: T | null, opts: readonly T[], onPick: (v: T | null) => void, keyPrefix: string) => (
-    <div className="flex flex-wrap gap-2">
-      {opts.map((o) => (
-        <button key={o} type="button" onClick={() => onPick(value === o ? null : o)} style={{ minHeight: 44 }}
-          className={`px-3.5 rounded-xl text-sm font-semibold border transition-all cursor-pointer ${value === o ? 'bg-red-600 border-red-600 text-white' : 'bg-white/[0.03] border-white/12 text-zinc-300 hover:border-white/30'}`}>
-          {t(`${keyPrefix}${o}`)}
-        </button>
-      ))}
-    </div>
-  );
-
   return (
-    <BottomSheet
-      open={open}
-      onClose={onClose}
-      title={donePrompt ? t('mc_pp_done_title') : t('mc_pp_title')}
-      footer={donePrompt ? (
-        <button onClick={onClose} style={{ minHeight: 48 }}
-          className="rk-nav-btn w-full flex items-center justify-center gap-2">
-          {t('mc_pp_done_later')}
-        </button>
-      ) : (
-        <button onClick={save} disabled={saving || loading} style={{ minHeight: 48 }}
-          className="rk-btn rk-btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-60">
-          {saving
-            ? <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> {t('mc_saving')}</>
-            : <><i className="ri-save-line"></i> {t('mc_pp_save')}</>}
-        </button>
-      )}
-    >
-      {donePrompt ? (
-        <div className="space-y-4">
-          <div className="text-center py-2">
-            <div className="w-14 h-14 mx-auto mb-3 flex items-center justify-center rounded-2xl"
-              style={{ background: 'rgba(74,222,128,0.12)', border: '1px solid rgba(74,222,128,0.3)' }}>
-              <i className="ri-check-line text-2xl" style={{ color: '#4ade80' }} />
-            </div>
-            <p className="text-sm text-zinc-300 leading-relaxed max-w-xs mx-auto">
-              {t('mc_pp_done_ready')}
-            </p>
-          </div>
-          {onGoAsesor && (
-            <button onClick={() => { onClose(); onGoAsesor(); }} style={{ minHeight: 60 }}
-              className="w-full text-left rounded-xl border border-red-500/40 bg-red-600/[0.10] px-4 cursor-pointer hover:border-red-500/70 transition-colors">
-              <p className="text-sm font-bold text-white flex items-center gap-2">
-                <i className="ri-compass-3-line text-red-400" />{t('mc_pp_done_advisor')}
-              </p>
-              <p className="text-[11px] mt-0.5" style={{ color: 'var(--t-3)' }}>{t('mc_pp_done_advisor_sub')}</p>
-            </button>
-          )}
-          {onGoPlanificar && (
-            <button onClick={() => { onClose(); onGoPlanificar(); }} style={{ minHeight: 60 }}
-              className="w-full text-left rounded-xl border border-white/12 bg-white/[0.03] px-4 cursor-pointer hover:border-white/30 transition-colors">
-              <p className="text-sm font-bold text-white flex items-center gap-2">
-                <i className="ri-calendar-todo-line" style={{ color: 'var(--t-2)' }} />{t('mc_pp_done_self')}
-              </p>
-              <p className="text-[11px] mt-0.5" style={{ color: 'var(--t-3)' }}>{t('mc_pp_done_self_sub')}</p>
-            </button>
-          )}
-        </div>
-      ) : loading ? (
-        <div className="flex items-center justify-center py-16"><div className="w-7 h-7 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div></div>
-      ) : (
+    <BottomSheet open={open} onClose={onClose} title={t('mc_pp_title')}
+      footer={<button type="button" className="rk-cta w-full" disabled={saving || loading} onClick={save}>{t(saving ? 'mc_saving' : 'mc_save')}</button>}>
+      {loading ? <p className="ap-sub py-10 text-center" role="status">{t('mc_state_loading')}</p> : (
         <div className="space-y-5">
-          <p className="text-xs text-zinc-500 leading-relaxed flex items-start gap-1.5">
-            <i className="ri-shield-user-line mt-0.5 flex-shrink-0"></i>{t('mc_pp_intro')}
-          </p>
-
-          {/* Peso + altura */}
+          <p className="ap-sub">{t('mc_pp_intro')}</p>
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className={labelCls}>{t('mc_pp_weight')}</label>
-              <input value={p.weight_kg ?? ''} inputMode="decimal" placeholder="0" style={{ fontSize: 16, minHeight: 44 }}
-                onChange={(e) => set('weight_kg', num(e.target.value))} className={inputCls} />
-            </div>
-            <div>
-              <label className={labelCls}>{t('mc_pp_height')}</label>
-              <input value={p.height_cm ?? ''} inputMode="numeric" placeholder="0" style={{ fontSize: 16, minHeight: 44 }}
-                onChange={(e) => set('height_cm', num(e.target.value))} className={inputCls} />
-            </div>
+            <Field label={t('mc_pp_weight')}><input className="ap-input" inputMode="decimal" value={nums.weight_kg} onChange={(e) => typeNum('weight_kg', e.target.value)} /></Field>
+            <Field label={t('mc_pp_height')}><input className="ap-input" inputMode="numeric" value={nums.height_cm} onChange={(e) => typeNum('height_cm', e.target.value)} /></Field>
           </div>
-
-          {/* Fecha de nacimiento */}
+          <Field label={<>{t('mc_pp_birth')}{age !== null && ` · ${t('mc_pp_age', { n: age })}`}</>}>
+            <input type="date" className="ap-input" value={p.birth_date ?? ''} max={isoOf(new Date())} onChange={(e) => set('birth_date', e.target.value || null)} />
+          </Field>
           <div>
-            <label className={labelCls}>{t('mc_pp_birth')}{age !== null && <span className="text-zinc-500 font-normal"> · {t('mc_pp_age', { n: age })}</span>}</label>
-            <input type="date" value={p.birth_date ?? ''} max={new Date().toISOString().slice(0, 10)} style={{ fontSize: 16, minHeight: 44 }}
-              onChange={(e) => set('birth_date', e.target.value || null)} className={`${inputCls} cursor-pointer`} />
+            <p className="ap-legend">{t('mc_pp_sex')}</p>
+            <div className="ap-chips">{SEX.map((v) => <button key={v} type="button" aria-pressed={p.sex === v} onClick={() => set('sex', p.sex === v ? null : v)}>{t(`mc_pp_sex_${v}`)}</button>)}</div>
           </div>
-
-          {/* Sexo */}
-          <div>
-            <label className={labelCls}>{t('mc_pp_sex')}</label>
-            {chips(p.sex, SEX_OPTS, (v) => set('sex', v), 'mc_pp_sex_')}
-          </div>
-
-          {/* ── LO QUE YA NO SE PREGUNTA AQUÍ ──
-
-              Estaban el deporte, el nivel, los días entrenables, los minutos
-              por sesión y el material. Cinco campos fuera.
-
-              No es por acortar el formulario: es que son datos que CAMBIAN y
-              que además se preguntan justo cuando hacen falta. Los días que
-              puedes entrenar no son un rasgo tuyo, son los de esta semana; el
-              material depende de dónde entrenes hoy. Guardarlos en el perfil
-              hacía que un dato de hace tres meses mandara sobre lo que acabas
-              de decirle al Asesor.
-
-              Aquí queda lo que de verdad no cambia de un día para otro: cuánto
-              pesas, cuánto mides, cuántos años tienes, y qué te duele. */}
-
-
-          {/* Lesiones */}
-          <div>
-            <label className={labelCls}>{t('mc_pp_injuries')}</label>
-            <textarea value={p.injuries_notes ?? ''} rows={2} maxLength={300} placeholder={t('mc_pp_injuries_ph')} style={{ fontSize: 16 }}
-              onChange={(e) => set('injuries_notes', e.target.value || null)} className={`${inputCls} resize-none`} />
-          </div>
+          <Field label={t('mc_pp_injuries')}>
+            <textarea className="ap-input" rows={2} maxLength={300} value={p.injuries_notes ?? ''} placeholder={t('mc_pp_injuries_ph')} onChange={(e) => set('injuries_notes', e.target.value || null)} />
+          </Field>
         </div>
       )}
     </BottomSheet>

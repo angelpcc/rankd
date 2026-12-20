@@ -15,8 +15,6 @@ interface Props {
   showToast: (msg: string, type?: 'success' | 'error') => void;
   onDefineGoal: () => void;
   onLogFirst: () => void;
-  /** Tras completar el perfil se ofrece montar el plan: en la Agenda. */
-  onGoPlanificar?: () => void;
 }
 
 interface Step {
@@ -27,7 +25,7 @@ interface Step {
   run: () => void;
 }
 
-export default function ActivationSteps({ profile, totalSessions, showToast, onDefineGoal, onLogFirst, onGoPlanificar}: Props) {
+export default function ActivationSteps({ profile, totalSessions, showToast, onDefineGoal, onLogFirst }: Props) {
   const { t } = useTranslation();
   const [ready, setReady] = useState(false);
   const [physicalPct, setPhysicalPct] = useState(0);
@@ -104,7 +102,6 @@ export default function ActivationSteps({ profile, totalSessions, showToast, onD
         profileId={profile.id}
         showToast={showToast}
         onSaved={() => reload()}
-        onGoPlanificar={onGoPlanificar}
       />
     </>
   );

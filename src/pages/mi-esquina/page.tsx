@@ -166,8 +166,7 @@ export default function MiEsquinaPage() {
             {ready && (
               <ActivationSteps profile={profile} totalSessions={stats.total} showToast={showToast}
                 onDefineGoal={() => go('agenda', { tab: 'planificar' })}
-                onLogFirst={() => logActivity()}
-                onGoPlanificar={() => go('agenda', { tab: 'planificar' })} />
+                onLogFirst={() => logActivity()} />
             )}
           </div>
         )}
