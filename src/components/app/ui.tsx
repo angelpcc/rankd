@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fmtDecimal } from '@/lib/formatNumber';
+import { initialsOf } from '@/lib/initials';
 
 // Piezas que se repiten en todas las pantallas de la app.
 
@@ -40,7 +41,9 @@ export function BlockHead({ title, action, onAction }: { title: ReactNode; actio
 }
 
 export interface ItemProps {
-  icon: string;
+  icon?: string;
+  /** En lugar del icono: una cara, una miniatura. */
+  lead?: ReactNode;
   label: ReactNode;
   hint?: ReactNode;
   value?: ReactNode;
@@ -51,10 +54,10 @@ export interface ItemProps {
 }
 
 /** Una fila de una lista: icono, texto y a dónde lleva. */
-export function Item({ icon, label, hint, value, badge, onClick, href, disabled }: ItemProps) {
+export function Item({ icon, lead, label, hint, value, badge, onClick, href, disabled }: ItemProps) {
   const inner = (
     <>
-      <i aria-hidden className={icon} />
+      {lead ?? <i aria-hidden className={icon} />}
       <span className="ap-item-text"><span>{label}</span>{hint && <small>{hint}</small>}</span>
       {value && <span className="ap-item-value">{value}</span>}
       {!!badge && <span className="ap-badge">{badge > 9 ? '9+' : badge}</span>}
@@ -63,6 +66,20 @@ export function Item({ icon, label, hint, value, badge, onClick, href, disabled 
   );
   if (href) return <a className="ap-item" href={href} target="_blank" rel="noopener noreferrer">{inner}</a>;
   return <button type="button" className="ap-item" onClick={onClick} disabled={disabled}>{inner}</button>;
+}
+
+/** Foto redonda de una persona, o sus iniciales. */
+export function Face({ name, src }: { name?: string | null; src?: string | null }) {
+  return src ? <img className="ap-face" src={src} alt="" loading="lazy" /> : <span className="ap-face" aria-hidden>{initialsOf(name || '', 'R')}</span>;
+}
+
+/** Datos sueltos, etiqueta y valor. Lo que está vacío no sale. */
+export function Facts({ items }: { items: [label: string, value: ReactNode][] }) {
+  return (
+    <dl className="ap-facts">
+      {items.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+    </dl>
+  );
 }
 
 /** Cambiar entre apartados hermanos. El elegido va en blanco, no en rojo. */

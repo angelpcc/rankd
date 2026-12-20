@@ -23,7 +23,7 @@ import VerificationPanel from './VerificationPanel';
 // aquí. La pantalla abierta va en la dirección (?tab=), así que el botón de
 // atrás del móvil funciona. Sin ?tab, la cuenta empieza en Hoy.
 
-const HOBBY_HIDDEN = ['opportunities', 'verification', 'videos', 'achievements', 'documentos'];
+const HOBBY_HIDDEN = ['opportunities', 'applicants', 'verification', 'videos', 'achievements', 'documentos'];
 
 export default function FighterDashboard({ profile: initial }: { profile: Profile }) {
   const navigate = useNavigate();
@@ -167,7 +167,7 @@ export default function FighterDashboard({ profile: initial }: { profile: Profil
       case 'documentos': return <><ScreenHead title={t('mc_nav_docs')} onBack={back} /><DocumentsPanel {...common} /></>;
       case 'material': return <><ScreenHead title={t('mc_nav_gear')} onBack={back} /><GearHub {...common} mode={isHobby ? 'hobby' : 'pro'} /></>;
       case 'gimnasio': return <><ScreenHead title={t('dash_gym')} onBack={back} /><GymLink {...common} /></>;
-      case 'opportunities': return <><ScreenHead title={t('dash_tab_opportunities')} onBack={back} /><FighterOpportunities {...common} fighter={fighter} /></>;
+      case 'opportunities': case 'applicants': return <><ScreenHead title={t('dash_tab_opportunities')} onBack={back} /><FighterOpportunities profile={profile} fighter={fighter} /></>;
       case 'messages': return <><ScreenHead title={t('dash_tab_messages')} /><MessagesPanel currentUserId={profile.id} /></>;
       case 'verification': return (
         <>
@@ -183,7 +183,7 @@ export default function FighterDashboard({ profile: initial }: { profile: Profil
   };
 
   return (
-    <AppShell profile={profile} section={`perfil-${tab}`} wide={tab === 'messages' || tab === 'opportunities'}>
+    <AppShell profile={profile} section={`perfil-${tab}`} wide={tab === 'messages'}>
       {loading ? <ShellLoading /> : screen()}
       <PhysicalProfileForm open={physicalOpen} onClose={() => setPhysicalOpen(false)} profileId={profile.id} showToast={showToast} />
     </AppShell>

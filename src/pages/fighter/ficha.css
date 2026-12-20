@@ -1,0 +1,19 @@
+/* ── Ficha pública del peleador ── */
+.fi-back { min-height: var(--tap); margin: -6px 0 6px -4px; gap: 6px; }
+.fi-top { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.fi-top > img, .fi-top > span { flex: none; width: 104px; height: 128px; border-radius: var(--r-card); object-fit: cover; object-position: center top; background: var(--raised); }
+.fi-top > span { display: grid; place-items: center; font: 400 44px/1 var(--font-display); color: var(--muted); }
+.fi-top > div { min-width: 0; }
+.fi-top h1 { font: 400 clamp(32px, 9.5vw, 52px)/0.98 var(--font-display); color: var(--text); text-wrap: balance; }
+.fi-top h1 .ap-verified { font-size: 0.55em; }
+.fi-top p { margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--body); }
+.fi-top .fi-free { display: flex; align-items: center; gap: 7px; color: var(--ok); }
+.fi-free::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+.fi-clips { display: flex; gap: 10px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.fi-clips::-webkit-scrollbar { display: none; }
+.fi-clips a { flex: none; width: 220px; scroll-snap-align: center; }
+.fi-clips span { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: var(--r-chip); background: var(--raised); overflow: hidden; }
+.fi-clips img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
+.fi-clips i { position: relative; font-size: 36px; color: #fff; }
+.fi-clips b { display: block; margin-top: 8px; font: 500 15px/1.35 var(--font-ui); color: var(--text); }

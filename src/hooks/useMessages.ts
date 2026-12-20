@@ -105,22 +105,23 @@ export function useMessages(currentUserId: string) {
     finally { if (request === conversationRequest.current) setLoadingConvos(false); }
   }, [currentUserId]);
 
-  const loadMessages = useCallback(async (convoId: string) => {
+  // `quiet`: repasa si hay algo nuevo sin tocar la pantalla si no lo hay.
+  const loadMessages = useCallback(async (convoId: string, quiet = false) => {
     const request = ++messageRequest.current;
-    setLoadingMessages(true); setMessagesError(false);
+    if (!quiet) { setLoadingMessages(true); setMessagesError(false); }
     try {
       const { data, error } = await supabase.from('messages').select('*')
         .eq('conversation_id', convoId).order('created_at', { ascending: true });
       if (error) throw error;
       if (request !== messageRequest.current || activeRef.current !== convoId) return;
-      setMessages(data || []);
+      setMessages((prev) => (quiet && prev.length === (data || []).length ? prev : data || []));
       const { error: readError } = await supabase.from('messages')
         .update({ read_at: new Date().toISOString() }).eq('conversation_id', convoId)
         .neq('sender_id', currentUserId).is('read_at', null);
       if (!readError && request === messageRequest.current) {
         setConversations(prev => prev.map(c => c.id === convoId ? { ...c, unread_count: 0 } : c));
       }
-    } catch { if (request === messageRequest.current) setMessagesError(true); }
+    } catch { if (!quiet && request === messageRequest.current) setMessagesError(true); }
     finally { if (request === messageRequest.current) setLoadingMessages(false); }
   }, [currentUserId]);
 
@@ -137,13 +138,14 @@ export function useMessages(currentUserId: string) {
 
     try {
     const trimmed = content.trim();
-    const { error } = await supabase.from('messages').insert({
+    const { data: own, error } = await supabase.from('messages').insert({
       conversation_id: activeConvoId,
       sender_id: currentUserId,
       content: trimmed,
-    });
+    }).select().maybeSingle();
 
     if (!error) {
+      if (own && activeRef.current === activeConvoId) setMessages((prev) => (prev.some((m) => m.id === own.id) ? prev : [...prev, own as Message]));
       await supabase
         .from('conversations')
         .update({ last_message: trimmed, last_message_at: new Date().toISOString() })
@@ -162,32 +164,6 @@ export function useMessages(currentUserId: string) {
     } catch { return false; }
     finally { sendingRef.current = false; setSending(false); }
   }, [activeConvoId, currentUserId]);
-
-  // Create or get conversation between two users
-  const getOrCreateConversation = useCallback(async (otherUserId: string): Promise<string | null> => {
-    // Check if conversation already exists (either direction)
-    const { data: existing, error: existingError } = await supabase
-      .from('conversations')
-      .select('id')
-      .or(
-        `and(participant_1.eq.${currentUserId},participant_2.eq.${otherUserId}),and(participant_1.eq.${otherUserId},participant_2.eq.${currentUserId})`
-      )
-      .maybeSingle();
-
-    if (existingError) return null;
-    if (existing) return existing.id;
-
-    // Create new conversation
-    const { data: created, error } = await supabase
-      .from('conversations')
-      .insert({ participant_1: currentUserId, participant_2: otherUserId })
-      .select('id')
-      .maybeSingle();
-
-    if (error || !created) return null;
-    await loadConversations();
-    return created.id;
-  }, [currentUserId, loadConversations]);
 
   // Realtime subscription for new messages
   useEffect(() => {
@@ -224,6 +200,15 @@ export function useMessages(currentUserId: string) {
     return () => { supabase.removeChannel(channel); };
   }, [activeConvoId]);
 
+  // Por si el aviso en directo no llega: se repasa cada 15 s y al volver a la app.
+  useEffect(() => {
+    if (!activeConvoId) return;
+    const check = () => { if (!document.hidden && !sendingRef.current) void loadMessages(activeConvoId, true); };
+    const id = window.setInterval(check, 15000);
+    document.addEventListener('visibilitychange', check);
+    return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', check); };
+  }, [activeConvoId, loadMessages]);
+
   const invalidateRequests = useCallback(() => {
     conversationRequest.current += 1;
     messageRequest.current += 1;
@@ -244,7 +229,6 @@ export function useMessages(currentUserId: string) {
     sending,
     selectConversation,
     sendMessage,
-    getOrCreateConversation,
     loadConversations,
   };
 }

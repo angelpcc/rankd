@@ -1,95 +1,113 @@
-import StateBlock from '@/components/base/StateBlock';
-import { useState } from 'react';
+import './messages.css';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useMessages } from '@/hooks/useMessages';
-import MessagesInbox from './MessagesInbox';
-import ChatWindow from './ChatWindow';
+import { useMessages, type Conversation, type Message } from '@/hooks/useMessages';
+import { ShellLoading } from '@/components/app/AppShell';
+import { Empty, Face, Item } from '@/components/app/ui';
+import { calendarDaysUntil } from '@/lib/opportunityDate';
+import { isoOf } from '@/lib/week';
 
-interface Props {
-  currentUserId: string;
+/**
+ * Mensajes: la lista y, al tocar una, la conversación a pantalla completa. La
+ * que está abierta va en la dirección (?con=), así el botón de atrás del móvil
+ * vuelve a la lista. En el ordenador se ven las dos a la vez.
+ */
+export default function MessagesPanel({ currentUserId }: { currentUserId: string }) {
+  const { t, i18n } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const con = params.get('con');
+  const m = useMessages(currentUserId);
+  const { selectConversation, conversations, activeConvoId } = m;
+  const locale = i18n.language === 'en' ? 'en-GB' : 'es-ES';
+  const active = conversations.find((c) => c.id === con) || null;
+  const found = !!active;
+
+  useEffect(() => { if (con && found && activeConvoId !== con) selectConversation(con); }, [con, found, activeConvoId, selectConversation]);
+
+  const show = (id: string | null) => {
+    const p = new URLSearchParams(params);
+    if (id) p.set('con', id); else p.delete('con');
+    setParams(p);
+  };
+  const dayOf = (iso: string) => {
+    const n = calendarDaysUntil(isoOf(new Date(iso))) ?? -99;
+    return n === 0 ? t('msg_today') : n === -1 ? t('msg_yesterday') : new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  };
+  const hourOf = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+
+  if (m.conversationsError) return <Empty icon="ri-wifi-off-line" title={t('ap_load_error')} action={t('mc_state_retry')} onAction={() => void m.loadConversations()} />;
+  if (m.loadingConvos && !conversations.length) return <ShellLoading />;
+  if (!conversations.length) return <Empty icon="ri-chat-3-line" title={t('msg_empty_title')} text={t('msg_empty_desc')} />;
+
+  return (
+    <div className="ms">
+      <div className="ap-list">
+        {conversations.map((c) => {
+          const day = dayOf(c.last_message_at);
+          return (
+            <Item key={c.id} lead={<Face name={c.other_user.full_name} src={c.other_user.avatar_url} />} label={c.other_user.full_name || t('msg_user_fallback')}
+              hint={<span className="ms-last">{c.last_message || t(`msg_type_${c.other_user.user_type}`, { defaultValue: '' })}</span>}
+              value={day === t('msg_today') ? hourOf(c.last_message_at) : day} badge={c.unread_count} onClick={() => show(c.id)} />
+          );
+        })}
+      </div>
+      {active ? (
+        <Chat key={active.id} convo={active} me={currentUserId} messages={activeConvoId === active.id ? m.messages : []} loading={m.loadingMessages} failed={m.messagesError} sending={m.sending}
+          onRetry={() => void m.loadMessages(active.id)} onSend={m.sendMessage} onBack={() => show(null)} dayOf={dayOf} hourOf={hourOf} />
+      ) : <div className="ms-none"><Empty icon="ri-chat-3-line" title={t('msg_select_title')} text={t('msg_select_desc')} /></div>}
+    </div>
+  );
 }
 
-export default function MessagesPanel({ currentUserId }: Props) {
+function Chat({ convo, me, messages, loading, failed, sending, onRetry, onSend, onBack, dayOf, hourOf }: {
+  convo: Conversation; me: string; messages: Message[]; loading: boolean; failed: boolean; sending: boolean;
+  onRetry: () => void; onSend: (text: string) => Promise<boolean>; onBack: () => void; dayOf: (iso: string) => string; hourOf: (iso: string) => string;
+}) {
   const { t } = useTranslation();
-  const {
-    conversationsError, messagesError, loadConversations, loadMessages,
-    conversations,
-    loadingConvos,
-    activeConvoId,
-    messages,
-    loadingMessages,
-    sending,
-    selectConversation,
-    sendMessage,
-  } = useMessages(currentUserId);
+  const [text, setText] = useState('');
+  const [bad, setBad] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const name = convo.other_user.full_name || t('msg_user_fallback');
 
-  const [mobileView, setMobileView] = useState<'inbox' | 'chat'>('inbox');
+  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [messages.length]);
+  // El campo crece con el texto, hasta unas cinco líneas.
+  useEffect(() => { const el = input.current; if (el) { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 132)}px`; } }, [text]);
 
-  const activeConvo = conversations.find((c) => c.id === activeConvoId) || null;
-
-  const handleSelect = (id: string) => {
-    selectConversation(id);
-    setMobileView('chat');
+  const send = async () => {
+    const now = text;
+    if (!now.trim() || sending) return;
+    setBad(false);
+    if (await onSend(now)) setText((v) => (v === now ? '' : v)); else setBad(true);
   };
 
   return (
-    <div className="rs-messages flex overflow-hidden">
-      {/* Sidebar — inbox */}
-      <div className={`w-full lg:w-80 flex-shrink-0 border-r border-zinc-800 flex flex-col ${mobileView === 'chat' ? 'hidden lg:flex' : 'flex'}`}>
-        {/* Inbox header */}
-        <div className="px-5 py-4 border-b border-zinc-800 flex-shrink-0">
-          <h2 className="rs-title">{t('msg_title')}</h2>
-          <p className="text-xs text-zinc-500 mt-0.5">{!loadingConvos && !conversationsError && t('msg_conversations', { count: conversations.length })}</p>
-        </div>
-
-        {/* Conversation list */}
-        <div className="flex-1 overflow-y-auto">
-          {conversationsError ? <StateBlock variant="error" action={{ label: t('mc_state_retry'), onClick: () => void loadConversations() }} /> : <MessagesInbox
-            conversations={conversations}
-            activeConvoId={activeConvoId}
-            loading={loadingConvos}
-            onSelect={handleSelect}
-            currentUserId={currentUserId}
-          />}
-        </div>
-      </div>
-
-      {/* Chat area */}
-      <div className={`flex-1 flex flex-col min-w-0 ${mobileView === 'inbox' ? 'hidden lg:flex' : 'flex'}`}>
-        {activeConvo ? (
-          <>
-            {/* Mobile back button */}
-            <div className="lg:hidden flex items-center gap-2 px-4 py-2 border-b border-zinc-800">
-              <button
-                onClick={() => setMobileView('inbox')}
-                className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white cursor-pointer whitespace-nowrap transition-colors"
-              >
-                <i className="ri-arrow-left-line"></i>
-                {t('msg_back')}
-              </button>
+    <section className="ms-chat" aria-label={name}>
+      <header>
+        <button type="button" className="ap-icon ms-back" aria-label={t('ap_back')} onClick={onBack}><i aria-hidden className="ri-arrow-left-line" /></button>
+        <Face name={name} src={convo.other_user.avatar_url} />
+        <p><b>{name}</b><small>{t(`msg_type_${convo.other_user.user_type}`, { defaultValue: '' })}</small></p>
+      </header>
+      <div className="ms-box" ref={box} aria-live="polite">
+        {failed && <Empty icon="ri-wifi-off-line" title={t('ap_load_error')} action={t('mc_state_retry')} onAction={onRetry} />}
+        {!failed && !loading && messages.length === 0 && <p className="ap-sub text-center m-auto">{t('ap_ms_first', { name: name.split(' ')[0] })}</p>}
+        {!failed && messages.map((x, i) => {
+          const day = dayOf(x.created_at);
+          return (
+            <div key={x.id} className="contents">
+              {(i === 0 || dayOf(messages[i - 1].created_at) !== day) && <p className="ms-day">{day}</p>}
+              <p className="ms-msg" data-mine={x.sender_id === me || undefined}>{x.content}<small>{hourOf(x.created_at)}</small></p>
             </div>
-            {messagesError ? <StateBlock variant="error" action={{ label: t('mc_state_retry'), onClick: () => activeConvoId && void loadMessages(activeConvoId) }} /> : <ChatWindow
-              key={activeConvo.id}
-              conversation={activeConvo}
-              messages={messages}
-              loading={loadingMessages}
-              sending={sending}
-              currentUserId={currentUserId}
-              onSend={sendMessage}
-            />}
-          </>
-        ) : (
-          <div className="rs-pick-dialog flex flex-col items-center justify-center h-full text-center px-8">
-            <div className="w-20 h-20 flex items-center justify-center rounded-3xl bg-zinc-800 text-zinc-600 mb-5">
-              <i className="ri-message-3-line text-4xl"></i>
-            </div>
-            <h3 className="text-base font-bold text-zinc-300 mb-2">{t('msg_select_title')}</h3>
-            <p className="text-sm text-zinc-500 leading-relaxed max-w-xs">
-              {t('msg_select_desc')}
-            </p>
-          </div>
-        )}
+          );
+        })}
       </div>
-    </div>
+      {bad && <p role="alert" className="ms-bad">{t('msg_send_failed')}</p>}
+      <form onSubmit={(e) => { e.preventDefault(); void send(); }}>
+        <textarea ref={input} className="ap-input" rows={1} value={text} aria-label={t('msg_text_label')} placeholder={t('ap_ms_ph')} maxLength={2000} onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer: fine)').matches) { e.preventDefault(); void send(); } }} />
+        <button type="submit" className="rk-cta" aria-label={t('ap_of_send')} disabled={sending || !text.trim()}><i aria-hidden className="ri-send-plane-fill" /></button>
+      </form>
+    </section>
   );
 }

@@ -7,10 +7,10 @@ import AppShell, { ShellLoading } from '@/components/app/AppShell';
 import MeScreen, { MeHeader } from '@/components/app/MeScreen';
 import { BlockHead, Empty, Item, ScreenHead, SwitchRow, Tabs } from '@/components/app/ui';
 import { showToast } from '@/components/app/toast';
+import FighterFinder from '@/components/app/FighterFinder';
+import Applicants from '@/components/offers/Applicants';
+import MyOffers from '@/components/offers/MyOffers';
 import OrgProfileForm, { type OrgRow } from './OrgProfileForm';
-import OrgOpportunities from './OrgOpportunities';
-import OrgApplicants from './OrgApplicants';
-import OrgFighterSearch from './OrgFighterSearch';
 import GymGallery from './GymGallery';
 import PromoterEvents from './PromoterEvents';
 import GymCoaches from './GymCoaches';
@@ -43,6 +43,7 @@ export default function OrgDashboard({ profile: initial }: { profile: Profile })
   const tab = params.get('tab') || 'overview';
   const open = (id: string) => setParams(id === 'overview' ? {} : { tab: id });
   const back = () => open('perfil');
+  const chat = (con: string) => setParams({ tab: 'messages', con });
   const isGym = profile.user_type === 'gym';
   const isPromoter = profile.user_type === 'promoter';
   const isManager = profile.user_type === 'manager';
@@ -195,9 +196,9 @@ export default function OrgDashboard({ profile: initial }: { profile: Profile })
             onSaved={(p, o) => { setProfile(p); setOrg(o); back(); }} />
         </>
       );
-      case 'opportunities': return <><ScreenHead title={t('ap_offers')} />{offerTabs}<OrgOpportunities profile={profile} showToast={showToast} onDataChange={load} /></>;
-      case 'applicants': return <><ScreenHead title={t(isManager ? 'dash_org_tab_applicants' : 'ap_offers')} />{offerTabs}<OrgApplicants opportunities={opps} showToast={showToast} onOpenMessages={() => open('messages')} /></>;
-      case 'fighters': return <><ScreenHead title={t('ap_nav_fighters')} /><OrgFighterSearch showToast={showToast} onOpenMessages={() => open('messages')} /></>;
+      case 'opportunities': return <><ScreenHead title={t('ap_offers')} />{offerTabs}<MyOffers profile={profile} start={{ type: isGym ? 'sparring' : 'combate', location: profile.location }} onApplicants={(oferta) => setParams({ tab: 'applicants', oferta })} onChanged={load} /></>;
+      case 'applicants': return <><ScreenHead title={t(isManager ? 'dash_org_tab_applicants' : 'ap_offers')} />{offerTabs}<Applicants me={profile.id} onChat={chat} /></>;
+      case 'fighters': return <><ScreenHead title={t('ap_nav_fighters')} /><FighterFinder /></>;
       case 'events': return isPromoter ? <><ScreenHead title={t('ap_nav_events')} /><PromoterEvents profile={profile} showToast={showToast} /></> : overview();
       case 'gallery': return isGym ? <><ScreenHead title={t('dash_org_tab_gallery')} onBack={back} /><GymGallery profile={profile} showToast={showToast} /></> : overview();
       case 'coaches': return isGym ? <><ScreenHead title={t('cl_coaches_tab')} onBack={back} /><GymCoaches profile={profile} showToast={showToast} /></> : overview();
@@ -207,7 +208,7 @@ export default function OrgDashboard({ profile: initial }: { profile: Profile })
     }
   };
 
-  const wide = ['opportunities', 'applicants', 'fighters', 'events', 'gallery', 'messages'].includes(tab);
+  const wide = ['events', 'gallery', 'messages'].includes(tab);
   return (
     <AppShell profile={profile} section={`org-${tab}`} wide={wide}>
       {loading ? <ShellLoading /> : screen()}

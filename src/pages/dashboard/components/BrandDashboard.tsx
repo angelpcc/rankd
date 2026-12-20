@@ -6,9 +6,10 @@ import AppShell, { ShellLoading } from '@/components/app/AppShell';
 import MeScreen, { MeHeader } from '@/components/app/MeScreen';
 import { BlockHead, Empty, Item, ScreenHead, SwitchRow, Tabs } from '@/components/app/ui';
 import { showToast } from '@/components/app/toast';
+import FighterFinder from '@/components/app/FighterFinder';
+import Applicants from '@/components/offers/Applicants';
+import MyOffers from '@/components/offers/MyOffers';
 import OrgProfileForm, { type OrgRow } from './OrgProfileForm';
-import OrgOpportunities from './OrgOpportunities';
-import BrandTalentSearch from './BrandTalentSearch';
 import BrandEventSearch from './BrandEventSearch';
 import BrandProducts from './BrandProducts';
 import BrandServices from './BrandServices';
@@ -36,6 +37,7 @@ export default function BrandDashboard({ profile: initial }: { profile: Profile 
   const tab = params.get('tab') || 'overview';
   const open = (id: string) => setParams(id === 'overview' ? {} : { tab: id });
   const back = () => open('perfil');
+  const chat = (con: string) => setParams({ tab: 'messages', con });
 
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
 
@@ -143,7 +145,7 @@ export default function BrandDashboard({ profile: initial }: { profile: Profile 
     { id: 'metrics', label: t('ap_visits') },
   ];
   const catalogTab = tab === 'catalogo' || !catalogTabs.some((x) => x.id === tab) ? catalogTabs[0].id : tab;
-  const sponsorTabs = <Tabs items={[{ id: 'sponsorships', label: t('ap_my_offers') }, { id: 'events', label: t('ap_nav_events') }]} value={tab} onChange={open} />;
+  const sponsorTabs = <Tabs items={[{ id: 'sponsorships', label: t('ap_my_offers') }, { id: 'applicants', label: t('dash_org_tab_applicants') }, { id: 'events', label: t('ap_nav_events') }]} value={tab} onChange={open} />;
 
   const screen = () => {
     switch (tab) {
@@ -164,16 +166,17 @@ export default function BrandDashboard({ profile: initial }: { profile: Profile 
           {catalogTab === 'metrics' && <BrandMetrics profile={profile} />}
         </>
       );
-      case 'talent': return <><ScreenHead title={t('ap_nav_fighters')} /><BrandTalentSearch showToast={showToast} onOpenMessages={() => open('messages')} /></>;
-      case 'sponsorships': return <><ScreenHead title={t('ap_sponsorships')} />{sponsorTabs}<OrgOpportunities profile={profile} showToast={showToast} onDataChange={load} /></>;
-      case 'events': return <><ScreenHead title={t('ap_sponsorships')} />{sponsorTabs}<BrandEventSearch showToast={showToast} /></>;
+      case 'talent': return <><ScreenHead title={t('ap_nav_fighters')} /><FighterFinder forBrands /></>;
+      case 'sponsorships': return <><ScreenHead title={t('ap_sponsorships')} />{sponsorTabs}<MyOffers profile={profile} start={{ type: 'patrocinio' }} onApplicants={(oferta) => setParams({ tab: 'applicants', oferta })} onChanged={load} /></>;
+      case 'applicants': return <><ScreenHead title={t('ap_sponsorships')} />{sponsorTabs}<Applicants me={profile.id} onChat={chat} /></>;
+      case 'events': return <><ScreenHead title={t('ap_sponsorships')} />{sponsorTabs}<BrandEventSearch me={profile.id} onChat={chat} /></>;
       case 'messages': return <><ScreenHead title={t('dash_org_tab_messages')} /><MessagesPanel currentUserId={profile.id} /></>;
       case 'verification': return <><ScreenHead title={t('dash_org_tab_verification')} onBack={back} /><VerificationPanel profile={profile} showToast={showToast} onUpdate={load} /></>;
       default: return overview();
     }
   };
 
-  const wide = !['overview', 'perfil', 'profile', 'verification'].includes(tab);
+  const wide = ['catalogo', 'products', 'services', 'metrics', 'messages'].includes(tab);
   return (
     <AppShell profile={profile} section={`marca-${tab}`} wide={wide}>
       {loading ? <ShellLoading /> : screen()}

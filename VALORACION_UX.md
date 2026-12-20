@@ -117,6 +117,10 @@ Nada de esto borra datos: las tablas y lo que hayan guardado los usuarios se que
 | Q14 | En **Nutrición**: botón "Apuntar en el diario" aparte del de "Marcar hecha", barra de progreso del plan, objetivo repetido dentro del Plan y filtro de la biblioteca de suplementos | Eran dos toques para lo mismo y datos que ya están en el Diario | Comer un plato del plan lo tacha y lo apunta de un toque | Hecho |
 | Q15 | En **Material**: formulario completo para cada pieza y filtro de marcas por nivel | Nueve campos para decir "tengo guantes" | Se toca la pieza y ya está; la fecha y la marca se cambian dentro | Hecho |
 | Q16 | En los **entrenos guiados**: anillo, tabla de todos los tramos debajo y segunda fila de botones | Cuatro bloques que leer con las manos ocupadas | Un tramo a pantalla completa. Los demás, en el botón de lista | Hecho |
+| Q17 | En la **ficha del peleador**: formulario "Me interesa", contador de visitas y récord repetido tres veces | El formulario llegaba a administración, no al peleador. El contador no subía con las visitas | Un solo botón, **Escribir**, que abre el chat | Hecho |
+| Q18 | En **Peleadores** (marcas): número de seguidores | Era inventado: salía de una fórmula, no de sus redes | — | Hecho |
+| Q19 | En **Verificación**: nota adicional y ejemplos de insignias | La nota se perdía: no se guardaba en ningún sitio | Estado, qué hace falta y un botón | Hecho |
+| Q20 | En el **directorio**: deducir el país del visitante | Consultaba a una web externa sin avisar | Se elige el país en Filtros | Hecho |
 
 ---
 
@@ -150,6 +154,14 @@ En septiembre me pediste no meter secciones en un menú "Más", porque obligaba 
 
 ---
 
+## 4 bis. Fallos encontrados por el camino
+
+- **Temporizador**: los asaltos se guardaban en un diario antiguo que ya no se ve. Ahora van a Actividad.
+- **Patrocinar** (marcas): el botón decía "Interés registrado" y no hacía nada. Ahora abre una conversación con el organizador.
+- **Candidatos** (marcas): no había forma de ver quién respondía a sus patrocinios. Ahora tienen la pestaña Candidatos.
+- **Mensajes**: lo que te escribían no aparecía hasta recargar. Ahora se repasa solo cada 15 segundos.
+- **Perfil oculto**: la app decía "Solo lo ves tú", pero con el enlace lo veía cualquiera. La pantalla ya lo respeta. **Falta cerrarlo también en la base de datos** (permisos): se puede seguir leyendo desde fuera de la app.
+
 ## 5. Siguientes pasos (huecos, sin construir)
 
 1. **Campamento con fecha**: crear "mi próxima pelea" (rival, fecha, peso) y que Hoy, Peso y Agenda cuenten hacia atrás. Es el núcleo del producto y hoy está repartido.
@@ -158,3 +170,4 @@ En septiembre me pediste no meter secciones en un menú "Más", porque obligaba 
 4. **Registrar sin conexión** en el gimnasio y que se guarde después.
 5. **Noticias**: depende de medios externos. En local no carga y hay que comprobarlo publicado.
 6. **Asesor**: cuando vuelva, mejor dentro de cada pantalla ("¿qué ceno con lo que me queda hoy?") que como sección aparte.
+7. **Visitas de la ficha**: un contador de verdad, que sume las visitas de otros.

@@ -1,16 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, type Profile, type Fighter } from '@/lib/supabase';
+import { DISCIPLINES, LEVELS, WEIGHTS } from '@/lib/fighterOptions';
 import { Field, SwitchRow } from '@/components/app/ui';
 import { showToast } from '@/components/app/toast';
 import AvatarUpload from './AvatarUpload';
 
-const DISCIPLINES = ['boxing', 'mma', 'kickboxing', 'muay_thai', 'wrestling', 'bjj', 'other'];
-const WEIGHTS = [
-  'Minimosca', 'Mosca', 'Gallo', 'Pluma', 'Ligero', 'Superligero',
-  'Welter', 'Superwelter', 'Medio', 'Supermedio', 'Semipesado', 'Crucero', 'Pesado',
-];
-const LEVELS = ['amateur', 'semi_pro', 'professional'];
 // Se guardan tal cual en la base: no traducir el valor.
 const LOOKING = ['Combates', 'Contrato profesional', 'Patrocinio', 'Manager', 'Promotora', 'Entrenamiento'];
 const COUNTRIES = [
