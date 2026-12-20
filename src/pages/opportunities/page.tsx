@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
 import { openChat } from '@/lib/conversations';
@@ -18,11 +18,11 @@ import { isForBrands, OFFER_SELECT, type Offer } from '@/components/offers/offer
 export default function OpportunitiesPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const { user, profile } = useAuth();
   const [offers, setOffers] = useState<Offer[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [sent, setSent] = useState<string[]>([]);
-  const [open, setOpen] = useState<Offer | null>(null);
   useSEO({ title: `${t('dash_tab_opportunities')} | RANKD`, description: t('ap_of_seo') });
 
   const load = useCallback(async () => {
@@ -32,6 +32,9 @@ export default function OpportunitiesPage() {
     setOffers((data as unknown as Offer[]).filter((o) => !isPastEvent(o.event_date)));
   }, []);
   useEffect(() => { void load(); }, [load]);
+  // Cuál está abierta va en la dirección: así se puede enlazar una oferta suelta.
+  const open = offers?.find((o) => o.id === params.get('oferta')) ?? null;
+  const setOpen = (o: Offer | null) => setParams(o ? { oferta: o.id } : {}, { replace: !o });
   useEffect(() => {
     if (!user) return;
     void supabase.from('applications').select('opportunity_id').eq('fighter_profile_id', user.id).then(({ data }) => setSent((data || []).map((a) => a.opportunity_id)));

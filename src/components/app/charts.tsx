@@ -26,7 +26,7 @@ export function TrendLine({ data, unit, goal }: { data: ChartPoint[]; unit: stri
   return (
     <div style={{ height: 190 }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 12, right: 12, left: -18, bottom: 0 }}>
+        <LineChart data={data} margin={{ top: 12, right: 12, left: -6, bottom: 0 }}>
           <XAxis dataKey="label" {...AXIS} minTickGap={28} />
           <YAxis domain={[from, to]} ticks={[from, (from + to) / 2, to]} tickFormatter={(v: number) => v.toLocaleString(locale)} width={48} {...AXIS} />
           <Tooltip {...TIP} cursor={{ stroke: 'var(--line-2)' }} formatter={(v: number) => [`${v.toLocaleString(locale)} ${unit}`, '']} />
@@ -44,7 +44,7 @@ export function TrendBars({ data, unit }: { data: ChartPoint[]; unit: string }) 
   return (
     <div style={{ height: 190 }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 12, right: 4, left: -18, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 12, right: 4, left: -6, bottom: 0 }}>
           <XAxis dataKey="label" {...AXIS} minTickGap={16} />
           <YAxis allowDecimals={false} tickCount={4} width={48} {...AXIS} />
           <Tooltip {...TIP} cursor={{ fill: 'var(--line)' }} formatter={(v: number) => [`${v.toLocaleString(locale)} ${unit}`, '']} />

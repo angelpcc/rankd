@@ -1,176 +1,99 @@
-import '@/design-system/ringside.css';
-import '@/design-system/account.css';
-import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { supabase, OrgEvent, Profile } from '@/lib/supabase';
+import { supabase, type EventBout, type OrgEvent } from '@/lib/supabase';
+import { isAdminEmail } from '@/lib/admin';
+import { isPastEvent } from '@/lib/opportunityDate';
+import { useAuth } from '@/hooks/useAuth';
 import { useSEO } from '@/hooks/useSEO';
-import Navbar from '@/pages/home/components/Navbar';
-import Footer from '@/pages/home/components/Footer';
-// La venta interna (EventTickets) queda desconectada de la interfaz: de
-// momento cada promotora vende en su propia web y aquí solo enlazamos.
-import ExternalTickets from './components/ExternalTickets';
-import EventCard from './components/EventCard';
+import PublicPage, { BackLink } from '@/components/app/PublicPage';
+import { ShellLoading } from '@/components/app/AppShell';
+import { BlockHead, Empty, Face, Item } from '@/components/app/ui';
 
-function formatLongDate(d: string | null, locale: string): string | null {
-  if (!d) return null;
-  return new Date(d + 'T12:00:00').toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-}
-
+/** Una velada: el cartel, cuándo y dónde, la entrada y quién pelea. */
 export default function EventoPage() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { t, i18n } = useTranslation();
-  const locale = i18n.language === 'en' ? 'en-GB' : 'es-ES';
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [event, setEvent] = useState<OrgEvent | null>(null);
-  const [org, setOrg] = useState<Pick<Profile, 'id' | 'full_name' | 'avatar_url' | 'user_type' | 'verified' | 'location'> | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const [org, setOrg] = useState<{ id: string; full_name: string | null; avatar_url: string | null } | null>(null);
+  const [bouts, setBouts] = useState<EventBout[]>([]);
+  const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
+  useSEO({ title: `${event?.title || t('ap_nav_events')} | RANKD`, description: event?.description || t('ap_evp_seo') });
 
-  useSEO({
-    title: event ? `${event.title} | RANKD` : 'Evento | RANKD',
-    description: event?.description || 'Evento de deportes de combate en RANKD.',
-  });
-
-  useEffect(() => {
-    if (!id) return;
-    const load = async () => {
-      setLoading(true);
-      const { data: ev } = await supabase.from('organization_events').select('*').eq('id', id).maybeSingle();
-      if (!ev) { setNotFound(true); setLoading(false); return; }
-      setEvent(ev);
-      if (ev.org_profile_id) {
-        const { data: p } = await supabase.from('profiles').select('id, full_name, avatar_url, user_type, verified, location').eq('id', ev.org_profile_id).maybeSingle();
-        setOrg(p);
-      }
-      setLoading(false);
-    };
-    load();
+  const load = useCallback(async () => {
+    setState('loading');
+    const { data, error } = await supabase.from('organization_events').select('*').eq('id', id!).maybeSingle();
+    if (error && error.code !== '22P02') { setState('error'); return; }
+    if (!data) { setState('missing'); return; }
+    const [o, b] = await Promise.all([
+      supabase.from('profiles').select('id, full_name, avatar_url').eq('id', data.org_profile_id).maybeSingle(),
+      supabase.from('event_bouts').select('*').eq('event_id', data.id).order('bout_order', { ascending: true }),
+    ]);
+    setEvent(data);
+    setOrg(o.data);
+    setBouts((b.data || []) as EventBout[]);
+    setState('ready');
   }, [id]);
+  useEffect(() => { void load(); }, [load]);
 
-  const longDate = formatLongDate(event?.event_date ?? null, locale);
-  const isPast = event?.event_date ? new Date(event.event_date + 'T23:59:59') < new Date() : false;
-
-  if (loading) {
+  // Un borrador solo lo ve quien lo está preparando, aunque otro tenga el enlace.
+  const hidden = event?.status === 'draft' && event.org_profile_id !== user?.id && !isAdminEmail(user?.email);
+  if (state !== 'ready' || !event || hidden) {
     return (
-      <div className="min-h-screen bg-[#070707]">
-        <Navbar />
-        <div className="flex items-center justify-center" style={{ minHeight: '70vh' }}>
-          <div className="w-10 h-10 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
-        </div>
-      </div>
+      <PublicPage>
+        {state === 'loading' ? <ShellLoading />
+          : state === 'error' ? <Empty icon="ri-wifi-off-line" title={t('ap_load_error')} action={t('mc_state_retry')} onAction={load} />
+            : <Empty icon="ri-calendar-close-line" title={t('ev_nf_title')} text={t('ev_nf_desc')} action={t('ev_nf_cta')} onAction={() => navigate('/eventos')} />}
+      </PublicPage>
     );
   }
 
-  if (notFound || !event) {
-    return (
-      <div className="min-h-screen bg-[#070707]">
-        <Navbar />
-        <div className="flex flex-col items-center justify-center text-center px-6" style={{ minHeight: '70vh' }}>
-          <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-red-600/10 border border-red-500/25 mb-5">
-            <i className="ri-calendar-close-line text-2xl text-red-400"></i>
-          </div>
-          <h1 className="rk-h3 text-white">{t('ev_nf_title')}</h1>
-          <p className="text-sm text-zinc-400 mt-2">{t('ev_nf_desc')}</p>
-          <button onClick={() => navigate('/eventos')} className="rk-btn rk-btn-primary mt-6" style={{ fontSize: '0.85rem' }}>{t('ev_nf_cta')}</button>
-        </div>
-      </div>
-    );
-  }
+  const past = isPastEvent(event.event_date);
+  const tickets = event.external_link?.trim();
+  const date = event.event_date && new Date(`${event.event_date}T12:00:00`).toLocaleDateString(i18n.language === 'en' ? 'en-GB' : 'es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  // El estelar, arriba del todo.
+  const card = [...bouts].sort((a, b) => Number(!!b.is_main) - Number(!!a.is_main) || a.bout_order - b.bout_order);
+  const corner = (b: EventBout, side: 'a' | 'b') => {
+    const pid = side === 'a' ? b.fighter_a_profile_id : b.fighter_b_profile_id;
+    const name = (side === 'a' ? b.fighter_a_name : b.fighter_b_name) || t('evb_public_tbd');
+    const out = b.result === side ? 'win' : b.result && b.result !== 'draw' ? 'loss' : undefined;
+    const inner = <>{name}{out === 'win' && <i aria-label={t('ap_fi_win')} className="ri-check-line" />}</>;
+    return pid ? <Link to={`/fighter/${pid}`} data-out={out}>{inner}</Link> : <span data-out={out}>{inner}</span>;
+  };
 
   return (
-    <div className="min-h-screen ringside rs-event">
-      <Navbar />
+    <PublicPage>
+      <BackLink to="/eventos" />
+      {event.image_url && <img className="ev-poster" src={event.image_url} alt="" />}
+      <h1 className="ev-title">{event.title}</h1>
+      {(date || event.location) && (
+        <ul className="ev-when">
+          {date && <li><i aria-hidden className="ri-calendar-event-line" /><span>{date}</span></li>}
+          {event.location && <li><i aria-hidden className="ri-map-pin-line" /><span>{event.location}</span></li>}
+        </ul>
+      )}
+      {past ? <p className="ap-note">{t('ap_evp_done')}</p>
+        : tickets ? <a className="rk-cta w-full" href={tickets} target="_blank" rel="noopener noreferrer nofollow">{t('ap_evp_buy')}</a>
+          : <p className="ap-note">{t('ev_tickets_soon')}</p>}
 
-      {/* Hero con cartel */}
-      <div className="relative overflow-hidden" style={{ background: '#050505', paddingTop: 'calc(60px + env(safe-area-inset-top,0px))' }}>
-        {event.image_url && (
-          <div className="absolute inset-0">
-            <img src={event.image_url} alt="" className="w-full h-full object-cover object-center opacity-25 blur-sm scale-110" />
-          </div>
-        )}
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, #070707 8%, rgba(7,7,7,0.85) 45%, rgba(7,7,7,0.7))' }} />
-        <div className="rk-topline" />
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 md:px-10 pt-6 pb-10">
-          <button onClick={() => navigate('/eventos')} className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors cursor-pointer mb-6">
-            <i className="ri-arrow-left-line"></i> {t('ev_back_all')}
-          </button>
-          <div className="grid md:grid-cols-[300px_1fr] gap-6 md:gap-8 items-start">
-            {/* Cartel */}
-            <div className="rk-img-wrap rounded-2xl overflow-hidden border border-white/10 bg-zinc-900 aspect-[3/4] w-full max-w-[300px] mx-auto md:mx-0">
-              {event.image_url ? (
-                <img src={event.image_url} alt={event.title} className="w-full h-full object-cover object-top" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center rk-grid-bg"><i className="ri-sword-line text-6xl text-white/10"></i></div>
-              )}
-            </div>
-            {/* Info */}
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 mb-3 flex-wrap">
-                {isPast ? (
-                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full border text-zinc-500 bg-white/[0.04] border-white/10">{t('ev_badge_past')}</span>
-                ) : (
-                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full border text-red-400 bg-red-500/12 border-red-500/30 uppercase tracking-wider">{t('ev_badge_upcoming')}</span>
-                )}
+      {card.length > 0 && (
+        <>
+          <BlockHead title={t('evb_card')} />
+          <div className="ap-list">
+            {card.map((b) => (
+              <div key={b.id} className="ev-bout" data-main={b.is_main || undefined}>
+                {corner(b, 'a')}<small>vs</small>{corner(b, 'b')}
+                <p>{[b.is_main && t('evb_main_event'), b.weight_class, b.rounds && t('evb_public_rounds', { n: b.rounds }), b.status === 'tentative' && t('evb_bout_tentative'), b.result === 'draw' && t('evb_result_draw')].filter(Boolean).join(' · ')}</p>
               </div>
-              <h1 className="rk-h1" style={{ color: '#fff', margin: 0, fontSize: 'clamp(2.2rem,6vw,4rem)' }}>{event.title}</h1>
-              <div className="rk-rule" style={{ width: 70, margin: '18px 0' }} />
-              <div className="space-y-2.5">
-                {longDate && (
-                  <p className="flex items-center gap-3 text-sm text-zinc-300 capitalize">
-                    <i className="ri-calendar-event-line text-red-400 text-lg"></i>{longDate}
-                  </p>
-                )}
-                {event.location && (
-                  <p className="flex items-center gap-3 text-sm text-zinc-300">
-                    <i className="ri-map-pin-2-line text-red-400 text-lg"></i>{event.location}
-                  </p>
-                )}
-                {org && (
-                  <div className="flex items-center gap-3 pt-1">
-                    {org.avatar_url ? (
-                      <img src={org.avatar_url} alt="" className="w-8 h-8 rounded-lg object-cover border border-white/10" />
-                    ) : (
-                      <div className="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center"><i className="ri-trophy-line text-xs text-zinc-500"></i></div>
-                    )}
-                    <div>
-                      <p className="text-[10px] text-zinc-500 uppercase tracking-wider">{t('ev_organizes')}</p>
-                      <p className="text-sm text-white font-semibold leading-tight">{org.full_name || t('ev_promoter')}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+            ))}
           </div>
-        </div>
-      </div>
+        </>
+      )}
 
-      {/* Cuerpo */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-10 py-8 grid md:grid-cols-[1fr_340px] gap-6 items-start">
-        {/* Descripción */}
-        <div className="space-y-6 min-w-0">
-          {event.description ? (
-            <div className="rk-card" style={{ padding: '24px 26px' }}>
-              <h2 className="rk-h3 text-white mb-3" style={{ fontSize: '1.1rem' }}>{t('ev_about')}</h2>
-              <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-line">{event.description}</p>
-            </div>
-          ) : (
-            <div className="rk-card" style={{ padding: '24px 26px' }}>
-              <p className="text-sm text-zinc-400">{t('ev_no_desc')}</p>
-            </div>
-          )}
-
-          {/* Cartelera de combates (si la promotora la ha publicado) */}
-          <EventCard eventId={event.id} />
-        </div>
-
-        {/* Entradas */}
-        <div className="md:sticky md:top-20">
-          <ExternalTickets event={event} isPast={isPast} />
-        </div>
-      </div>
-
-      <Footer />
-    </div>
+      {event.description && <><BlockHead title={t('ev_about')} /><p className="ap-read" style={{ whiteSpace: 'pre-wrap' }}>{event.description}</p></>}
+      {org && <><BlockHead title={t('ev_organizes')} /><div className="ap-list"><Item lead={<Face name={org.full_name} src={org.avatar_url} />} label={org.full_name || t('ev_promoter')} onClick={() => navigate(`/promotora/${org.id}`)} /></div></>}
+    </PublicPage>
   );
 }

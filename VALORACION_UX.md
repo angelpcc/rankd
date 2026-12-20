@@ -111,8 +111,8 @@ Nada de esto borra datos: las tablas y lo que hayan guardado los usuarios se que
 | Q8 | **Tienda** | No hay nada que vender | Se quita la página. Vuelve cuando haya producto | Pendiente |
 | Q9 | Tarjetas repetidas en los paneles y consejos de la marca | Repiten la barra o son relleno | — | Hecho |
 | Q10 | **Compartir progreso** | Ningún botón lleva a esa pantalla: ya era inaccesible | Se conserva el código | Hecho. El código sigue guardado |
-| Q11 | Bloques repetidos de la portada | Dicen lo mismo tres veces | — | Pendiente |
-| Q12 | Fotos con franja roja en la cabecera de cada sección | Empujan lo importante hacia abajo y hacen que todo parezca igual | Se quedan donde dicen algo: tarjeta de Hoy, días vacíos, portada y ficha | Pendiente |
+| Q11 | Bloques repetidos de la **portada**: peleadores, ofertas, marcas, caminos, contacto | Decían lo mismo tres veces; si fallaba la conexión salían peleadores inventados | Todo está en el menú y en el pie. La portada enseña la app con capturas reales, para quién es y cuatro preguntas | Hecho |
+| Q12 | Fotos con franja roja en la cabecera de cada sección | Empujan lo importante hacia abajo y hacen que todo parezca igual | Se quedan donde dicen algo: tarjeta de Hoy y portada | Hecho |
 | Q13 | En el **Temporizador**: filtro por "trabajo", categorías de combinaciones, vista previa de la sesión en bloques y ventanas de vídeo de técnica | Opciones que se abrían todas a la vez. De los vídeos no había ningún archivo | Se elige por deporte, nivel o buscando el golpe | Hecho |
 | Q14 | En **Nutrición**: botón "Apuntar en el diario" aparte del de "Marcar hecha", barra de progreso del plan, objetivo repetido dentro del Plan y filtro de la biblioteca de suplementos | Eran dos toques para lo mismo y datos que ya están en el Diario | Comer un plato del plan lo tacha y lo apunta de un toque | Hecho |
 | Q15 | En **Material**: formulario completo para cada pieza y filtro de marcas por nivel | Nueve campos para decir "tengo guantes" | Se toca la pieza y ya está; la fecha y la marca se cambian dentro | Hecho |
@@ -161,6 +161,8 @@ En septiembre me pediste no meter secciones en un menú "Más", porque obligaba 
 - **Patrocinar** (marcas): el botón decía "Interés registrado" y no hacía nada. Ahora abre una conversación con el organizador.
 - **Candidatos** (marcas): no había forma de ver quién respondía a sus patrocinios. Ahora tienen la pestaña Candidatos.
 - **Mensajes**: lo que te escribían no aparecía hasta recargar. Ahora se repasa solo cada 15 segundos.
+- **Hoy**: la tarjeta del entreno ponía "Ya lo he hecho" donde debía decir "Hoy toca".
+- **Cómo funciona**: prometía vender entradas con aforo y reservas dentro de Rankd, y eso no existe. Ahora dice lo que hay.
 - **Evento en borrador**: con el enlace lo veía cualquiera. Ahora solo quien lo crea.
 - **Perfil oculto**: la app decía "Solo lo ves tú", pero con el enlace lo veía cualquiera. La pantalla ya lo respeta. **Falta cerrarlo también en la base de datos** (permisos): se puede seguir leyendo desde fuera de la app.
 

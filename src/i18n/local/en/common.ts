@@ -18,7 +18,7 @@ export default {
   nav_contact: 'Contact',
   nav_my_profile: 'My Profile',
   nav_sign_out: 'Sign Out',
-  nav_sign_in: 'Sign In',
+  nav_sign_in: 'Sign in',
   nav_create_account: 'Create account',
   nav_my_dashboard: 'My Dashboard',
   nav_fighters: 'Fighters',

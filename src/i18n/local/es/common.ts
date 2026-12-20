@@ -18,7 +18,7 @@ export default {
   nav_contact: 'Contacto',
   nav_my_profile: 'Mi Perfil',
   nav_sign_out: 'Salir',
-  nav_sign_in: 'Iniciar Sesión',
+  nav_sign_in: 'Entrar',
   nav_create_account: 'Crear cuenta',
   nav_my_dashboard: 'Mi Dashboard',
   nav_fighters: 'Peleadores',

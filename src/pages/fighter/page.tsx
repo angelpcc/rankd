@@ -1,4 +1,3 @@
-import './ficha.css';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +7,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { isAdminEmail } from '@/lib/admin';
 import { openChat } from '@/lib/conversations';
 import { useTraits } from '@/lib/fighterOptions';
-import PublicPage from '@/components/app/PublicPage';
+import PublicPage, { BackLink } from '@/components/app/PublicPage';
 import { ShellLoading } from '@/components/app/AppShell';
 import { BlockHead, Empty, Facts, Item } from '@/components/app/ui';
 import { showToast } from '@/components/app/toast';
@@ -71,9 +70,6 @@ export default function FighterPublicPage() {
     return () => { alive = false; };
   }, [id]);
 
-  // Se llega desde muchos sitios: se vuelve a donde se estaba.
-  const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/fighters'));
-
   const own = !!user && user.id === profile?.id;
   // Oculta es oculta: con el enlace tampoco se ve, salvo la propia.
   const hidden = state === 'ready' && !!fighter && !fighter.is_public && !own && !isAdminEmail(user?.email);
@@ -107,7 +103,7 @@ export default function FighterPublicPage() {
 
   return (
     <PublicPage>
-      <button type="button" className="ap-more fi-back" onClick={back}><i aria-hidden className="ri-arrow-left-line" />{t('ap_back')}</button>
+      <BackLink to="/fighters" />
       <header className="fi-top">
         {profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : <span aria-hidden>{initialsOf(profile.full_name, 'R')}</span>}
         <div>
