@@ -120,6 +120,20 @@ body.ap-has-bar { padding-bottom: calc(var(--bar-h) + var(--safe-bottom)); }
 .ap-note { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-card); background: var(--panel); font-size: 14px; line-height: 1.45; color: var(--body); }
 .ap-note > i { flex: none; font-size: 20px; color: var(--warn); }
 
+/* ── Una cifra y cómo evoluciona ── */
+.ap-prog { margin-top: 12px; padding: 16px; border-radius: var(--r-card); background: var(--panel); }
+.ap-prog > p:first-child { display: flex; align-items: baseline; gap: 5px; font-size: 16px; color: var(--muted); }
+.ap-prog > p strong { font: 400 46px/0.9 var(--font-display); font-variant-numeric: tabular-nums; color: var(--text); }
+.ap-prog > p b { margin-left: auto; font: 600 15px/1 var(--font-ui); color: var(--body); }
+.ap-prog > p b[data-up] { color: var(--ok); }
+.ap-prog > small { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
+
+/* Pastilla que abre el calendario del móvil. */
+.ap-date { position: relative; }
+.ap-date[data-on] { background: var(--text); color: var(--ink); font-weight: 600; }
+.ap-date input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.ap-date input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+
 /* ── Vacío ── qué es esto y qué hacer ── */
 .ap-empty { padding: 28px 20px; border-radius: var(--r-card); background: var(--panel); text-align: center; }
 .ap-empty > i { font-size: 30px; color: var(--muted); }

@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fmtDecimal } from '@/lib/formatNumber';
 
 // Piezas que se repiten en todas las pantallas de la app.
 
@@ -132,14 +133,17 @@ export function Field({ label, hint, children }: { label: ReactNode; hint?: Reac
 export function Stepper({ label, value, onChange, step = 1, min = 0, max = 9999, unit }: {
   label: string; value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; unit?: string;
 }) {
+  // Mientras se escribe manda el texto: si no, la coma de "5,5" desaparecía.
+  const [draft, setDraft] = useState<string | null>(null);
   const set = (v: number) => onChange(Math.round(Math.min(max, Math.max(min, v)) * 100) / 100);
   return (
     <div className="ap-stepper" role="group" aria-label={label}>
       <span>{label}</span>
       <button type="button" aria-label={`− ${step}`} disabled={value <= min} onClick={() => set(value - step)}><i aria-hidden className="ri-subtract-line" /></button>
       <label>
-        <input inputMode="decimal" aria-label={label} value={value || ''} onFocus={(e) => e.target.select()}
-          onChange={(e) => onChange(Math.min(max, Number(e.target.value.replace(',', '.').replace(/[^\d.]/g, '')) || 0))} />
+        <input inputMode="decimal" aria-label={label} placeholder="0" value={draft ?? (value ? fmtDecimal(value, 2) : '')}
+          onFocus={(e) => { const el = e.target; setDraft(value ? fmtDecimal(value, 2) : ''); requestAnimationFrame(() => el.select()); }} onBlur={() => setDraft(null)}
+          onChange={(e) => { const raw = e.target.value.replace(/[^\d.,]/g, ''); setDraft(raw); onChange(Math.min(max, Number(raw.replace(',', '.')) || 0)); }} />
         {unit && <small>{unit}</small>}
       </label>
       <button type="button" aria-label={`+ ${step}`} disabled={value >= max} onClick={() => set(value + step)}><i aria-hidden className="ri-add-line" /></button>

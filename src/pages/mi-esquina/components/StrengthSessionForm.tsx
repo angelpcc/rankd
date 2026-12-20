@@ -19,6 +19,7 @@ import { hasTechnique } from '../lib/exerciseTechnique';
 import type { ExerciseSpec } from '../lib/dayPlan';
 import { buildLastPerformance, buildSuggestion, type LastPerformance, type PerfRow, type Suggestion } from '../lib/lastPerformance';
 import { clearDraft, loadDraft, saveDraft, type StrengthDraft } from '../lib/strengthDraft';
+import DayChips from './DayChips';
 import ExercisePicker from './ExercisePicker';
 import ExerciseTechniqueCard from './ExerciseTechniqueCard';
 import PlateCalculator from './PlateCalculator';
@@ -411,16 +412,7 @@ export default function StrengthSessionForm({
             <div className="ap-chips">
               {MUSCLE_GROUPS.map((g) => <button key={g} type="button" aria-pressed={groups.includes(g)} onClick={() => toggleGroup(g)}>{t(`mc_str_mg_${g}`)}</button>)}
             </div>
-            <div>
-              <p className="ap-legend">{t('ap_str_when')}</p>
-              <div className="ap-chips">
-                {[[today, 'mc_today'], [yesterday, 'ap_str_yesterday']].map(([d, k]) => <button key={k} type="button" aria-pressed={date === d} onClick={() => setDate(d)}>{t(k)}</button>)}
-                <label className="ap-chip st-date" data-on={date !== today && date !== yesterday || undefined}>
-                  {date !== today && date !== yesterday ? dayName : t('ap_str_other_day')}
-                  <input type="date" value={date} max={today} aria-label={t('mc_str_date')} onChange={(e) => e.target.value && setDate(e.target.value)} />
-                </label>
-              </div>
-            </div>
+            <DayChips value={date} onChange={setDate} />
             {hasOther && (
               <div>
                 <p className="ap-legend">{t('mc_str_slot_label')}</p>

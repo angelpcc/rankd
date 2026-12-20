@@ -1,11 +1,11 @@
 import '../fuerza.css';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bar, BarChart, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { supabase, type Profile } from '@/lib/supabase';
 import { isMissingTable } from '@/lib/dbState';
-import { addDays, isoOf } from '@/lib/week';
+import { shortestPeriod, sinceOf } from '@/lib/periods';
 import { ShellLoading } from '@/components/app/AppShell';
+import { PeriodChips, TrendBars, TrendLine } from '@/components/app/charts';
 import { Empty, Switch } from '@/components/app/ui';
 import { MUSCLE_GROUPS, muscleGroupOf, weightModeOf, trackingModeOf, type MuscleGroup, type WeightMode, type TrackingMode } from '../lib/exercises';
 import { startOfWeekISO } from '../lib/strength';
@@ -37,9 +37,6 @@ type GroupKey = MuscleGroup | 'other';
 const ORDER: GroupKey[] = [...MUSCLE_GROUPS, 'other'];
 const WEEKS_BACK = 9;
 
-/** Periodos del selector, en días. null = todo. */
-const PERIODS: [number | null, string][] = [[28, 'mc_sp_period_4w'], [84, 'mc_sp_period_12w'], [180, 'mc_sp_period_6m'], [null, 'mc_sp_period_all']];
-
 /** Métricas comparables de una misma sesión. */
 type Metric = 'weight' | 'reps' | 'volume' | 'e1rm';
 
@@ -54,7 +51,6 @@ function epley(weight: number, reps: number): number {
 }
 
 const fmtShort = (iso: string, locale: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
-const AXIS = { tickLine: false, axisLine: false, tick: { fill: 'var(--muted)', fontSize: 12 } } as const;
 
 /** Cómo evoluciona un ejercicio, o cuánto se trabaja un músculo cada semana. */
 export default function StrengthProgress({ profile }: Props) {
@@ -105,9 +101,8 @@ export default function StrengthProgress({ profile }: Props) {
     const metrics: Metric[] = tm !== 'reps' ? [] : loaded ? ['weight', 'reps', 'volume', 'e1rm'] : ['reps'];
     const active: Metric = metrics.includes(metric) ? metric : metrics[0] ?? 'weight';
 
-    const daysIn = (d: number | null) => new Set(exRows.filter((r) => d === null || r.session_date >= isoOf(addDays(new Date(), -d))).map((r) => r.session_date)).size;
-    const used = period !== undefined ? period : (PERIODS.find(([d]) => d !== 28 && daysIn(d) > 1)?.[0] ?? null);
-    const since = used === null ? '' : isoOf(addDays(new Date(), -used));
+    const used = period !== undefined ? period : shortestPeriod(exRows.map((r) => r.session_date));
+    const since = sinceOf(used);
 
     const by = new Map<string, number>();
     exRows.filter((r) => r.session_date >= since).forEach((r) => {
@@ -116,8 +111,8 @@ export default function StrengthProgress({ profile }: Props) {
       by.set(r.session_date, tm !== 'reps' || active === 'reps' ? Math.max(cur, r.reps)
         : active === 'volume' ? cur + w * r.reps : Math.max(cur, active === 'e1rm' ? epley(w, r.reps) : w));
     });
-    const series = [...by].sort((a, b) => a[0].localeCompare(b[0])).map(([iso, v]) => ({ iso, date: fmtShort(iso, locale), v: +v.toFixed(1) }));
-    return { wm, tm, metrics, active, used, series, total: daysIn(null) };
+    const series = [...by].sort((a, b) => a[0].localeCompare(b[0])).map(([iso, v]) => ({ label: fmtShort(iso, locale), v: +v.toFixed(1) }));
+    return { wm, tm, metrics, active, used, series, total: new Set(exRows.map((r) => r.session_date)).size };
   }, [rows, selectedEx, activeMachine, metric, period, locale]);
 
   const groupOf = (r: Row): GroupKey => (r.muscle_group && ORDER.includes(r.muscle_group as GroupKey) ? (r.muscle_group as GroupKey) : (muscleGroupOf(r.exercise_label) || 'other'));
@@ -134,14 +129,8 @@ export default function StrengthProgress({ profile }: Props) {
   const first = prog.series[0];
   const last = prog.series[prog.series.length - 1];
   const gain = prog.series.length > 1 ? +(last.v - first.v).toFixed(1) : 0;
-  const values = prog.series.map((p) => p.v);
-  // Escala en números redondos: de 5 en 5, o de 1 en 1 si se mueve poco.
-  const [lo, hi] = [Math.min(...values), Math.max(...values)];
-  const step = hi > 20 ? 5 : 1;
-  const domain: [number, number] = [Math.max(0, (Math.ceil(lo / step) - 1) * step), (Math.floor(hi / step) + 1) * step];
   const thisWeek = weeks[WEEKS_BACK - 1].sets;
   const lastWeek = weeks[WEEKS_BACK - 2].sets;
-  const tip = { contentStyle: { background: 'var(--raised)', border: 0, borderRadius: 8, fontSize: 14, color: 'var(--text)' }, labelStyle: { color: 'var(--muted)' }, itemStyle: { color: 'var(--text)' }, separator: '' };
 
   return (
     <>
@@ -159,29 +148,14 @@ export default function StrengthProgress({ profile }: Props) {
           )}
 
           {prog.series.length === 0 ? <div className="mt-4"><Empty icon="ri-line-chart-line" title={t('mc_sp_need_2_period')} /></div> : (
-            <div className="st-prog">
+            <div className="ap-prog">
               <p><strong>{last.v.toLocaleString(locale)}</strong> {unit}{gain !== 0 && <b data-up={gain > 0 || undefined}>{gain > 0 ? '+' : '−'}{Math.abs(gain).toLocaleString(locale)} {unit}</b>}</p>
-              <small>{prog.series.length > 1 ? t('ap_str_since', { date: first.date, n: prog.series.length }) : t('ap_str_one_more')}</small>
-              {prog.series.length > 1 && (
-                <div style={{ height: 190 }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={prog.series} margin={{ top: 12, right: 12, left: -18, bottom: 0 }}>
-                      <XAxis dataKey="date" {...AXIS} minTickGap={28} />
-                      <YAxis domain={domain} ticks={[domain[0], (domain[0] + domain[1]) / 2, domain[1]]} width={48} {...AXIS} />
-                      <Tooltip {...tip} cursor={{ stroke: 'var(--line-2)' }} formatter={(v: number) => [`${v.toLocaleString(locale)} ${unit}`, '']} />
-                      <Line type="monotone" dataKey="v" stroke="var(--text)" strokeWidth={2.5} dot={{ r: 3.5, fill: 'var(--text)', strokeWidth: 0 }} activeDot={{ r: 6, fill: 'var(--text)', strokeWidth: 0 }} isAnimationActive={false} />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
+              <small>{prog.series.length > 1 ? t('ap_str_since', { date: first.label, n: prog.series.length }) : t('ap_str_one_more')}</small>
+              {prog.series.length > 1 && <TrendLine data={prog.series} unit={unit} />}
             </div>
           )}
 
-          {prog.total > 1 && (
-            <div className="ap-chips ap-chips--fit mt-3" role="group" aria-label={t('mc_sp_period_label')}>
-              {PERIODS.map(([d, k]) => <button key={k} type="button" aria-pressed={prog.used === d} onClick={() => setPeriod(d)}>{t(k)}</button>)}
-            </div>
-          )}
+          {prog.total > 1 && <PeriodChips value={prog.used} onChange={setPeriod} />}
           {prog.metrics.length > 1 && (
             <label className="st-metric">
               <span>{t('ap_str_measure')}</span>
@@ -196,23 +170,10 @@ export default function StrengthProgress({ profile }: Props) {
           <select className="ap-input" value={group} aria-label={t('mc_sp_view_group')} onChange={(e) => setPicked(e.target.value as GroupKey)}>
             {groups.map((g) => <option key={g} value={g}>{t(`mc_str_mg_${g}`)}</option>)}
           </select>
-          <div className="st-prog">
+          <div className="ap-prog">
             <p><strong>{thisWeek}</strong> {t('mc_sp_sets')}{thisWeek !== lastWeek && <b data-up={thisWeek > lastWeek || undefined}>{thisWeek > lastWeek ? '+' : '−'}{Math.abs(thisWeek - lastWeek)}</b>}</p>
             <small>{t('ap_str_week_vs', { n: lastWeek })}</small>
-            {weeks.some((w) => w.sets > 0) ? (
-              <div style={{ height: 190 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={weeks.map((w) => ({ ...w, label: fmtShort(w.start, locale) }))} margin={{ top: 12, right: 4, left: -18, bottom: 0 }}>
-                    <XAxis dataKey="label" {...AXIS} minTickGap={16} />
-                    <YAxis allowDecimals={false} tickCount={4} width={48} {...AXIS} />
-                    <Tooltip {...tip} cursor={{ fill: 'var(--line)' }} formatter={(v: number) => [`${v} ${t('mc_sp_sets')}`, '']} />
-                    <Bar dataKey="sets" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false}>
-                      {weeks.map((w, i) => <Cell key={w.start} fill={i === WEEKS_BACK - 1 ? 'var(--text)' : 'var(--muted)'} />)}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : <p className="ap-sub mt-3">{t('ap_str_no_weeks', { n: WEEKS_BACK })}</p>}
+            {weeks.some((w) => w.sets > 0) ? <TrendBars data={weeks.map((w) => ({ label: fmtShort(w.start, locale), v: w.sets }))} unit={t('mc_sp_sets')} /> : <p className="ap-sub mt-3">{t('ap_str_no_weeks', { n: WEEKS_BACK })}</p>}
           </div>
         </>
       )}

@@ -55,7 +55,7 @@ function segAMmss(n?: number): string {
   return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 }
 
-const campo = 'w-full bg-white/[0.04] border border-white/10 text-white rounded-lg px-2.5 py-2 focus:outline-none focus:border-red-500';
+const campo = 'ap-input';
 
 export default function SportDetailFields({ kind, value, onChange }: Props) {
   const { t } = useTranslation();
@@ -92,19 +92,18 @@ function Generico({ campos, value, onChange, t }: {
   };
 
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-2 gap-3">
       {campos.map((c) => (
         <div key={c.id} className={c.wide ? 'col-span-2' : ''}>
-          <span className="block text-[10px] text-zinc-500 mb-1">{t(c.labelKey)}</span>
+          <p className="ap-legend">{t(c.labelKey)}</p>
 
           {c.type === 'choice' ? (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="ap-chips">
               {(c.options || []).map((o) => {
                 const on = d.values[c.id] === o;
                 return (
-                  <button key={o} type="button" onClick={() => set(c.id, on ? undefined : o)}
-                    className={`rk-chip text-[11px] font-semibold rounded-full px-2.5 py-1.5 cursor-pointer border ${on ? 'border-white/30 bg-white/[0.07] text-white' : 'border-white/10 text-zinc-400 hover:border-white/25'}`}>
-                    {t(o)}
+                  <button key={o} type="button" aria-pressed={on} onClick={() => set(c.id, on ? undefined : o)}>
+                    <span className="inline-block first-letter:uppercase">{t(o)}</span>
                   </button>
                 );
               })}
@@ -121,9 +120,9 @@ function Generico({ campos, value, onChange, t }: {
                   else if (c.type === 'number') set(c.id, v ? Number(v.replace(',', '.')) : undefined);
                   else set(c.id, v || undefined);
                 }}
-                className={campo} style={{ fontSize: 16, paddingRight: c.unit ? 44 : undefined }} />
+                className={campo} style={{ paddingRight: c.unit ? 48 : undefined }} />
               {c.unit && (
-                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-zinc-500 pointer-events-none">
+                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-sm pointer-events-none" style={{ color: 'var(--muted)' }}>
                   {c.unit}
                 </span>
               )}
@@ -148,35 +147,30 @@ function Hyrox({ value, onChange, t }: { value: HyroxDetail | null; onChange: (d
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-5">
       <div>
-        <p className="rk-label mb-1.5">{t('mc_sp_hx_division')}</p>
+        <p className="ap-legend">{t('mc_sp_hx_division')}</p>
         {/* La división manda los pesos estándar. Va primero porque cambia lo
             que se sugiere en cada trineo de abajo. */}
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="ap-chips">
           {HYROX_DIVISIONS.map((o) => (
-            <button key={o.value} type="button"
-              onClick={() => onChange({ ...d, division: o.value, stations: d.stations })}
-              className={`rk-chip rounded-xl border text-xs font-bold px-3 cursor-pointer ${div === o.value ? 'border-white/30 bg-white/[0.07] text-white' : 'border-white/10 text-zinc-400 hover:border-white/25'}`}
-              style={{ minHeight: 42 }}>
+            <button key={o.value} type="button" aria-pressed={div === o.value} onClick={() => onChange({ ...d, division: o.value, stations: d.stations })}>
               {t(o.labelKey)}
             </button>
           ))}
         </div>
       </div>
 
-      <p className="text-[11px] text-zinc-500 leading-relaxed">{t('mc_sp_hx_intro')}</p>
+      <p className="ap-sub">{t('mc_sp_hx_intro')}</p>
 
-      <div className="rk-card overflow-hidden" style={{ padding: 0 }}>
+      <div className="ap-list ap-list--raised">
         {HYROX_STATIONS.map((st, i) => {
           const log = estacion(st.id);
           const estandar = hyroxKg(st, div);
           return (
-            <div key={st.id} className={`px-3 py-2.5 ${i > 0 ? 'border-t border-white/[0.05]' : ''}`}>
+            <div key={st.id} className="st-done">
               <div className="flex items-center gap-2.5">
-                <span className="w-6 h-6 flex-shrink-0 flex items-center justify-center rounded-lg text-[11px] font-bold text-white"
-                  style={{ background: 'rgba(225,6,0,0.18)' }}>{i + 1}</span>
-                <div className="min-w-0 flex-1">
+                                <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-white leading-tight">{t(st.labelKey)}</p>
                   <p className="text-[10px] text-zinc-500 leading-tight">
                     {st.metric === 'reps' ? t('mc_sp_reps_n', { n: st.reps?.m ?? 0 }) : `${st.meters} m`}
@@ -184,19 +178,19 @@ function Hyrox({ value, onChange, t }: { value: HyroxDetail | null; onChange: (d
                   </p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-2 mt-2 pl-[34px]">
+              <div className="grid grid-cols-2 gap-2 mt-2">
                 <label className="block">
-                  <span className="block text-[10px] text-zinc-500 mb-1">{t('mc_sp_time')}</span>
+                  <span className="ap-legend" style={{ fontWeight: 400, color: 'var(--muted)' }}>{t('mc_sp_time')}</span>
                   <input inputMode="numeric" placeholder="4:30" defaultValue={segAMmss(log.seconds)}
                     onBlur={(e) => set(st.id, { seconds: mmssASeg(e.target.value) })}
-                    className={campo} style={{ fontSize: 16 }} />
+                    className={campo} />
                 </label>
                 {estandar !== undefined && (
                   <label className="block">
-                    <span className="block text-[10px] text-zinc-500 mb-1">{t('mc_sp_kg')}</span>
+                    <span className="ap-legend" style={{ fontWeight: 400, color: 'var(--muted)' }}>{t('mc_sp_kg')}</span>
                     <input inputMode="decimal" placeholder={String(estandar)} defaultValue={log.kg ?? ''}
                       onBlur={(e) => set(st.id, { kg: e.target.value ? Number(e.target.value.replace(',', '.')) : undefined })}
-                      className={campo} style={{ fontSize: 16 }} />
+                      className={campo} />
                   </label>
                 )}
               </div>
@@ -206,11 +200,11 @@ function Hyrox({ value, onChange, t }: { value: HyroxDetail | null; onChange: (d
       </div>
 
       <label className="block">
-        <span className="rk-label block mb-1.5">{t('mc_sp_hx_run')}</span>
+        <span className="ap-legend">{t('mc_sp_hx_run')}</span>
         <input inputMode="numeric" placeholder="40:00" defaultValue={segAMmss(d.runSeconds)}
           onBlur={(e) => onChange({ ...d, division: div, runSeconds: mmssASeg(e.target.value) })}
-          className={campo} style={{ fontSize: 16 }} />
-        <span className="block text-[10px] text-zinc-500 mt-1">{t('mc_sp_hx_run_h')}</span>
+          className={campo} />
+        <span className="ap-sub block">{t('mc_sp_hx_run_h')}</span>
       </label>
     </div>
   );
@@ -228,30 +222,27 @@ function Wod({ value, onChange, t }: { value: WodDetail | null; onChange: (d: Ac
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-5">
       <div>
-        <p className="rk-label mb-1.5">{t('mc_sp_wod_format')}</p>
+        <p className="ap-legend">{t('mc_sp_wod_format')}</p>
         {/* El formato primero porque decide QUÉ resultado se pide abajo. */}
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="ap-chips">
           {WOD_FORMATS.map((f) => (
-            <button key={f.id} type="button" onClick={() => onChange({ ...d, format: f.id })}
-              className={`rk-chip rounded-xl border px-3 py-2 text-left cursor-pointer ${d.format === f.id ? 'border-white/30 bg-white/[0.07]' : 'border-white/10 hover:border-white/25'}`}>
-              <span className="block text-xs font-bold text-white">{t(f.labelKey)}</span>
-              <span className="block text-[10px] text-zinc-500 leading-tight mt-0.5">{t(f.descKey)}</span>
-            </button>
+            <button key={f.id} type="button" aria-pressed={d.format === f.id} onClick={() => onChange({ ...d, format: f.id })}>{t(f.labelKey)}</button>
           ))}
         </div>
+        <p className="ap-sub mt-2 first-letter:uppercase">{t(fmt.descKey)}</p>
       </div>
 
       {/* Los clásicos, para no teclear "21-15-9 thrusters y dominadas" cada vez
           que haces Fran. Rellenan formato, tope y movimientos de una vez. */}
       <div>
-        <p className="rk-label mb-1.5">{t('mc_sp_wod_known')}</p>
-        <div className="flex flex-wrap gap-1.5">
+        <p className="ap-legend">{t('mc_sp_wod_known')}</p>
+        <div className="ap-chips">
           {WODS_CONOCIDOS.map((w) => (
-            <button key={w.name} type="button"
+            <button key={w.name} type="button" aria-pressed={d.name === w.name}
               onClick={() => onChange({ ...d, name: w.name, format: w.format, capMin: w.capMin, movements: w.movements.map((m) => ({ ...m })) })}
-              className={`rk-chip text-xs font-semibold rounded-full px-3 py-1.5 cursor-pointer border ${d.name === w.name ? 'border-white/30 bg-white/[0.07] text-white' : 'border-white/10 text-zinc-300 hover:border-white/25'}`}>
+              >
               {w.name}
             </button>
           ))}
@@ -260,74 +251,74 @@ function Wod({ value, onChange, t }: { value: WodDetail | null; onChange: (d: Ac
 
       {fmt.timed && (
         <label className="block">
-          <span className="rk-label block mb-1.5">{t('mc_sp_wod_cap')}</span>
+          <span className="ap-legend">{t('mc_sp_wod_cap')}</span>
           <input inputMode="numeric" placeholder="20" defaultValue={d.capMin ?? ''}
             onBlur={(e) => onChange({ ...d, capMin: e.target.value ? parseInt(e.target.value, 10) : undefined })}
-            className={campo} style={{ fontSize: 16 }} />
+            className={campo} />
         </label>
       )}
 
       {/* ── Movimientos ── */}
       <div>
-        <p className="rk-label mb-1.5">{t('mc_sp_wod_movements')}</p>
+        <p className="ap-legend">{t('mc_sp_wod_movements')}</p>
         <div className="space-y-1.5">
           {d.movements.map((m, i) => (
             <div key={i} className="flex gap-1.5 items-center">
               <input value={m.name} onChange={(e) => setMov(i, { name: e.target.value })}
-                placeholder={t('mc_sp_wod_mov_ph')} className={`${campo} flex-1 min-w-0`} style={{ fontSize: 16 }} />
+                placeholder={t('mc_sp_wod_mov_ph')} className={`${campo} flex-1 min-w-0`} />
               <input inputMode="numeric" defaultValue={m.reps ?? ''} placeholder={t('mc_sp_reps')}
                 onBlur={(e) => setMov(i, { reps: e.target.value ? parseInt(e.target.value, 10) : undefined })}
-                className={campo} style={{ fontSize: 16, width: 66 }} />
+                className={campo} style={{ width: 74, flex: 'none' }} />
               <input inputMode="decimal" defaultValue={m.kg ?? ''} placeholder="kg"
                 onBlur={(e) => setMov(i, { kg: e.target.value ? Number(e.target.value.replace(',', '.')) : undefined })}
-                className={campo} style={{ fontSize: 16, width: 62 }} />
+                className={campo} style={{ width: 70, flex: 'none' }} />
               <button type="button" onClick={() => onChange({ ...d, movements: d.movements.filter((_, k) => k !== i) })}
                 aria-label={t('mc_sp_wod_mov_del')}
-                className="w-9 h-9 flex-shrink-0 rounded-lg flex items-center justify-center text-zinc-500 hover:text-red-400 cursor-pointer">
+                className="ap-icon">
                 <i className="ri-close-line" />
               </button>
             </div>
           ))}
         </div>
         <button type="button" onClick={() => onChange({ ...d, movements: [...d.movements, { name: '' }] })}
-          className="rk-nav-btn rk-press text-xs mt-2 inline-flex items-center gap-1.5" style={{ padding: '0.5rem 1rem' }}>
+          className="rk-nav-btn mt-2">
           <i className="ri-add-line" />{t('mc_sp_wod_mov_add')}
         </button>
       </div>
 
       {/* ── El resultado, en la unidad que pida ESTE formato ── */}
       <div>
-        <p className="rk-label mb-1.5">{t('mc_sp_wod_result')}</p>
+        <p className="ap-legend">{t('mc_sp_wod_result')}</p>
         {fmt.result === 'rounds_reps' && (
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="block text-[10px] text-zinc-500 mb-1">{t('mc_sp_wod_rounds')}</span>
+              <span className="ap-legend" style={{ fontWeight: 400, color: 'var(--muted)' }}>{t('mc_sp_wod_rounds')}</span>
               <input inputMode="numeric" defaultValue={d.rounds ?? ''} placeholder="12"
                 onBlur={(e) => onChange({ ...d, rounds: e.target.value ? parseInt(e.target.value, 10) : undefined })}
-                className={campo} style={{ fontSize: 16 }} />
+                className={campo} />
             </label>
             <label className="block">
-              <span className="block text-[10px] text-zinc-500 mb-1">{t('mc_sp_extra_reps')}</span>
+              <span className="ap-legend" style={{ fontWeight: 400, color: 'var(--muted)' }}>{t('mc_sp_extra_reps')}</span>
               <input inputMode="numeric" defaultValue={d.extraReps ?? ''} placeholder="7"
                 onBlur={(e) => onChange({ ...d, extraReps: e.target.value ? parseInt(e.target.value, 10) : undefined })}
-                className={campo} style={{ fontSize: 16 }} />
+                className={campo} />
             </label>
           </div>
         )}
         {fmt.result === 'time' && (
           <input inputMode="numeric" defaultValue={segAMmss(d.seconds)} placeholder="8:45"
             onBlur={(e) => onChange({ ...d, seconds: mmssASeg(e.target.value) })}
-            className={campo} style={{ fontSize: 16 }} />
+            className={campo} />
         )}
         {fmt.result === 'reps' && (
           <input inputMode="numeric" defaultValue={d.reps ?? ''} placeholder="120"
             onBlur={(e) => onChange({ ...d, reps: e.target.value ? parseInt(e.target.value, 10) : undefined })}
-            className={campo} style={{ fontSize: 16 }} />
+            className={campo} />
         )}
         {fmt.result === 'load' && (
           <input inputMode="decimal" defaultValue={d.kg ?? ''} placeholder="80"
             onBlur={(e) => onChange({ ...d, kg: e.target.value ? Number(e.target.value.replace(',', '.')) : undefined })}
-            className={campo} style={{ fontSize: 16 }} />
+            className={campo} />
         )}
       </div>
     </div>

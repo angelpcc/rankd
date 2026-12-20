@@ -184,7 +184,7 @@ export default function MiEsquinaPage() {
         )}
         {section === 'actividad' && (
           <FighterTraining {...common} initialDate={date} initialKind={kind} refreshKey={refreshKey}
-            onLogged={bump} onGoAgenda={() => go('agenda')} />
+            onLogged={bump} />
         )}
         {section === 'nutricion' && <NutritionHub {...common} isHobby={!!isHobby} tab={tab} onTab={setTab} />}
         {section === 'ring' && <RingHub {...common} tab={tab} onTab={setTab} />}

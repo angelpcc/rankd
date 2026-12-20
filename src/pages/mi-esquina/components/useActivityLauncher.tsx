@@ -48,6 +48,8 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, type Profile } from '@/lib/supabase';
 import BottomSheet from '@/components/base/BottomSheet';
+import { Item } from '@/components/app/ui';
+import { ADVISOR_ON } from '@/lib/advisor';
 import ProtocolPlayer from './ProtocolPlayer';
 import { activityKindCfg, type ActivityPayload } from '../lib/dayPlan';
 import { finishRun, loadProtocolById, localId as protocolLocalId, saveProtocol, ultimaVezDe, type Protocol, type ProtocolRun, type RunDone } from '../lib/protocols';
@@ -235,86 +237,24 @@ export function useActivityLauncher({ profile, showToast, onGoBoxing, onLogManua
           onExit={() => setPlayer(null)} onFinish={terminar} />
       )}
 
-      <BottomSheet open={!!preguntar} onClose={cerrarPregunta} title={t('mc_ag_go_title')}>
-        {preguntar && (() => {
-          const p = preguntar.payload;
-          const cfg = activityKindCfg(p.kind);
-          const conGuion = puedeMontarGuion(preguntar.source, p);
-          return (
-            <>
-              <div className="rk-card mb-4" style={{ padding: 14 }}>
-                <p className="text-sm font-bold text-white flex items-center gap-2">
-                  <i className={cfg.icon} style={{ color: cfg.hex }} />
-                  {p.protocol_name || t(cfg.labelKey)}
-                </p>
-                <p className="text-[11px] text-zinc-400 mt-0.5">
-                  {t(cfg.labelKey)}{p.duration_min ? ` · ${p.duration_min} min` : ''}
-                </p>
-                {p.note && <p className="text-xs text-zinc-300 mt-2 leading-relaxed">{p.note}</p>}
-              </div>
-
-              {/* El orden depende de lo que sea. En un cardio, lo primero es
-                  empezar: el cronómetro con la nota a la vista ya sirve. En el
-                  BOXEO, lo primero es montar los asaltos, porque lo que se quiere
-                  es el temporizador con cada asalto y sus combinaciones; un
-                  cronómetro corrido de 40 minutos no sirve para boxear. */}
-              {(() => {
-                const boxeoPrimero = esBoxeo && conGuion;
-                const empezar = (
-                  <div key="empezar">
-                    <button onClick={empezarSinGuion} disabled={montando}
-                      className={`${boxeoPrimero ? 'rk-nav-btn' : 'rk-cta'} rk-press w-full flex items-center justify-center gap-2 disabled:opacity-50`}
-                      style={{ minHeight: boxeoPrimero ? 46 : 50 }}>
-                      <i className="ri-play-fill text-lg" /> {t(boxeoPrimero ? 'mc_ag_go_start_plain' : 'mc_ag_go_start')}
-                    </button>
-                    <p className="text-[11px] mt-1.5 mb-4 leading-relaxed text-center" style={{ color: 'var(--t-3)' }}>{t('mc_ag_go_start_hint')}</p>
-                  </div>
-                );
-                const montarBloque = conGuion ? (
-                  <div key="montar" className="rounded-2xl p-3.5 mb-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--line)' }}>
-                    <p className="text-xs mb-3 leading-relaxed" style={{ color: 'var(--t-2)' }}>
-                      {t(esBoxeo ? 'mc_ag_boxing_desc' : 'mc_ag_cardio_desc')}
-                    </p>
-
-                    {esBoxeo && (
-                      <div className="space-y-1.5 mb-4">
-                        <p className="rk-label">{t('mc_bx_q_place')}</p>
-                        {BOXING_PLACES.map((o) => (
-                          <button key={o.v} type="button" onClick={() => setPlace(o.v)} disabled={montando}
-                            className={`w-full rounded-xl border px-3 py-2.5 flex items-center gap-2.5 text-left cursor-pointer transition-colors disabled:opacity-60 ${place === o.v ? 'border-white/30 bg-white/[0.07]' : 'border-white/10 hover:border-white/25'}`}
-                            style={{ minHeight: 52 }}>
-                            <i className={`${o.icon} text-lg flex-shrink-0`} style={{ color: place === o.v ? 'var(--accent)' : '#71717a' }} />
-                            <span className="min-w-0">
-                              <span className="block text-xs font-bold text-white">{t(o.label)}</span>
-                              <span className="block text-[10px] text-zinc-500 mt-0.5 leading-tight">{t(o.hint)}</span>
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    <button onClick={montar} disabled={montando || !listoParaMontar}
-                      className={`${boxeoPrimero ? 'rk-cta' : 'rk-nav-btn'} rk-press w-full flex items-center justify-center gap-2 disabled:opacity-50`}
-                      style={{ minHeight: boxeoPrimero ? 50 : 46 }}>
-                      {montando
-                        ? <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> {t('mc_ag_cardio_building')}</>
-                        : <><i className={esBoxeo ? 'ri-timer-flash-line' : 'ri-sparkling-2-line'} style={{ color: boxeoPrimero ? undefined : '#C4B5FD' }} /> {t(esBoxeo ? 'mc_ag_boxing_build' : 'mc_ag_cardio_build')}</>}
-                    </button>
-                  </div>
-                ) : null;
-                return boxeoPrimero ? <>{montarBloque}{empezar}</> : <>{empezar}{montarBloque}</>;
-              })()}
-
-              <button onClick={() => { const x = preguntar; setPreguntar(null); setPlace(null); onLogManual(x.planDate, x.payload.kind); }}
-                disabled={montando}
-                className="rk-btn w-full flex items-center justify-center gap-2 mt-2 disabled:opacity-60"
-                style={{ minHeight: 48 }}>
-                <i className="ri-edit-box-line" /> {t('mc_ag_cardio_manual')}
-              </button>
-            </>
-          );
-        })()}
-      </BottomSheet>
+      {preguntar && (
+        <BottomSheet open onClose={cerrarPregunta} title={preguntar.payload.protocol_name || t(activityKindCfg(preguntar.payload.kind).labelKey)}
+          footer={<button type="button" className="rk-cta w-full" disabled={montando} onClick={empezarSinGuion}>{t('mc_ag_go_start')}</button>}>
+          <p className="ap-sub">{[t(activityKindCfg(preguntar.payload.kind).labelKey), preguntar.payload.duration_min && `${preguntar.payload.duration_min} min`].filter(Boolean).join(' · ')}</p>
+          {preguntar.payload.note && <p className="mt-2" style={{ color: 'var(--body)' }}>{preguntar.payload.note}</p>}
+          <div className="ap-list ap-list--raised mt-4">
+            <Item icon="ri-edit-line" label={t('ap_ac_by_hand')} hint={t('ap_ac_by_hand_hint')} disabled={montando} onClick={() => { const x = preguntar; setPreguntar(null); setPlace(null); onLogManual(x.planDate, x.payload.kind); }} />
+            {puedeMontarGuion(preguntar.source, preguntar.payload) && (
+              <Item icon="ri-list-ordered-2" label={t(esBoxeo ? 'ap_ac_script_box' : 'ap_ac_script')} value={ADVISOR_ON ? undefined : t('ap_soon')} disabled={!ADVISOR_ON || montando || !listoParaMontar} onClick={montar} />
+            )}
+          </div>
+          {ADVISOR_ON && esBoxeo && puedeMontarGuion(preguntar.source, preguntar.payload) && (
+            <div className="ap-chips mt-3">
+              {BOXING_PLACES.map((o) => <button key={o.v} type="button" aria-pressed={place === o.v} onClick={() => setPlace(o.v)}>{t(o.label)}</button>)}
+            </div>
+          )}
+        </BottomSheet>
+      )}
     </>
   );
 
