@@ -11,7 +11,6 @@ import FighterFinder from '@/components/app/FighterFinder';
 import Applicants from '@/components/offers/Applicants';
 import MyOffers from '@/components/offers/MyOffers';
 import OrgProfileForm, { type OrgRow } from './OrgProfileForm';
-import GymGallery from './GymGallery';
 import PromoterEvents from './PromoterEvents';
 import GymCoaches from './GymCoaches';
 import MessagesPanel from './messages/MessagesPanel';
@@ -174,7 +173,6 @@ export default function OrgDashboard({ profile: initial }: { profile: Profile })
         {org && <SwitchRow label={t('ap_visible')} hint={t(isPublic ? 'ap_visible_on' : 'ap_visible_off')} on={isPublic} disabled={busy} onChange={togglePublic} />}
         {!isManager && <Item icon="ri-user-received-line" label={t('dash_org_tab_applicants')} value={applicants || undefined} onClick={() => open('applicants')} />}
         {isGym && <Item icon="ri-user-voice-line" label={t('cl_coaches_tab')} onClick={() => open('coaches')} />}
-        {isGym && <Item icon="ri-image-2-line" label={t('dash_org_quick_gallery')} onClick={() => open('gallery')} />}
         <Item icon="ri-shield-check-line" label={t('dash_org_tab_verification')} value={t(`ap_verif_${profile.verification_status || 'unverified'}`)} onClick={() => open('verification')} />
       </div>
     </MeScreen>
@@ -200,7 +198,6 @@ export default function OrgDashboard({ profile: initial }: { profile: Profile })
       case 'applicants': return <><ScreenHead title={t(isManager ? 'dash_org_tab_applicants' : 'ap_offers')} />{offerTabs}<Applicants me={profile.id} onChat={chat} /></>;
       case 'fighters': return <><ScreenHead title={t('ap_nav_fighters')} /><FighterFinder /></>;
       case 'events': return isPromoter ? <PromoterEvents profile={profile} onChanged={load} /> : overview();
-      case 'gallery': return isGym ? <><ScreenHead title={t('dash_org_tab_gallery')} onBack={back} /><GymGallery profile={profile} showToast={showToast} /></> : overview();
       case 'coaches': return isGym ? <><ScreenHead title={t('cl_coaches_tab')} onBack={back} /><GymCoaches profile={profile} /></> : overview();
       case 'messages': return <><ScreenHead title={t('dash_org_tab_messages')} /><MessagesPanel currentUserId={profile.id} /></>;
       case 'verification': return <><ScreenHead title={t('dash_org_tab_verification')} onBack={back} /><VerificationPanel profile={profile} showToast={showToast} onUpdate={load} /></>;
@@ -208,7 +205,7 @@ export default function OrgDashboard({ profile: initial }: { profile: Profile })
     }
   };
 
-  const wide = ['gallery', 'messages'].includes(tab);
+  const wide = tab === 'messages';
   return (
     <AppShell profile={profile} section={`org-${tab}`} wide={wide}>
       {loading ? <ShellLoading /> : screen()}
