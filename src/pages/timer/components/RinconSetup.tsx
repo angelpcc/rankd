@@ -22,11 +22,13 @@ interface Props {
   onSavePreset: (p: RinconPreset) => void;
   onDeletePreset: (id: string) => void;
   showToast: (msg: string, type?: 'success' | 'error') => void;
+  /** Aficionados: el muñeco enseña cada combinación. */
+  demo?: boolean;
 }
 
 /** Temporizador con voz: deporte, nivel, cuatro números y empezar. */
 export default function RinconSetup(props: Props) {
-  const { mode, onMode, config, onConfig, onStart, onBack, combos, onSaveCustom, onUpdateCustom, onDeleteCustom, presets, onSavePreset, onDeletePreset, showToast } = props;
+  const { mode, onMode, config, onConfig, onStart, onBack, combos, onSaveCustom, onUpdateCustom, onDeleteCustom, presets, onSavePreset, onDeletePreset, showToast, demo } = props;
   const { t } = useTranslation();
   const speech = useSpeech(false);
   const [sheet, setSheet] = useState<'combos' | 'formats' | null>(null);
@@ -58,7 +60,7 @@ export default function RinconSetup(props: Props) {
 
       {sheet === 'combos' && (
         <RinconComboLibrary config={config} combos={combos.filter((c) => c.sport === config.sport)} active={pool} onSelect={(ids) => patch({ comboIds: ids })}
-          onSaveCustom={onSaveCustom} onUpdateCustom={onUpdateCustom} onDeleteCustom={onDeleteCustom} onClose={() => setSheet(null)} />
+          onSaveCustom={onSaveCustom} onUpdateCustom={onUpdateCustom} onDeleteCustom={onDeleteCustom} onClose={() => setSheet(null)} demo={demo} />
       )}
       {sheet === 'formats' && (
         <FormatsSheet<RinconPreset> items={presets} summary={(p) => `${t(`tm_rc_sport_${p.sport}`)} · ${p.rounds} × ${fmt(p.roundSec)}`} current={`${t(`tm_rc_sport_${config.sport}`)} ${config.rounds} × ${fmt(config.roundSec)}`}

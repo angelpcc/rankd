@@ -136,7 +136,8 @@ export default function TimerPage() {
       <RinconSetup mode={mode} onMode={changeMode} config={voice} onConfig={setVoice} onStart={run} onBack={back} combos={voiceCombos}
         onSaveCustom={(c) => setVoiceCustom([c, ...voiceCustom])} onUpdateCustom={(c) => setVoiceCustom(voiceCustom.map((x) => (x.id === c.id ? c : x)))}
         onDeleteCustom={(id) => { setVoiceCustom(voiceCustom.filter((x) => x.id !== id)); setVoice((v) => ({ ...v, comboIds: v.comboIds.filter((x) => x !== id) })); }}
-        presets={voicePresets} onSavePreset={(p) => setVoicePresets([p, ...voicePresets])} onDeletePreset={(id) => setVoicePresets(voicePresets.filter((x) => x.id !== id))} showToast={showToast} />
+        presets={voicePresets} onSavePreset={(p) => setVoicePresets([p, ...voicePresets])} onDeletePreset={(id) => setVoicePresets(voicePresets.filter((x) => x.id !== id))} showToast={showToast}
+        demo={profile.athlete_mode === 'hobby'} />
     );
   }
   return phase === 'run' ? <TimerRunner config={config} onSave={saveClassic} {...shared} /> : (
