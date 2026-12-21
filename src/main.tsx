@@ -5,6 +5,7 @@ import './index.css'
 import './design-system/app.css'
 import App from './App.tsx'
 import { shouldReloadChunk } from './lib/reloadPolicy'
+import { watchForUpdates } from './lib/appUpdate'
 
 // Con el español no espera nada (va incluido). Con el inglés espera a su
 // archivo de textos, para no pintar la primera pantalla en el idioma equivocado.
@@ -36,9 +37,10 @@ window.addEventListener('vite:preloadError', (event) => {
 });
 
 // Service worker: permite instalar RANKD y enseña la pantalla "sin conexión".
-// Solo publicada: en desarrollo estorba más que ayuda.
+// Solo publicada: en desarrollo estorba más que ayuda. Con él registrado, la
+// app vigila si hay una versión nueva y se pone al día sola (lib/appUpdate.ts).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(watchForUpdates).catch(() => {});
   });
 }

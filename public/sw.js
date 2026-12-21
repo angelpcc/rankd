@@ -1,6 +1,8 @@
 // Cache only the offline screen. Authenticated pages and API responses stay
 // network-only: an offline fallback must never present another user's data.
-const CACHE = 'rankd-offline-v3';
+// La marca de abajo se cambia al publicar por el número de la versión: el archivo
+// cambia en cada publicación y el navegador instala el nuevo él solo.
+const CACHE = 'rankd-offline-__APP_BUILD__';
 const OFFLINE_URL = new URL('offline.html', self.registration.scope).href;
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.add(OFFLINE_URL)).then(() => self.skipWaiting()));

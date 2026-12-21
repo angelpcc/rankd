@@ -1,16 +1,23 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import AutoImport from "unplugin-auto-import/vite";
 // import { readdyJsxRuntimeProxyPlugin } from "./vite.jsx-runtime-proxy";
 
 const base = process.env.BASE_PATH || "/";
 const isPreview = process.env.IS_PREVIEW ? true : false;
+// Número de esta publicación. Va dentro de la app, en sw.js y en version.json:
+// así la app abierta sabe que hay otra más nueva (src/lib/appUpdate.ts) y el
+// service worker cambia en cada publicación y se renueva solo.
+const build = `${(process.env.VERCEL_GIT_COMMIT_SHA || "local").slice(0, 7)}-${Date.now().toString(36)}`;
+const outDir = resolve(__dirname, "out");
 //const proxyPlugins = isPreview ? [readdyJsxRuntimeProxyPlugin()] : [];
 // https://vite.dev/config/
 export default defineConfig({
   define: {
     __BASE_PATH__: JSON.stringify(base),
+    __APP_BUILD__: JSON.stringify(build),
     __IS_PREVIEW__: JSON.stringify(isPreview),
     __READDY_PROJECT_ID__: JSON.stringify(process.env.PROJECT_ID || ""),
     __READDY_VERSION_ID__: JSON.stringify(process.env.VERSION_ID || ""),
@@ -19,6 +26,15 @@ export default defineConfig({
   plugins: [
     // ...proxyPlugins,
     react(),
+    {
+      name: "rankd-build-stamp",
+      apply: "build",
+      closeBundle() {
+        const sw = resolve(outDir, "sw.js");
+        if (existsSync(sw)) writeFileSync(sw, readFileSync(sw, "utf8").replaceAll("__APP_BUILD__", build));
+        writeFileSync(resolve(outDir, "version.json"), JSON.stringify({ build }));
+      },
+    },
     AutoImport({
       imports: [
         {
@@ -72,7 +88,7 @@ export default defineConfig({
   base,
   build: {
     sourcemap: true,
-    outDir: 'out',
+    outDir,
   },
   resolve: {
     alias: {
