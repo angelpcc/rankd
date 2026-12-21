@@ -81,3 +81,18 @@
 .rg-note + .rg-note { box-shadow: inset 0 1px 0 var(--line); }
 .rg-note p { flex: 1; min-width: 0; font-size: 15px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
 .rg-note .ap-icon { color: var(--muted); }
+
+/* Biblioteca: portada por grupos, cabecera del grupo y filas cortas. */
+.xl-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.xl-group { display: flex; flex-direction: column; align-items: flex-start; padding: 10px 14px 14px; border-radius: var(--r-card); background: var(--panel); text-align: left; cursor: pointer; }
+.xl-group:active { background: var(--raised); }
+.xl-fig { display: block; width: 100%; height: 104px; margin-bottom: 6px; }
+.xl-group strong { font: 600 16px/1.25 var(--font-ui); color: var(--text); }
+.xl-group small { font-size: 13px; color: var(--muted); }
+.xl-head { display: flex; align-items: center; gap: 6px; margin: 4px 0 10px -8px; }
+.xl-head .ap-h2 { flex: 1; margin: 0; }
+.xl-row { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 16px; text-align: left; cursor: pointer; }
+.xl-row + .xl-row { box-shadow: inset 0 1px 0 var(--line); }
+.xl-row > i { flex: none; font-size: 21px; color: var(--muted); }
+.xl-row:active { background: var(--raised); }
+.st-mob-fig { padding: 0 16px 4px; }

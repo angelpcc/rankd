@@ -166,6 +166,23 @@ En septiembre me pediste no meter secciones en un menú "Más", porque obligaba 
 - **Evento en borrador**: con el enlace lo veía cualquiera. Ahora solo quien lo crea.
 - **Perfil oculto**: la app decía "Solo lo ves tú", pero con el enlace lo veía cualquiera. La pantalla ya lo respeta. **Falta cerrarlo también en la base de datos** (permisos): se puede seguir leyendo desde fuera de la app.
 
+## 4 ter. Lo que pidió Ángel al revisarlo (21 de diciembre)
+
+- **Agenda, vista Día**: más recogida. Lo planificado y lo apuntado van en una sola lista, cada bloque con su icono y un círculo para marcarlo. El botón rojo grande pasa a ser "Añadir al día", discreto.
+- **Minutos**: fuera de la Agenda (día y semana). Siguen guardados.
+- **Punto rojo** (avisos y mensajes): ahora es un punto pequeño en la esquina del icono, sin número.
+- **Progresión**: "Por grupo" abre en el último grupo que entrenaste. Con "Volumen" ya no sale "mejora +417 kg", que no significaba nada.
+- **Máquinas de distintos gimnasios**: en máquina y polea, el campo "¿Qué máquina?" va a la vista y se rellena con la última que usaste. "La última vez" y la progresión comparan solo con esa máquina.
+- **Nutrición**: la guía y el aviso legal van abajo del todo, apartados y en una línea.
+- **Asesor de comida**: nueva pregunta "¿Con qué cocinas?": "Elígelo tú" (te monta el menú y te da la lista de la compra) o "Con lo que suelo comprar" (tus productos y lo que tienes en casa, juntos).
+- **Temporizador**: pantalla nueva en marcha (anillo que se vacía, color de la fase en toda la pantalla, el borde late en los últimos 10 segundos). Sonidos nuevos: campana de ring de verdad al empezar, "clac-clac-clac" de madera a los 10 segundos y tres campanadas al acabar el asalto. Botones para probar cada uno.
+- **Muñeco animado** (dibujo propio, sin descargar nada):
+  - Cuentas de aficionado, temporizador "Con voz": al tocar una combinación, un muñeco la hace golpe a golpe, con cámara lenta, cómo se hace cada golpe y el botón **Añadir**.
+  - Biblioteca: primero los grupos musculares, cada uno con su muñeco. Dentro, una lista corta. Al abrir un ejercicio, el muñeco lo hace. Hay 26 movimientos que cubren 113 de los 205 ejercicios. Los demás se quedan con el texto: mejor eso que un dibujo equivocado.
+  - Movilidad y estiramientos: 18 de 46 con muñeco. Cuello, muñecas y tobillos no, porque el muñeco no tiene esas articulaciones.
+- **Cómo funciona**: nueva opción "Aficionado", que empieza por Mi Esquina.
+- **Actividad**: cada deporte ya tenía sus datos propios. Hyrox: sus 8 estaciones. CrossFit, funcional y calistenia: el formato del WOD (AMRAP, For Time, EMOM, Tabata). Cuerda: saltos, dobles y series.
+
 ## 5. Siguientes pasos (huecos, sin construir)
 
 1. **Campamento con fecha**: crear "mi próxima pelea" (rival, fecha, peso) y que Hoy, Peso y Agenda cuenten hacia atrás. Es el núcleo del producto y hoy está repartido.

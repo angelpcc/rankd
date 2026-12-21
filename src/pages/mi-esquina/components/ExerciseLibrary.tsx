@@ -1,12 +1,19 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BottomSheet from '@/components/base/BottomSheet';
-import { Empty, Item, SwitchRow } from '@/components/app/ui';
+import { Empty, SwitchRow } from '@/components/app/ui';
 import {
   MUSCLE_GROUPS, availableEquipment, availablePatterns, exLabel, filterExercises, focusesForGroup,
   type Equipment, type LibExercise, type MovementPattern, type MuscleGroup,
 } from '../lib/exercises';
+import Figure from '@/components/app/figure/Figure';
+import FigureStage from '@/components/app/figure/FigureStage';
+import { EXERCISE_ANIMS, exerciseAnim, peakAt, type ExAnimId } from '@/components/app/figure/exercises';
 import ExerciseTechniqueCard from './ExerciseTechniqueCard';
+
+/** El muñeco que representa cada grupo en la portada de la biblioteca. */
+const FACE: Record<MuscleGroup, ExAnimId> = { back: 'pullup', chest: 'bench', shoulders: 'ohp', biceps: 'curl', triceps: 'dips', legs: 'squat', core: 'plank', power: 'jump', full_body: 'burpee' };
+const ALL = { equipment: 'all', pattern: 'all', focus: 'all', unilateralOnly: false, fighterOnly: false, query: '' } as const;
 
 const PAGE = 20;
 
@@ -15,7 +22,7 @@ interface Props {
   isPro?: boolean;
 }
 
-/** Biblioteca de ejercicios: buscar, elegir músculo y abrir la ficha. */
+/** Biblioteca de ejercicios: primero los grupos; dentro, una lista corta; cada ficha, con su muñeco. */
 export default function ExerciseLibrary({ isPro = false }: Props) {
   const { t, i18n } = useTranslation();
   const lang: 'es' | 'en' = i18n.language === 'en' ? 'en' : 'es';
@@ -39,6 +46,11 @@ export default function ExerciseLibrary({ isPro = false }: Props) {
   const pickGroup = (g: MuscleGroup | 'all') => { setGroup(g); setFocus('all'); setLimit(PAGE); };
   const clear = () => { pickGroup('all'); setEquipment('all'); setPattern('all'); setUnilateralOnly(false); setFighterOnly(false); setQ(''); };
   const about = (e: LibExercise) => [t(`mc_str_mg_${e.group}`), e.equipment && t(`mc_eq_${e.equipment}`)].filter(Boolean).join(' · ');
+  // Dentro de un grupo ya se sabe el músculo: solo el material.
+  const brief = (e: LibExercise) => (group === 'all' ? about(e) : e.equipment ? t(`mc_eq_${e.equipment}`) : '');
+  const counts = useMemo(() => Object.fromEntries(MUSCLE_GROUPS.map((g) => [g, filterExercises({ ...ALL, group: g }).length])) as Record<MuscleGroup, number>, []);
+  const cover = group === 'all' && !q.trim() && active === 0;
+  const anim = open ? exerciseAnim(open.es) : null;
 
   const options = <T extends string>(label: string, all: readonly T[], value: T | 'all', set: (v: T | 'all') => void, key: (v: T) => string) => (
     <div>
@@ -56,15 +68,36 @@ export default function ExerciseLibrary({ isPro = false }: Props) {
         <input type="search" className="ap-input" value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder={t('mc_exlib_search_ph')} aria-label={t('mc_exlib_search_ph')} />
         <button type="button" className="rk-nav-btn" style={{ flex: 'none' }} onClick={() => setFilters(true)}>{t('ap_filters')}{active > 0 && ` (${active})`}</button>
       </div>
-      <div className="ap-chips ap-chips--row" role="group" aria-label={t('mc_exlib_f_group')}>
-        <button type="button" aria-pressed={group === 'all'} onClick={() => pickGroup('all')}>{t('mc_exlib_all')}</button>
-        {MUSCLE_GROUPS.map((g) => <button key={g} type="button" aria-pressed={group === g} onClick={() => pickGroup(g)}>{t(`mc_str_mg_${g}`)}</button>)}
-      </div>
+      {cover && (
+        <div className="xl-groups">
+          {MUSCLE_GROUPS.map((g) => {
+            const a = EXERCISE_ANIMS[FACE[g]];
+            return (
+              <button key={g} type="button" className="xl-group" onClick={() => pickGroup(g)}>
+                <span className="xl-fig" aria-hidden><Figure base={a.base} moves={a.moves} camera={a.camera} prop={a.prop} scene={a.scene} view={a.view} at={peakAt(a)} /></span>
+                <strong>{t(`mc_str_mg_${g}`)}</strong><small>{t('ap_xl_n', { count: counts[g] })}</small>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {!cover && group !== 'all' && (
+        <div className="xl-head">
+          <button type="button" className="ap-icon" aria-label={t('mc_exlib_all')} onClick={() => pickGroup('all')}><i aria-hidden className="ri-arrow-left-line" /></button>
+          <h2 className="ap-h2">{t(`mc_str_mg_${group}`)}</h2>
+          <span className="ap-sub">{list.length}</span>
+        </div>
+      )}
 
-      {list.length === 0 ? <Empty icon="ri-search-line" title={t('mc_exlib_none')} action={t('mc_exlib_clear')} onAction={clear} /> : (
+      {cover ? null : list.length === 0 ? <Empty icon="ri-search-line" title={t('mc_exlib_none')} action={t('mc_exlib_clear')} onAction={clear} /> : (
         <>
           <div className="ap-list">
-            {list.slice(0, limit).map((e) => <Item key={`${e.es}|${e.en}`} icon={e.fighter ? 'ri-boxing-line' : 'ri-weight-line'} label={exLabel(e, lang)} hint={about(e)} onClick={() => setOpen(e)} />)}
+            {list.slice(0, limit).map((e) => (
+              <button key={`${e.es}|${e.en}`} type="button" className="xl-row" onClick={() => setOpen(e)}>
+                <span className="ap-item-text"><span>{exLabel(e, lang)}</span>{brief(e) && <small>{brief(e)}</small>}</span>
+                <i aria-hidden className={exerciseAnim(e.es) ? 'ri-play-circle-line' : 'ri-arrow-right-s-line'} />
+              </button>
+            ))}
           </div>
           {list.length > limit && <button type="button" className="rk-nav-btn w-full mt-4" onClick={() => setLimit((n) => n + PAGE)}>{t('ap_more_items')}</button>}
         </>
@@ -72,6 +105,7 @@ export default function ExerciseLibrary({ isPro = false }: Props) {
 
       {open && (
         <BottomSheet open onClose={() => setOpen(null)} title={exLabel(open, lang)}>
+          {anim && <div className="mb-4"><FigureStage anim={anim} label={t('ap_xl_fig', { name: exLabel(open, lang) })} /></div>}
           <p className="ap-sub mb-4">{[about(open), open.difficulty && t(`mc_diff_${open.difficulty}`)].filter(Boolean).join(' · ')}</p>
           <ExerciseTechniqueCard name={exLabel(open, lang)} fallback={t('mc_exlib_no_tech_desc')} />
         </BottomSheet>
