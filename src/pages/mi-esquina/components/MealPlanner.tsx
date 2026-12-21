@@ -82,10 +82,13 @@ export default function MealPlanner({ profile, showToast, onMealLogged }: Props)
   const build = useCallback(async (p: PlannerParams) => {
     setBusy(true);
     const startDate = todayISO();
+    // "Elígelo tú": ni lo de casa ni tus productos cuentan; luego está la lista de la compra.
+    const auto = p.shop === 'auto';
     const merged: PlannerParams = {
       ...p, startDate, seed: Math.floor(Math.random() * 1e9),
-      pantry: [...new Set([...p.pantry, ...tagsFromItems(items)])],
-      customFoods: looseItems(items).map((i) => i.name),
+      pantry: auto ? [] : [...new Set([...p.pantry, ...tagsFromItems(items)])],
+      onlyPantry: auto ? false : p.onlyPantry,
+      customFoods: auto ? [] : looseItems(items).map((i) => i.name),
     };
     const next = generatePlan(objetivoDe(data ?? NO_DATA, merged.goalDirection), merged, {
       startDate, training: await loadTrainingContext(profile.id, startDate, merged.days),
@@ -171,10 +174,17 @@ export default function MealPlanner({ profile, showToast, onMealLogged }: Props)
   if (!plan) {
     return (
       <>
-        <div className="ap-empty">
-          <i aria-hidden className="ri-restaurant-2-line" />
+        <div className="np-intro">
+          <div className="np-plate" aria-hidden>
+            <span><i className="ri-restaurant-2-line" /></span>
+            <i className="ri-sun-line" /><i className="ri-restaurant-line" /><i className="ri-moon-clear-line" />
+          </div>
           <h3>{t('ap_np_empty')}</h3>
-          <p>{t('ap_np_empty_text')}</p>
+          <ul>
+            <li><i aria-hidden className="ri-scales-3-line" />{t('ap_np_why_1')}</li>
+            <li><i aria-hidden className="ri-timer-line" />{t('ap_np_why_2')}</li>
+            <li><i aria-hidden className="ri-shopping-basket-2-line" />{t('ap_np_why_3')}</li>
+          </ul>
           <button type="button" className="rk-cta w-full" onClick={() => setSheet('ask')}>{t('mc_mp_generate')}</button>
         </div>
         {bodyNote}{setup}{body}

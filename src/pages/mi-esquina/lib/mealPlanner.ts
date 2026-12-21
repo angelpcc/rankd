@@ -52,6 +52,11 @@ export interface PlannerParams {
   pantry: Pantry[];
   /** Solo platos que se puedan hacer ENTEROS con lo marcado. */
   onlyPantry: boolean;
+  /**
+   * Con qué se cocina. 'auto' = el plan elige libremente y luego está la lista
+   * de la compra; 'mine' = con lo que tienes en casa o sueles comprar.
+   */
+  shop?: 'auto' | 'mine';
   /** Sin carne ni pescado. */
   vegetarian: boolean;
   /** Cuántos días genera (3, 5 o 7). */

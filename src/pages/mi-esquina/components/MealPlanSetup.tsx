@@ -32,8 +32,8 @@ const split = (s?: string) => (s || '').split(',').map((x) => x.trim()).filter(B
 /** Las preguntas del plan, de una en una. Las tres primeras no se dan por supuestas. */
 export default function MealPlanSetup({ params, hasGoal, busy, items, onAddItem, onToggleItem, onRemoveItem, onClose, onSubmit }: Props) {
   const { t } = useTranslation();
-  const [p, setP] = useState<PlannerParams>(params);
-  const steps = ['meals', 'avoid', 'when', ...(hasGoal ? [] : ['goal']), 'cook'];
+  const [p, setP] = useState<PlannerParams>(() => ({ ...params, shop: params.shop ?? (params.pantry.length > 0 ? 'mine' : undefined) }));
+  const steps = ['meals', 'avoid', 'when', ...(hasGoal ? [] : ['goal']), 'cook', 'shop'];
   const [i, setI] = useState(0);
   const [food, setFood] = useState('');
   const step = steps[i];
@@ -57,10 +57,10 @@ export default function MealPlanSetup({ params, hasGoal, busy, items, onAddItem,
   const addFood = () => { const v = food.trim(); if (v) { onAddItem(v); setFood(''); } };
 
   const answered: Record<string, boolean> = {
-    meals: !!p.mealsPerDay, avoid: p.restrictions !== undefined || p.vegetarian, when: !!p.trainingWhen, goal: !!p.goalDirection, cook: true,
+    meals: !!p.mealsPerDay, avoid: p.restrictions !== undefined || p.vegetarian, when: !!p.trainingWhen, goal: !!p.goalDirection, cook: true, shop: !!p.shop,
   };
   const last = i === steps.length - 1;
-  const titles: Record<string, string> = { meals: 'ap_np_q_meals', avoid: 'ap_np_q_avoid', when: 'ap_np_q_when', goal: 'ap_np_q_goal', cook: 'ap_np_q_cook' };
+  const titles: Record<string, string> = { meals: 'ap_np_q_meals', avoid: 'ap_np_q_avoid', when: 'ap_np_q_when', goal: 'ap_np_q_goal', cook: 'ap_np_q_cook', shop: 'ap_np_q_shop' };
   const have = p.pantry.length + items.filter((x) => x.available).length;
 
   return (
@@ -112,9 +112,21 @@ export default function MealPlanSetup({ params, hasGoal, busy, items, onAddItem,
           <div className="ap-list ap-list--raised">
             <SwitchRow label={t('ap_np_complex')} hint={t('mc_mp_cx_mid_hint')} on={p.complexity === 'medio'} onChange={(v) => put({ complexity: v ? 'medio' : 'facil' })} />
           </div>
-          <details className="ap-fold">
-            <summary>{t('ap_np_home')}{have > 0 && <span style={{ color: 'var(--muted)', fontWeight: 400 }}>{have}</span>}</summary>
-            <div className="space-y-5 pt-3">
+        </div>
+      )}
+
+      {step === 'shop' && (
+        <div className="space-y-5">
+          <div className="ap-picks">
+            <button type="button" aria-pressed={p.shop === 'auto'} onClick={() => put({ shop: 'auto' })}>
+              {t('ap_np_shop_auto')}<small>{t('ap_np_shop_auto_d')}</small>
+            </button>
+            <button type="button" aria-pressed={p.shop === 'mine'} onClick={() => put({ shop: 'mine' })}>
+              {t('ap_np_shop_mine')}<small>{have > 0 ? t('ap_np_shop_mine_n', { count: have }) : t('ap_np_shop_mine_d')}</small>
+            </button>
+          </div>
+          {p.shop === 'mine' && (
+            <div className="space-y-5">
               <form onSubmit={(e) => { e.preventDefault(); addFood(); }}>
                 <label className="ap-legend" htmlFor="np-food">{t('ap_np_my_foods')}</label>
                 <div className="flex gap-2">
@@ -140,9 +152,9 @@ export default function MealPlanSetup({ params, hasGoal, busy, items, onAddItem,
                   <div className="ap-chips">{g.items.map((tag) => <button key={tag} type="button" aria-pressed={p.pantry.includes(tag)} onClick={() => togglePantry(tag)}>{t(`mc_mp_ing_${tag}`)}</button>)}</div>
                 </div>
               ))}
-              {p.pantry.length > 0 && <div className="ap-list ap-list--raised"><SwitchRow label={t('ap_np_only_this')} on={p.onlyPantry} onChange={(v) => put({ onlyPantry: v })} /></div>}
+              {have > 0 && <div className="ap-list ap-list--raised"><SwitchRow label={t('ap_np_only_this')} on={p.onlyPantry} onChange={(v) => put({ onlyPantry: v })} /></div>}
             </div>
-          </details>
+          )}
         </div>
       )}
     </BottomSheet>

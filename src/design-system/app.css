@@ -98,6 +98,9 @@ body.ap-has-bar { padding-bottom: calc(var(--bar-h) + var(--safe-bottom)); }
 .ap-picks { display: grid; gap: 8px; }
 .ap-picks button { min-height: 58px; padding: 0 18px; border-radius: var(--r-card); background: var(--raised); color: var(--text); font: 600 17px/1.3 var(--font-ui); text-align: left; cursor: pointer; transition: background-color var(--dur) ease, color var(--dur) ease; }
 .ap-picks button[aria-pressed='true'] { background: var(--text); color: var(--ink); }
+.ap-picks button:has(small) { padding-block: 12px; }
+.ap-picks button small { display: block; margin-top: 3px; font: 400 14px/1.35 var(--font-ui); color: var(--muted); }
+.ap-picks button[aria-pressed='true'] small { color: inherit; opacity: 0.7; }
 /* Lo elegido, en cualquier control antiguo. */
 .ap-on { background-color: var(--text) !important; border-color: var(--text) !important; color: var(--ink) !important; box-shadow: none !important; }
 .ap-on :is(i, span, svg) { color: inherit; }
