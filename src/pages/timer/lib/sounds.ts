@@ -4,7 +4,7 @@
 // Cada señal tiene un timbre deliberadamente distinto para que sea
 // inconfundible aunque estés reventado en el saco o con música de gimnasio:
 //   · bell          → campana de boxeo (inicio/fin de asalto). Resonante y larga.
-//   · tenSeconds    → "clacker" doble de madera (faltan 10 s). Seco, doble golpe.
+//   · tenSeconds    → "clac-clac-clac" de madera (faltan 10 s), como en el ring.
 //   · accelerate    → alarma ascendente rápida (¡acelera!). Aguda y urgente.
 //   · easeOff       → dos tonos graves descendentes (vuelve al ritmo). Calmada.
 //   · warn          → tic corto y seco (cuenta atrás final). Mínimo.
@@ -52,6 +52,8 @@ type Wave = 'sine' | 'square' | 'sawtooth' | 'triangle';
 export class TimerSounds {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  /** Ruido blanco de medio segundo, creado una vez: el golpe del martillo y la madera. */
+  private noise: AudioBuffer | null = null;
   muted = false;
 
   constructor(muted = false) {
@@ -161,12 +163,66 @@ export class TimerSounds {
     osc.stop(start + dur + 0.02);
   }
 
-  /** Un golpe de campana metálica de boxeo (armónicos reales). */
+  /** Un parcial de campana: sube en 3 ms y se apaga a su ritmo. */
+  private ring(freq: number, start: number, decay: number, gain: number) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.frequency.setValueAtTime(freq, start);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.linearRampToValueAtTime(gain, start + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + decay);
+    osc.connect(g);
+    g.connect(this.out());
+    osc.start(start);
+    osc.stop(start + decay + 0.05);
+  }
+
+  /** Ráfaga de ruido filtrado: el "toc" de un golpe. */
+  private burst(start: number, dur: number, gain: number, type: 'highpass' | 'bandpass', freq: number, q = 1) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    if (!this.noise) {
+      const len = Math.floor(ctx.sampleRate * 0.5);
+      this.noise = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = this.noise.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    const f = ctx.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, start);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    src.connect(f);
+    f.connect(g);
+    g.connect(this.out());
+    src.start(start);
+    src.stop(start + dur + 0.02);
+  }
+
+  /**
+   * Un golpe de campana de ring. Una campana de cúpula no suena en armónicos
+   * "limpios": sus parciales van a 1 · 2,32 · 4,25 · 6,63 veces la nota, y
+   * los agudos se apagan antes que el grave. Dos graves casi iguales "baten"
+   * y dan ese temblor metálico que se queda en el aire. Encima, el chasquido
+   * del martillo.
+   */
   private strike(at: number, gain = 1) {
-    // Armónicos de una campana de ring: fundamental brillante + parciales.
-    [880, 1320, 1760, 2400, 3300].forEach((f, idx) => {
-      this.tone(f, at, 1.35, (0.62 / (idx + 1)) * gain, 'sine');
-    });
+    const f0 = 760;
+    ([[1, 0.5, 3.4], [1.0035, 0.26, 3], [2.32, 0.3, 2], [4.25, 0.17, 1.2], [6.63, 0.1, 0.7], [9.4, 0.05, 0.4]] as const)
+      .forEach(([r, a, d]) => this.ring(f0 * r, at, d, a * gain));
+    this.burst(at, 0.03, 0.45 * gain, 'highpass', 2800);
+  }
+
+  /** Un golpe de las tablillas de madera: seco, con algo de cuerpo. */
+  private clack(at: number, gain = 1, pitch = 1) {
+    this.burst(at, 0.07, 0.95 * gain, 'bandpass', 1700 * pitch, 3.5);
+    this.sweep(980 * pitch, 520 * pitch, at, 0.06, 0.5 * gain, 'triangle');
   }
 
   /** INICIO DE ASALTO: una sola campana clara ("¡box!"). */
@@ -176,14 +232,14 @@ export class TimerSounds {
     this.strike(ctx.currentTime);
   }
 
-  /** FIN DE ASALTO (llegada a 0): "ding-ding" de boxeo real, dos toques
-   *  brillantes y seguidos. Es la señal más reconocible del ring. */
+  /** FIN DE ASALTO (llegada a 0): tres campanadas seguidas, como en el ring. */
   roundEnd() {
     const ctx = this.ready();
     if (!ctx) return;
     const t = ctx.currentTime;
     this.strike(t);
-    this.strike(t + 0.26);
+    this.strike(t + 0.3, 0.9);
+    this.strike(t + 0.6, 0.85);
   }
 
   /** Fin de sesión: campana triple, más larga. */
@@ -191,9 +247,7 @@ export class TimerSounds {
     const ctx = this.ready();
     if (!ctx) return;
     const t = ctx.currentTime;
-    this.strike(t);
-    this.strike(t + 0.3);
-    this.strike(t + 0.6);
+    [0, 0.3, 0.6, 0.9, 1.2].forEach((d) => this.strike(t + d, d ? 0.85 : 1));
   }
 
   /** INICIO DEL DESCANSO: timbre cálido y descendente, claramente distinto de
@@ -202,26 +256,21 @@ export class TimerSounds {
   restStart() {
     const ctx = this.ready();
     if (!ctx) return;
-    const base = ctx.currentTime + 0.5;
+    // Después de las tres campanadas del fin del asalto, sin pisarlas.
+    const base = ctx.currentTime + 1.3;
     // Acorde suave que baja: dos notas seno graves, nada metálicas.
     this.tone(587, base, 0.5, 0.5, 'sine');        // Re5
     this.tone(440, base + 0.16, 0.6, 0.5, 'sine'); // La4
     this.tone(330, base + 0.34, 0.7, 0.45, 'sine'); // Mi4
   }
 
-  /** AVISO DE 10 SEGUNDOS: alerta de atención en cuenta atrás (no un pitido
-   *  suelto). Tres tonos ascendentes cada vez más urgentes, tipo "¡atención,
-   *  se acaba!". Timbre cuadrado, distinto de la campana y del descanso. */
+  /** AVISO DE 10 SEGUNDOS: "clac-clac-clac" de las tablillas, como en el
+   *  ring. Madera y no metal: no se confunde con la campana. */
   tenSeconds() {
     const ctx = this.ready();
     if (!ctx) return;
     const base = ctx.currentTime;
-    // di — di — DAAA: dos avisos cortos + uno más largo y agudo al final.
-    this.tone(740, base, 0.12, 0.5, 'square');
-    this.tone(880, base + 0.2, 0.12, 0.52, 'square');
-    this.tone(1046, base + 0.42, 0.34, 0.6, 'square');
-    // Ligera cola que "vibra" para reforzar la sensación de cuenta atrás.
-    this.sweep(1046, 1240, base + 0.42, 0.34, 0.3, 'square');
+    [0, 0.17, 0.34].forEach((d) => this.clack(base + d));
   }
 
   /** ¡ACELERA! Alarma ascendente rápida, tres blips agudos en subida. */
@@ -265,11 +314,11 @@ export class TimerSounds {
     this.tone(520, base + 0.1, 0.18, 0.4, 'triangle');
   }
 
-  /** Cuenta atrás final: tic corto y seco. */
+  /** Cuenta atrás final: un toque de madera, más agudo y suave. */
   warn() {
     const ctx = this.ready();
     if (!ctx) return;
-    this.tone(680, ctx.currentTime, 0.09, 0.3, 'square');
+    this.clack(ctx.currentTime, 0.65, 1.4);
   }
 
   /**
@@ -281,7 +330,7 @@ export class TimerSounds {
    * navegador lo está bloqueando", que es justo lo que el usuario no puede
    * diagnosticar solo. `resume()` es asíncrono, por eso se espera.
    */
-  async test(): Promise<boolean> {
+  async test(kind: 'start' | 'ten' | 'end' = 'start'): Promise<boolean> {
     const wasMuted = this.muted;
     this.muted = false;
     try {
@@ -293,7 +342,7 @@ export class TimerSounds {
         try { await ctx.resume(); } catch { /* el navegador puede negarse */ }
       }
       if (ctx.state !== 'running') return false;
-      this.roundStart();
+      if (kind === 'ten') this.tenSeconds(); else if (kind === 'end') this.roundEnd(); else this.roundStart();
       return true;
     } finally {
       this.muted = wasMuted;

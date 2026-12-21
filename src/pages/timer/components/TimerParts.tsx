@@ -86,7 +86,10 @@ export function FormatsSheet<P extends { id: string; label: string }>({ items, s
   );
 }
 
-/** La sesión en marcha: fase, reloj enorme y pausa. Se lee a tres metros. */
+/**
+ * La sesión en marcha. Se lee a tres metros: el color de toda la pantalla dice
+ * la fase, el anillo se vacía con el tiempo del asalto y el reloj va en grande.
+ */
 export function RunFrame({ engine, rounds, muted, onToggleMute, onExit, onRestart, combo, comboHint, warn, extra }: {
   engine: ReturnType<typeof useTimerEngine>; rounds: number; muted: boolean; onToggleMute: () => void; onExit: () => void; onRestart: () => void;
   combo?: string | null; comboHint?: string; warn?: string; extra?: ReactNode;
@@ -100,10 +103,13 @@ export function RunFrame({ engine, rounds, muted, onToggleMute, onExit, onRestar
   const left = Math.ceil(Math.max(0, total - state.elapsedTotal));
   const round = state.segType === 'rest' ? state.round + 1 : Math.max(1, state.round);
   const phase = !running ? t('tm_paused') : burst ? t('tm_phase_burst') : t(state.segType === 'prep' ? 'tm_phase_prep' : state.segType === 'rest' ? 'tm_phase_rest' : 'tm_phase_round');
+  const last = running && state.segType === 'round' && state.segRemaining <= 10 && state.segRemaining > 0;
+  // Lo que queda de la fase, de 1 a 0: el anillo se vacía.
+  const share = state.segDuration > 0 ? Math.max(0, Math.min(1, state.segRemaining / state.segDuration)) : 1;
   const leave = () => { if (state.elapsedTotal < 15 || window.confirm(t('ap_tm_confirm_exit'))) onExit(); };
 
   return (
-    <div className="tm-run" data-phase={burst ? 'burst' : state.segType} data-paused={!running || undefined}>
+    <div className="tm-run" data-phase={burst ? 'burst' : state.segType} data-paused={!running || undefined} data-last={last || undefined}>
       <div className="tm-run-top">
         <button type="button" className="ap-icon" aria-label={t('tm_exit')} onClick={leave}><i aria-hidden className="ri-close-line" /></button>
         <p>{t('ap_tm_left')}<strong>{fmt(left)}</strong></p>
@@ -112,16 +118,26 @@ export function RunFrame({ engine, rounds, muted, onToggleMute, onExit, onRestar
       {(warn || !supported) && <p className="tm-warn">{warn ?? t('ap_tm_no_wake')}</p>}
 
       <div className="tm-run-mid">
-        <p className="tm-phase">{phase}</p>
-        <p className="tm-clock" role="timer" data-last={(running && state.segType === 'round' && state.segRemaining <= 10) || undefined}>{fmt(state.segRemaining)}</p>
-        <p className="tm-of">{t('tm_round_of', { n: round, total: rounds })}</p>
+        <div className="tm-dial">
+          <svg viewBox="0 0 200 200" aria-hidden>
+            <circle className="tm-dial-ticks" cx="100" cy="100" r="80" pathLength="60" />
+            <circle className="tm-dial-track" cx="100" cy="100" r="92" />
+            <circle className="tm-dial-arc" cx="100" cy="100" r="92" pathLength="100" style={{ strokeDashoffset: 100 - share * 100 }} />
+          </svg>
+          <div className="tm-dial-in">
+            <p className="tm-phase">{phase}</p>
+            <p className="tm-clock" role="timer">{fmt(state.segRemaining)}</p>
+            <p className="tm-of">{t('tm_round_of', { n: round, total: rounds })}</p>
+          </div>
+        </div>
         {(combo || comboHint) && <div className="tm-combo" aria-live="polite">{combo && <p>{combo}</p>}{comboHint && <small>{comboHint}</small>}</div>}
       </div>
 
       <div className="tm-line" aria-hidden>
-        {schedule.filter((s) => s.type === 'round').map((s) => (
-          <span key={s.round}><i style={{ width: `${Math.max(0, Math.min(1, (state.elapsedTotal - s.startAt) / s.durationSec)) * 100}%` }} /></span>
-        ))}
+        {schedule.filter((s) => s.type === 'round').map((s) => {
+          const f = Math.max(0, Math.min(1, (state.elapsedTotal - s.startAt) / s.durationSec));
+          return <span key={s.round} data-now={(f > 0 && f < 1) || undefined}><i style={{ width: `${f * 100}%` }} /></span>;
+        })}
       </div>
       <div className="tm-ctrl">
         <button type="button" aria-label={t('tm_reset')} onClick={onRestart}><i aria-hidden className="ri-restart-line" /></button>

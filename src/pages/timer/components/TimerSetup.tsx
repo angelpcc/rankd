@@ -109,7 +109,12 @@ export default function TimerSetup(props: Props) {
         <BottomSheet open onClose={() => setSheet(null)} title={t('ap_tm_sound')} footer={<button type="button" className="rk-cta w-full" onClick={() => setSheet(null)}>{t('ap_tm_done')}</button>}>
           <p className="ap-legend">{t('ap_tm_warn')}</p>
           <div className="ap-chips">{WARN_OPTIONS.map((w) => <button key={w} type="button" aria-pressed={config.warnSec === w} onClick={() => patch({ warnSec: w })}>{w === 0 ? t('tm_off') : `${w} s`}</button>)}</div>
-          <button type="button" className="rk-nav-btn w-full mt-5" onClick={async () => setSoundOk(await timerSounds.test())}><i aria-hidden className="ri-volume-up-line" />{t('tm_sound_test_btn')}</button>
+          <p className="ap-legend mt-6">{t('tm_sound_test_btn')}</p>
+          <div className="tm-tests">
+            {([['start', 'ri-notification-3-line', 'ap_tm_snd_start'], ['ten', 'ri-hand', 'ap_tm_snd_ten'], ['end', 'ri-notification-3-fill', 'ap_tm_snd_end']] as const).map(([k, icon, label]) => (
+              <button key={k} type="button" onClick={async () => setSoundOk(await timerSounds.test(k))}><i aria-hidden className={icon} />{t(label)}</button>
+            ))}
+          </div>
           <p className="ap-sub mt-2" role="status">{soundOk === null ? t('tm_sound_hint') : soundOk ? t('tm_sound_ok') : t('tm_sound_blocked')}</p>
         </BottomSheet>
       )}
