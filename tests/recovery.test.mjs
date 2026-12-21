@@ -25,18 +25,18 @@ function worker({ online = true, fallback = true } = {}) {
   vm.runInNewContext(fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'), {
     URL, Response,
     self: { registration: { scope: 'https://rankd.test/' }, clients: { claim: async () => {} }, skipWaiting: async () => {}, addEventListener: (name, fn) => { handlers[name] = fn; } },
-    caches: { open: async () => ({ add: async url => { added.push(url); } }), keys: async () => ['rankd-v2', 'other-app', 'rankd-offline-v3'], delete: async key => { removed.push(key); }, match: async () => fallback ? new Response('offline screen') : undefined },
+    caches: { open: async () => ({ add: async url => { added.push(url); } }), keys: async () => ['rankd-v2', 'other-app', 'rankd-offline-v3', 'rankd-offline-__APP_BUILD__'], delete: async key => { removed.push(key); }, match: async () => fallback ? new Response('offline screen') : undefined },
     fetch: async () => { if (!online) throw new TypeError('offline'); return new Response('network'); },
   });
   return { handlers, removed, added };
 }
-test('installation actually caches fallback and activation preserves unrelated caches', async () => {
+test('installation caches fallback; activation drops older RANKD versions and keeps other apps', async () => {
   const { handlers, removed, added } = worker();
   let promise;
   handlers.install({ waitUntil: value => { promise = value; } }); await promise;
   assert.deepEqual(added, ['https://rankd.test/offline.html']);
   handlers.activate({ waitUntil: value => { promise = value; } }); await promise;
-  assert.deepEqual(removed, ['rankd-v2']);
+  assert.deepEqual(removed, ['rankd-v2', 'rankd-offline-v3']);
 });
 test('offline navigation returns a response even when its cache is missing', async () => {
   for (const fallback of [true, false]) {
