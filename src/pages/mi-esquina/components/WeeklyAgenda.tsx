@@ -7,7 +7,7 @@ import { leerUnidad } from '@/lib/units';
 import { addDays, isoOf, mondayOf } from '@/lib/week';
 import BottomSheet from '@/components/base/BottomSheet';
 import { ShellLoading } from '@/components/app/AppShell';
-import { BlockHead, Empty, Item, Switch } from '@/components/app/ui';
+import { Empty, Item, Switch } from '@/components/app/ui';
 import AgendaAddSheet from './AgendaAddSheet';
 import AgendaItemSheet from './AgendaItemSheet';
 import StrengthPlanBuilder from './StrengthPlanBuilder';
@@ -16,7 +16,7 @@ import { useActivityLauncher } from './useActivityLauncher';
 import { activeSupplementsOn } from '../lib/supplements';
 import { loadRoutineById, saveRoutineSession, touchRoutine, type LoggedSet, type Routine, type RoutineDay } from '../lib/routines';
 import { reconcileDayTicks } from '../lib/planTicks';
-import { KIND_META, KIND_ORDER, summarizeItem, type ActivityPayload, type DayPlanItem, type DayPlanKind, type StrengthPayload } from '../lib/dayPlan';
+import { KIND_META, KIND_ORDER, activityKindCfg, summarizeItem, type ActivityPayload, type DayPlanItem, type DayPlanKind, type StrengthPayload } from '../lib/dayPlan';
 import {
   EMPTY_LOG, counts, isOptional, itemLines, logLines, logsByDate,
   type DayLog, type LoggedAct, type LoggedMeal, type LoggedStr,
@@ -272,21 +272,20 @@ export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoAct
               .map((s) => s.custom_name || suppNames.get(s.supplement_id || '') || '').filter(Boolean)}
             unit={unit} onOpen={(i) => setOpenId(i.id)} onTick={(i) => setCompleted(i.id, !i.completed)}
             onOptions={() => setSheet('options')} />
-          <button type="button" className="rk-cta w-full mt-4" onClick={() => setSheet(isPast ? 'past' : 'add')}>{t(isPast ? 'ap_ag_log' : 'ap_ag_add')}</button>
+          <button type="button" className="ag-add" onClick={() => setSheet(isPast ? 'past' : 'add')}><i aria-hidden className="ri-add-line" />{t(isPast ? 'ap_ag_log_done' : 'ap_ag_add_day')}</button>
         </>
       )}
 
       {view === 'week' && (
         <>
-          <WeekFigures items={items.filter((i) => week.includes(i.plan_date) && counts(i))}
-            minutes={week.reduce((n, d) => n + (logs.get(d)?.acts || []).reduce((m, a) => m + (a.duration_min || 0), 0), 0)} />
+          <WeekFigures items={items.filter((i) => week.includes(i.plan_date) && counts(i))} />
           <div className="ap-list">
             {week.map((iso) => {
               const list = byDate.get(iso) || [];
               const done = list.length ? [] : logLines(logs.get(iso) || EMPTY_LOG, t, locale).filter((l) => l.icon !== 'ri-scales-2-line');
               const rows = [
                 ...eventsOn(iso).map((e) => ({ key: e.id, icon: eventIcon(e), text: e.title, done: false })),
-                ...list.map((i) => ({ key: i.id, icon: i.completed ? 'ri-check-line' : itemLines(i, t, unit).icon, text: summarizeItem(i, t), done: i.completed })),
+                ...list.map((i) => ({ key: i.id, icon: i.completed ? 'ri-check-line' : itemLines(i, t, unit).icon, text: summarizeItem(i, t, true), done: i.completed })),
                 ...done.map((l, n) => ({ key: `l${n}`, icon: 'ri-check-line', text: l.title, done: true })),
               ];
               return (
@@ -360,13 +359,22 @@ export default function WeeklyAgenda({ profile, showToast, mode = 'pro', onGoAct
   );
 }
 
+/** Lo que se pinta bajo cada bloque del día: nunca los minutos. */
+function briefOf(i: DayPlanItem, sub: string | undefined, t: (k: string, o?: Record<string, unknown>) => string) {
+  if (i.kind !== 'activity') return sub;
+  const p = i.payload as ActivityPayload;
+  return [p.protocol_name && t(activityKindCfg(p.kind).labelKey), p.distance_km && `${p.distance_km} km`,
+    p.rounds && t('mc_av_rounds_short', { n: p.rounds }), p.note].filter(Boolean).join(' · ') || undefined;
+}
+
 function DayBody({ title, items, events, done, supps, past, unit, onOpen, onTick, onOptions }: {
   title: string; items: DayPlanItem[]; events: CompEvent[]; done: ReturnType<typeof logLines>; supps: string[]; past: boolean;
   unit: ReturnType<typeof leerUnidad>; onOpen: (i: DayPlanItem) => void; onTick: (i: DayPlanItem) => void; onOptions: () => void;
 }) {
   const { t } = useTranslation();
-  // Un bloque que la app creó sola al registrar ya sale en "Lo que hiciste".
+  // Un bloque que la app creó sola al registrar ya sale como apuntado.
   const plan = items.filter((i) => i.source !== 'logged');
+  const empty = plan.length === 0 && done.length === 0 && supps.length === 0;
   return (
     <>
       <div className="ap-row-head">
@@ -376,55 +384,60 @@ function DayBody({ title, items, events, done, supps, past, unit, onOpen, onTick
       {events.map((e) => (
         <div key={e.id} className="ap-note mb-3"><i aria-hidden className={e.kind === 'fight' ? 'ri-sword-line' : 'ri-scales-2-line'} /><span><strong>{t(e.kind === 'fight' ? 'mc_cal_kind_fight' : 'mc_cal_kind_weigh')}</strong> · {e.title}</span></div>
       ))}
-      {plan.length > 0 && (
+      {!empty && (
         <div className="ap-list">
           {plan.map((i) => {
             const l = itemLines(i, t, unit);
+            const sub = [isOptional(i) && !i.completed && t('ap_ag_optional'), i.completed ? l.done || t('ap_ag_done_short') : briefOf(i, l.sub, t)].filter(Boolean).join(' · ');
             return (
               <div key={i.id} className="ag-item" data-done={i.completed || undefined}>
-                {i.kind === 'note' ? <i aria-hidden className={l.icon} /> : (
+                <button type="button" className="ag-item-open" onClick={() => onOpen(i)}>
+                  <span className="ag-ico"><i aria-hidden className={l.icon} /></span>
+                  <span className="ap-item-text"><span>{l.title}</span>{sub && <small>{sub}</small>}</span>
+                </button>
+                {i.kind !== 'note' && (
                   <button type="button" className="ag-tick" aria-pressed={i.completed} aria-label={`${t(i.completed ? 'mc_sem_mark_undone' : 'mc_sem_mark_done')}: ${l.title}`} onClick={() => onTick(i)}>
-                    <i aria-hidden className={i.completed ? 'ri-checkbox-circle-fill' : 'ri-checkbox-blank-circle-line'} />
+                    <i aria-hidden className="ri-check-line" />
                   </button>
                 )}
-                <button type="button" className="ag-item-open" onClick={() => onOpen(i)}>
-                  <span className="ap-item-text"><span>{l.title}</span><small>{[isOptional(i) && !i.completed && t('ap_ag_optional'), l.done || l.sub].filter(Boolean).join(' · ')}</small></span>
-                  <i aria-hidden className="ri-arrow-right-s-line" />
-                </button>
               </div>
             );
           })}
+          {done.map((l, n) => (
+            <div key={`l${n}`} className="ag-item" data-done>
+              <span className="ag-item-open" style={{ cursor: 'default' }}>
+                <span className="ag-ico"><i aria-hidden className={l.icon} /></span>
+                <span className="ap-item-text"><span>{l.title}</span><small>{t('ap_ag_logged')}</small></span>
+              </span>
+              <span className="ag-tick" data-static aria-hidden><i className="ri-check-line" /></span>
+            </div>
+          ))}
+          {supps.length > 0 && (
+            <div className="ag-item">
+              <span className="ag-item-open" style={{ cursor: 'default' }}>
+                <span className="ag-ico"><i aria-hidden className="ri-capsule-line" /></span>
+                <span className="ap-item-text"><span>{t('mc_dp_kind_supplement')}</span><small>{supps.join(', ')}</small></span>
+              </span>
+            </div>
+          )}
         </div>
       )}
-      {(done.length > 0 || supps.length > 0) && (
-        <>
-          {plan.length > 0 && <BlockHead title={t('ap_ag_done_title')} />}
-          <div className="ap-list">
-            {done.map((l, n) => (
-              <div key={n} className="ap-item" style={{ cursor: 'default' }}><i aria-hidden className={l.icon} /><span className="ap-item-text"><span>{l.title}</span>{l.sub && <small>{l.sub}</small>}</span></div>
-            ))}
-            {supps.length > 0 && (
-              <div className="ap-item" style={{ cursor: 'default' }}><i aria-hidden className="ri-capsule-line" /><span className="ap-item-text"><span>{t('mc_dp_kind_supplement')}</span><small>{supps.join(', ')}</small></span></div>
-            )}
-          </div>
-        </>
-      )}
-      {plan.length === 0 && done.length === 0 && supps.length === 0 && (
+      {empty && (
         <Empty icon="ri-calendar-line" title={t(past ? 'ap_ag_empty_past' : 'ap_ag_empty')} text={t(past ? 'ap_ag_empty_past_text' : 'ap_ag_empty_text')} />
       )}
     </>
   );
 }
 
-/** La semana en una línea: cuánto llevas hecho. Sin plan ni minutos, nada. */
-function WeekFigures({ items, minutes }: { items: DayPlanItem[]; minutes: number }) {
+/** La semana en una línea: cuántos entrenos llevas hechos. */
+function WeekFigures({ items }: { items: DayPlanItem[] }) {
   const { t } = useTranslation();
   const done = items.filter((i) => i.completed).length;
-  if (items.length === 0 && minutes === 0) return null;
+  if (items.length === 0) return null;
   return (
     <div className="mb-4">
-      {items.length > 0 && <span className="ag-bar"><i style={{ width: `${(done / items.length) * 100}%` }} /></span>}
-      <p className="ap-sub">{[items.length > 0 && t('ap_ag_done_of', { done, total: items.length }), minutes > 0 && t('ap_ag_minutes', { n: minutes })].filter(Boolean).join(' · ')}</p>
+      <span className="ag-bar"><i style={{ width: `${(done / items.length) * 100}%` }} /></span>
+      <p className="ap-sub">{t('ap_ag_done_of', { done, total: items.length })}</p>
     </div>
   );
 }

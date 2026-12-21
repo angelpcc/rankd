@@ -117,7 +117,9 @@ export default function StrengthProgress({ profile }: Props) {
 
   const groupOf = (r: Row): GroupKey => (r.muscle_group && ORDER.includes(r.muscle_group as GroupKey) ? (r.muscle_group as GroupKey) : (muscleGroupOf(r.exercise_label) || 'other'));
   const groups = MUSCLE_GROUPS.filter((g) => rows.some((r) => groupOf(r) === g));
-  const group = picked ?? groups[0];
+  // Por defecto, el grupo entrenado más recientemente: no el primero de la lista.
+  const lastOf = (g: GroupKey) => rows.reduce((m, r) => (groupOf(r) === g && r.session_date > m ? r.session_date : m), '');
+  const group = picked ?? [...groups].sort((a, b) => lastOf(b).localeCompare(lastOf(a)))[0];
   const weeks = Array.from({ length: WEEKS_BACK }, (_, i) => ({ start: startOfWeekISO(-(WEEKS_BACK - 1 - i)), sets: 0 }));
   rows.forEach((r) => { if (groupOf(r) !== group) return; const w = weeks.filter((x) => x.start <= r.session_date).pop(); if (w) w.sets += 1; });
 
@@ -149,7 +151,7 @@ export default function StrengthProgress({ profile }: Props) {
 
           {prog.series.length === 0 ? <div className="mt-4"><Empty icon="ri-line-chart-line" title={t('mc_sp_need_2_period')} /></div> : (
             <div className="ap-prog">
-              <p><strong>{last.v.toLocaleString(locale)}</strong> {unit}{gain !== 0 && <b data-up={gain > 0 || undefined}>{gain > 0 ? '+' : '−'}{Math.abs(gain).toLocaleString(locale)} {unit}</b>}</p>
+              <p><strong>{last.v.toLocaleString(locale)}</strong> {unit}{gain !== 0 && prog.active !== 'volume' && <b data-up={gain > 0 || undefined}>{gain > 0 ? '+' : '−'}{Math.abs(gain).toLocaleString(locale)} {unit}</b>}</p>
               <small>{prog.series.length > 1 ? t('ap_str_since', { date: first.label, n: prog.series.length }) : t('ap_str_one_more')}</small>
               {prog.series.length > 1 && <TrendLine data={prog.series} unit={unit} />}
             </div>

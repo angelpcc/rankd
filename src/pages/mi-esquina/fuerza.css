@@ -8,6 +8,9 @@
 .st-last p { flex: 1 1 100%; font-size: 14px; line-height: 1.4; color: var(--body); }
 .st-last .ap-chip { flex: 1; justify-content: center; }
 .st-last small { display: block; color: var(--muted); }
+.st-machine { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.st-machine > i { flex: none; font-size: 19px; color: var(--muted); }
+.st-machine .ap-input { flex: 1; min-width: 0; }
 .st-sets { display: grid; grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr) 36px; align-items: center; gap: 6px; margin-bottom: 10px; }
 .st-sets > small { text-align: center; font-size: 13px; color: var(--muted); }
 .st-sets b { text-align: center; font: 400 19px/1 var(--font-display); color: var(--muted); }

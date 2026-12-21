@@ -51,3 +51,8 @@
 .nu-topic + .nu-topic { border-top: 1px solid var(--line); }
 .nu-topic > summary { min-height: 56px; color: var(--text); }
 .nu-topic p { padding-bottom: 16px; font-size: 15px; line-height: 1.6; color: var(--body); }
+
+/* Al final de Nutrición: el aviso en una línea y la guía, apartados. */
+.nu-foot { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.nu-foot p { flex: 1 1 200px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.nu-foot button { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--body); cursor: pointer; }

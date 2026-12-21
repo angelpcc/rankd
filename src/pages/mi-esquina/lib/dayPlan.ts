@@ -296,7 +296,8 @@ export function strengthTitle(p: StrengthPayload, t: TFn): string {
 }
 
 /** Resumen de una línea para el preview de la vista Semana / la vista Día. */
-export function summarizeItem(item: DayPlanItem, t: TFn): string {
+/** `brief`: sin los minutos, para las listas de la Agenda. */
+export function summarizeItem(item: DayPlanItem, t: TFn, brief = false): string {
   switch (item.kind) {
     case 'strength': {
       return strengthTitle(item.payload as StrengthPayload, t);
@@ -310,7 +311,7 @@ export function summarizeItem(item: DayPlanItem, t: TFn): string {
       if (p.distance_km) bits.push(`${p.distance_km} km`);
       else if (p.meters) bits.push(`${p.meters} m`);
       else if (p.rounds) bits.push(t('mc_av_rounds_short', { n: p.rounds }));
-      else if (p.duration_min) bits.push(`${p.duration_min} min`);
+      else if (p.duration_min && !brief) bits.push(`${p.duration_min} min`);
       return bits.length ? `${name} · ${bits.join(' · ')}` : name;
     }
     case 'meal': {

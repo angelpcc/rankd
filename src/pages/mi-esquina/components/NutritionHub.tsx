@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Profile } from '@/lib/supabase';
 import BottomSheet from '@/components/base/BottomSheet';
-import { Item, Tabs } from '@/components/app/ui';
+import { Tabs } from '@/components/app/ui';
 import DayIntake from './DayIntake';
 import MealLog from './MealLog';
 import MealPlanner from './MealPlanner';
@@ -40,12 +40,14 @@ export default function NutritionHub({ profile, showToast, isHobby, tab, onTab }
         <div className="space-y-3">
           <DayIntake profile={profile} showToast={showToast} refreshKey={diary} />
           <MealLog profile={profile} showToast={showToast} onChange={changed} />
-          <div className="ap-list"><Item icon="ri-book-open-line" label={t('mc_ng_tab_guide')} hint={t('ap_guide_hint')} onClick={() => setGuide(true)} /></div>
         </div>
       )}
       {active === 'plan' && <MealPlanner profile={profile} showToast={showToast} onMealLogged={changed} />}
       {active === 'suplementos' && <SupplementTracker profile={profile} showToast={showToast} />}
-      <p className="ap-sub mt-8">{t('mc_ng_safety_banner')}</p>
+      <footer className="nu-foot">
+        <p>{t('ap_nu_safety_short')}</p>
+        <button type="button" onClick={() => setGuide(true)}><i aria-hidden className="ri-book-open-line" />{t('ap_nu_guide_link')}</button>
+      </footer>
 
       <BottomSheet open={guide} onClose={() => setGuide(false)} title={t('mc_ng_tab_guide')}><NutritionGuide isHobby={isHobby} /></BottomSheet>
     </>

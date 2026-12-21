@@ -4,15 +4,21 @@
 .ag-bar { display: block; height: 6px; margin-bottom: 8px; border-radius: 3px; background: var(--raised); overflow: hidden; }
 .ag-bar i { display: block; height: 100%; border-radius: inherit; background: var(--text); }
 
-.ag-item { display: flex; align-items: center; padding-left: 6px; }
+.ag-item { display: flex; align-items: center; padding-right: 6px; }
 .ag-item + .ag-item { box-shadow: inset 0 1px 0 var(--line); }
-.ag-item > i { flex: none; width: 48px; text-align: center; font-size: 21px; color: var(--body); }
-.ag-tick { flex: none; width: 48px; height: 56px; display: grid; place-items: center; font-size: 24px; color: var(--muted); cursor: pointer; }
-.ag-tick[aria-pressed='true'] { color: var(--ok); }
-.ag-item-open { flex: 1; min-width: 0; min-height: 60px; display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 2px; text-align: left; cursor: pointer; }
-.ag-item-open > i { font-size: 20px; color: var(--muted); }
+.ag-item-open { flex: 1; min-width: 0; min-height: 62px; display: flex; align-items: center; gap: 12px; padding: 10px 4px 10px 12px; text-align: left; cursor: pointer; }
 .ag-item-open small:empty { display: none; }
+.ag-ico { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; background: var(--raised); color: var(--text); font-size: 19px; }
+.ag-item[data-done] .ag-ico { color: var(--muted); }
 .ag-item[data-done] .ap-item-text > span { color: var(--muted); }
+.ag-tick { flex: none; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+.ag-tick i { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-2); color: transparent; font-size: 17px; transition: background-color 0.15s, color 0.15s; }
+.ag-tick[aria-pressed='true'] i, .ag-tick[data-static] i { background: var(--ok); box-shadow: none; color: var(--ink); }
+.ag-tick[data-static] { cursor: default; }
+.ag-add { width: 100%; min-height: 50px; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--r-card); border: 1px dashed var(--line-2); color: var(--body); font: 600 15px/1 var(--font-ui); cursor: pointer; }
+.ag-add i { font-size: 19px; }
+.ag-add:active { background: var(--raised); }
+@media (hover: hover) { .ag-add:hover { color: var(--text); border-color: var(--muted); } }
 
 .ag-day { width: 100%; text-align: left; align-items: center; cursor: pointer; }
 .ag-day > i { align-self: center; margin-right: 6px; font-size: 20px; color: var(--muted); }

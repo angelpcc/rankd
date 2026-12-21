@@ -197,12 +197,20 @@ export default function StrengthSessionForm({
   }, [open, date, hasOther, initialSession, slotsByDate]);
 
   // ── La última vez ── solo se compara con la misma máquina, y sin las bajadas.
-  const loadPerf = useCallback(async (id: string, name: string, machine?: string) => {
+  const loadPerf = useCallback(async (id: string, name: string, machine?: string, guess = false) => {
     const q = (cols: string) => supabase.from('strength_sets').select(cols)
       .eq('fighter_profile_id', fighterProfileId).eq('exercise', name.trim().toLowerCase().replace(/\s+/g, ' ')).order('session_date', { ascending: false }).limit(200);
     let res = await q('session_date, reps, reps_max, weight_kg, notes, machine_label, drop_step');
     if (isMissingColumn(res.error)) res = await q('session_date, reps, reps_max, weight_kg, notes');
-    const rows = ((res.data || []) as unknown as PerfRow[]).filter((r) => norm(r.machine_label) === norm(machine) && (!r.drop_step || r.drop_step === 1));
+    const all = (res.data || []) as unknown as PerfRow[];
+    // En máquina y polea, si no dices cuál, se entiende que la de la última vez.
+    let m = machine;
+    const eqp = equipmentOf(name);
+    if (guess && !norm(m) && (eqp === 'machine' || eqp === 'cable')) {
+      m = all.find((r) => (r.machine_label || '').trim())?.machine_label?.trim();
+      if (m) setBlocks((prev) => prev.map((b) => ({ ...b, exercises: b.exercises.map((x) => (x.id === id && !x.machine ? { ...x, machine: m } : x)) })));
+    }
+    const rows = all.filter((r) => norm(r.machine_label) === norm(m) && (!r.drop_step || r.drop_step === 1));
     const p = buildLastPerformance(rows);
     const tracking = trackingModeOf(name);
     setPerf((prev) => {
@@ -213,6 +221,9 @@ export default function StrengthSessionForm({
   }, [fighterProfileId]);
 
   const asked = useRef(new Set<string>());
+  // La máquina de cada ejercicio, para la primera lectura de "la última vez".
+  const machineOf = useRef<Record<string, string | undefined>>({});
+  useEffect(() => { machineOf.current = Object.fromEntries(exercises.map((e) => [e.id, e.machine])); });
   const wanted = step === 3 && open ? exercises.map((e) => `${e.id}|${e.label}`).join('\n') : '';
   useEffect(() => {
     if (!wanted) return;
@@ -220,7 +231,7 @@ export default function StrengthSessionForm({
       if (asked.current.has(x)) return;
       asked.current.add(x);
       const [id, label] = x.split('|');
-      void loadPerf(id, label);
+      void loadPerf(id, label, machineOf.current[id], true);
     });
   }, [wanted, loadPerf]);
 
@@ -338,6 +349,14 @@ export default function StrengthSessionForm({
             {p.suggestion.nextWeight !== null && <button type="button" className="ap-chip" onClick={() => applyLast(e.id, true)}>{t('ap_str_up_to', { n: fmtDecimal(desdeKg(p.suggestion.nextWeight, unit), 2), u: unit })}</button>}
           </div>
         )}
+        {/* En polea y máquina el número depende del aparato: se dice cuál, a la vista. */}
+        {(eq === 'cable' || eq === 'machine') && (
+          <label className="st-machine">
+            <i aria-hidden className="ri-map-pin-2-line" />
+            <input className="ap-input" value={e.machine || ''} maxLength={40} placeholder={t('ap_str_machine_ph')} aria-label={t('mc_str_machine_label')}
+              onChange={(ev) => patchEx(e.id, (y) => ({ ...y, machine: ev.target.value }))} onBlur={() => loadPerf(e.id, e.label, e.machine)} />
+          </label>
+        )}
         <div className="st-sets">
           <span /><small>{repsLabel(tm)}</small><small>{kgLabel(e.label)}</small><span />
           {e.sets.map((s, i) => [
@@ -362,11 +381,6 @@ export default function StrengthSessionForm({
           <summary>{t('ap_str_more')}</summary>
           <div className="space-y-3 pb-2">
             <input className="ap-input" style={{ background: 'var(--panel)' }} value={e.note || ''} maxLength={200} placeholder={t('mc_str_note_ph')} aria-label={t('mc_str_note_label')} onChange={(ev) => patchEx(e.id, (y) => ({ ...y, note: ev.target.value }))} />
-            {/* En polea y máquina el número depende del aparato: se anota cuál. */}
-            {(eq === 'cable' || eq === 'machine') && (
-              <input className="ap-input" style={{ background: 'var(--panel)' }} value={e.machine || ''} maxLength={40} placeholder={t('mc_str_machine_ph')} aria-label={t('mc_str_machine_label')}
-                onChange={(ev) => patchEx(e.id, (y) => ({ ...y, machine: ev.target.value }))} onBlur={() => loadPerf(e.id, e.label, e.machine)} />
-            )}
             <div>
               {hasTechnique(e.label) && <button type="button" className="st-opt" onClick={() => setTech(tech === e.id ? null : e.id)}><i aria-hidden className="ri-information-line" />{t('mc_mob_how')}</button>}
               {tech === e.id && <ExerciseTechniqueCard name={e.label} />}

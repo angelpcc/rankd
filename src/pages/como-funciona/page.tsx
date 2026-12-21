@@ -7,7 +7,7 @@ import RolePaths, { type Role } from '@/components/app/RolePaths';
 import { BlockHead, Item, ScreenHead } from '@/components/app/ui';
 
 // Se puede enlazar a un tipo de cuenta: /como-funciona?role=promoter
-const FROM: Record<string, Role> = { fighter: 'fighter', gym: 'gym', coach: 'gym', org: 'promoter', promoter: 'promoter', brand: 'brand' };
+const FROM: Record<string, Role> = { fighter: 'fighter', hobby: 'hobby', fan: 'hobby', gym: 'gym', coach: 'gym', org: 'promoter', promoter: 'promoter', brand: 'brand' };
 
 export default function ComoFuncionaPage() {
   const { t } = useTranslation();
