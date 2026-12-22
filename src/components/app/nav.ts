@@ -14,16 +14,15 @@ export interface NavItem {
   to?: string;
 }
 
-/** Lo que se mide: los apartados de Progreso. El Ring, solo si compites. */
-export const TRACK = ['peso', 'fuerza', 'actividad', 'nutricion', 'ring'] as const;
+/** Lo que se mide: los apartados de Progreso. Caben los cuatro sin deslizar. */
+export const TRACK = ['peso', 'fuerza', 'actividad', 'nutricion'] as const;
 export type TrackId = (typeof TRACK)[number];
 const LAST_TRACK = 'rk_progreso';
 
-export function lastTrack(isHobby: boolean): TrackId {
+export function lastTrack(): TrackId {
   let v: string | null = null;
   try { v = localStorage.getItem(LAST_TRACK); } catch { /* sin almacenamiento */ }
-  const ok = (TRACK as readonly string[]).includes(v || '') && !(isHobby && v === 'ring');
-  return ok ? (v as TrackId) : 'peso';
+  return (TRACK as readonly string[]).includes(v || '') ? (v as TrackId) : 'peso';
 }
 export function rememberTrack(id: TrackId) {
   try { localStorage.setItem(LAST_TRACK, id); } catch { /* sin almacenamiento */ }
@@ -45,6 +44,8 @@ export function panelOf(p: Pick<Profile, 'user_type'>): string {
 export function panelTab(p: Pick<Profile, 'user_type'>, tab: string): string {
   return `${panelOf(p)}?tab=${tab}`;
 }
+/** El Ring de quien compite: combates, sparring y libreta. Vive con su récord, en el Perfil. */
+export const ringPath = (ver: 'combates' | 'sparring' | 'notas' = 'combates', nuevo = false) => `/dashboard/fighter?tab=ring&ver=${ver}${nuevo ? '&nuevo=1' : ''}`;
 /** El primer sitio de la barra: a donde lleva el logo. */
 export function homeOf(p: Pick<Profile, 'user_type'>): string {
   return p.user_type === 'fighter' ? '/mi-esquina' : panelOf(p);
@@ -53,12 +54,11 @@ export function homeOf(p: Pick<Profile, 'user_type'>): string {
 export function navFor(p: Profile): NavItem[] {
   const me = it('perfil', 'ap_nav_profile', 'user', panelTab(p, 'perfil'));
   if (p.user_type === 'fighter') {
-    const hobby = p.athlete_mode === 'hobby';
     return [
       it('hoy', 'ap_nav_today', 'boxing', '/mi-esquina'),
       it('agenda', 'ap_nav_agenda', 'calendar', '/mi-esquina?s=agenda'),
       { id: 'registrar', labelKey: 'ap_nav_log', icon: 'ri-add-line', iconOn: 'ri-add-line' },
-      it('progreso', 'ap_nav_progress', 'bar-chart-2', `/mi-esquina?s=${lastTrack(hobby)}`),
+      it('progreso', 'ap_nav_progress', 'bar-chart-2', `/mi-esquina?s=${lastTrack()}`),
       me,
     ];
   }
