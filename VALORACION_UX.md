@@ -178,8 +178,8 @@ En septiembre me pediste no meter secciones en un menú "Más", porque obligaba 
 - **Temporizador**: pantalla nueva en marcha (anillo que se vacía, color de la fase en toda la pantalla, el borde late en los últimos 10 segundos). Sonidos nuevos: campana de ring de verdad al empezar, "clac-clac-clac" de madera a los 10 segundos y tres campanadas al acabar el asalto. Botones para probar cada uno.
 - **Muñeco animado** (dibujo propio, sin descargar nada):
   - Cuentas de aficionado, temporizador "Con voz": al tocar una combinación, un muñeco la hace golpe a golpe, con cámara lenta, cómo se hace cada golpe y el botón **Añadir**.
-  - Biblioteca: primero los grupos musculares, cada uno con su muñeco. Dentro, una lista corta. Al abrir un ejercicio, el muñeco lo hace. Hay 26 movimientos que cubren 113 de los 205 ejercicios. Los demás se quedan con el texto: mejor eso que un dibujo equivocado.
-  - Movilidad y estiramientos: 18 de 46 con muñeco. Cuello, muñecas y tobillos no, porque el muñeco no tiene esas articulaciones.
+  - Biblioteca: primero los grupos musculares, cada uno con su muñeco. Dentro, una lista corta. Al abrir un ejercicio, el muñeco lo hace. Los 205 ejercicios tienen dibujo (ver 4 quinquies).
+  - Movilidad y estiramientos: los 46 con muñeco (ver 4 quinquies).
 - **Cómo funciona**: nueva opción "Aficionado", que empieza por Mi Esquina.
 - **Actividad**: cada deporte ya tenía sus datos propios. Hyrox: sus 8 estaciones. CrossFit, funcional y calistenia: el formato del WOD (AMRAP, For Time, EMOM, Tabata). Cuerda: saltos, dobles y series.
 
@@ -194,6 +194,16 @@ En septiembre me pediste no meter secciones en un menú "Más", porque obligaba 
 - **Noticias**: los dos medios en español habían cerrado su dirección y no salía ninguno. Ahora hay tres (Espabox, Mundo Deportivo y Sport). Fuera el críquet, el hockey y el wrestling que se colaban.
 - **Bienvenida del aficionado**: su correo habla de Mi Esquina. Recibía el del competidor.
 - **Temporizador en marcha**: botón para saltar el descanso, y el sonido vuelve solo tras una llamada.
+
+## 4 quinquies. Muñecos completos (22 de diciembre)
+
+- **Los 205 ejercicios y los 46 movimientos de movilidad** tienen su dibujo animado, hecho por nosotros (sin fotos ni vídeos de nadie). Son 196 dibujos de ejercicios: solo comparten dibujo los que se hacen igual, como la dominada normal y la lastrada.
+- El muñeco ahora mueve cuello, columna, muñecas y tobillos, y sale el material: barra, mancuernas, poleas, máquinas, bancos, trineo, neumático, balón, cuerdas y bandas.
+- Se han rehecho los que no eran fieles: "Colgarse de la barra" hacía dominadas y "Paseo maleta" llevaba dos pesas.
+- **Guardia**: diestra y zurda salían cambiadas en Combinaciones. Corregido.
+- La biblioteca y la movilidad se descargan al entrar en ellas: Mi Esquina abre con la mitad de peso (de 176 a 90 KB).
+- Si se añade un ejercicio sin dibujo, un test avisa (`tests/figures.test.mjs`). Los nombres se enlazan en `src/components/app/figure/exercises.ts`.
+- Sin comprobar: la técnica está dibujada siguiendo las fichas de la app; no la ha revisado un entrenador.
 
 ## 5. Siguientes pasos (huecos, sin construir)
 
