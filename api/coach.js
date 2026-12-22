@@ -2255,7 +2255,7 @@ export default async function handler(req, res) {
   }
 
   if (!apiKey) {
-    return res.status(503).json({ error: 'not_configured', message: 'La IA aún no está configurada en el servidor.' });
+    return res.status(503).json({ error: 'not_configured', message: 'El Asesor aún no está configurado en el servidor.' });
   }
 
   const {
