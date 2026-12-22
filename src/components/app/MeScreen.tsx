@@ -8,6 +8,8 @@ import { initialsOf } from '@/lib/initials';
 import BottomSheet from '@/components/base/BottomSheet';
 import SupportModal from '@/components/feature/SupportModal';
 import SettingsModal from '@/pages/mi-esquina/components/SettingsModal';
+import { BrandsStrip, NewsStrip } from './Discover';
+import { PhotoTile } from './Tiles';
 import { showToast } from './toast';
 import { BlockHead, Item } from './ui';
 
@@ -29,14 +31,15 @@ export function MeHeader({ name, avatar, line, onEdit, editLabel }: {
 }
 
 /**
- * Lo común del Perfil de todas las cuentas: el resto de Rankd, los ajustes y
- * salir. Cada cuenta pone encima sus propias filas.
+ * Lo común del Perfil de todas las cuentas: marcas, noticias y directorios a la
+ * vista, y los ajustes recogidos en una sola hoja. Cada cuenta pone encima lo
+ * suyo (children) y, tras las marcas, sus accesos (own).
  */
-export default function MeScreen({ profile, children }: { profile: Profile; children?: ReactNode }) {
+export default function MeScreen({ profile, children, own }: { profile: Profile; children?: ReactNode; own?: ReactNode }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { signOut } = useAuth();
-  const [sheet, setSheet] = useState<'lang' | 'help' | 'alerts' | null>(null);
+  const [sheet, setSheet] = useState<'settings' | 'lang' | 'help' | 'alerts' | null>(null);
   const isFighter = profile.user_type === 'fighter';
   const lang = i18n.language?.startsWith('en') ? 'en' : 'es';
 
@@ -54,31 +57,37 @@ export default function MeScreen({ profile, children }: { profile: Profile; chil
     <>
       {children}
 
-      <BlockHead title={t('ap_discover')} />
-      <div className="ap-list">
-        <Item icon="ri-newspaper-line" label={t('nav_news')} onClick={() => navigate('/noticias')} />
-        {profile.user_type === 'fighter' && <Item icon="ri-group-line" label={t('ap_nav_fighters')} onClick={() => navigate('/fighters')} />}
-        <Item icon="ri-calendar-event-line" label={t('ap_nav_events')} onClick={() => navigate('/eventos')} />
-        {profile.user_type !== 'brand' && <Item icon="ri-store-2-line" label={t('ap_brands')} onClick={() => navigate('/brands')} />}
-      </div>
+      {profile.user_type !== 'brand' && <BrandsStrip />}
+      {own}
+      <NewsStrip />
 
-      <BlockHead title={t('ap_settings')} />
-      <div className="ap-list">
-        {isFighter && <Item icon="ri-notification-3-line" label={t('ap_alerts')} onClick={() => setSheet('alerts')} />}
-        {isFighter && (
-          <Item icon="ri-file-chart-line" label={t('ap_report')} hint={t('ap_report_hint')}
-            onClick={() => window.open('/mi-esquina/informe/imprimir', '_blank', 'noopener')} />
-        )}
-        <Item icon="ri-global-line" label={t('ap_language')} value={lang === 'es' ? 'Español' : 'English'} onClick={() => setSheet('lang')} />
-        <Item icon="ri-question-line" label={t('ap_help')} onClick={() => setSheet('help')} />
-        {isFighter && <Item icon="ri-compass-3-line" label={t('mc_nav_advisor')} value={t('ap_soon')} disabled />}
+      <BlockHead title={t('ap_discover')} />
+      <div className={isFighter ? 'ti-two' : 'grid'}>
+        {isFighter && <PhotoTile image="guantes" label={t('ap_nav_fighters')} onClick={() => navigate('/fighters')} />}
+        <PhotoTile image="evento" label={t('ap_nav_events')} onClick={() => navigate('/eventos')} />
       </div>
 
       <div className="ap-list" style={{ marginTop: 28 }}>
-        <Item icon="ri-logout-box-r-line" label={t('nav_sign_out')} onClick={leave} />
+        <Item icon="ri-settings-3-line" label={t('ap_settings')} hint={t(isFighter ? 'ap_settings_hint' : 'ap_settings_hint_org')} onClick={() => setSheet('settings')} />
       </div>
 
-      <BottomSheet open={sheet === 'lang'} onClose={() => setSheet(null)} title={t('ap_language')}>
+      <BottomSheet open={sheet === 'settings'} onClose={() => setSheet(null)} title={t('ap_settings')}>
+        <div className="ap-list ap-list--raised">
+          {isFighter && <Item icon="ri-notification-3-line" label={t('ap_alerts')} onClick={() => setSheet('alerts')} />}
+          {isFighter && (
+            <Item icon="ri-file-chart-line" label={t('ap_report')} hint={t('ap_report_hint')}
+              onClick={() => window.open('/mi-esquina/informe/imprimir', '_blank', 'noopener')} />
+          )}
+          <Item icon="ri-global-line" label={t('ap_language')} value={lang === 'es' ? 'Español' : 'English'} onClick={() => setSheet('lang')} />
+          <Item icon="ri-question-line" label={t('ap_help')} onClick={() => setSheet('help')} />
+          {isFighter && <Item icon="ri-compass-3-line" label={t('mc_nav_advisor')} value={t('ap_soon')} disabled />}
+        </div>
+        <div className="ap-list ap-list--raised">
+          <Item icon="ri-logout-box-r-line" label={t('nav_sign_out')} onClick={leave} />
+        </div>
+      </BottomSheet>
+
+      <BottomSheet open={sheet === 'lang'} onClose={() => setSheet(null)} onBack={() => setSheet('settings')} title={t('ap_language')}>
         <div className="ap-chips" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
           <button type="button" aria-pressed={lang === 'es'} onClick={() => setLang('es')}>Español</button>
           <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</button>

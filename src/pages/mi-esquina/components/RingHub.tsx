@@ -11,22 +11,24 @@ interface Props {
   showToast: (msg: string, type?: 'success' | 'error') => void;
   tab?: string;
   onTab: (id: string) => void;
+  /** Llega desde Registrar: abre ya la hoja para apuntar un sparring. */
+  startNew?: boolean;
 }
 
 /**
- * Ring (solo quien compite): sparring, combates y libreta técnica. Los
- * documentos de competición están en Perfil.
+ * Ring (solo quien compite): combates, sparring y libreta técnica. Se abre
+ * tocando el récord del Perfil.
  */
-export default function RingHub({ profile, showToast, tab = 'sparring', onTab }: Props) {
+export default function RingHub({ profile, showToast, tab = 'combates', onTab, startNew }: Props) {
   const { t } = useTranslation();
   return (
     <>
       <Tabs value={tab} onChange={onTab} items={[
-        { id: 'sparring', label: t('mc_rg_sparring') },
         { id: 'combates', label: t('mc_rg_fights') },
+        { id: 'sparring', label: t('mc_rg_sparring') },
         { id: 'notas', label: t('mc_rg_notes') },
       ]} />
-      {tab === 'sparring' && <SparringLog profile={profile} showToast={showToast} />}
+      {tab === 'sparring' && <SparringLog profile={profile} showToast={showToast} startNew={startNew} />}
       {tab === 'combates' && <FightAnalysis profile={profile} showToast={showToast} />}
       {tab === 'notas' && <TechniqueNotes profile={profile} showToast={showToast} />}
     </>

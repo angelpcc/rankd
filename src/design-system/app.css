@@ -125,6 +125,8 @@ body.ap-has-bar { padding-bottom: calc(var(--bar-h) + var(--safe-bottom)); }
 /* ── Cifras ── */
 .ap-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; background: var(--panel); border-radius: var(--r-card); }
 .ap-fig { min-width: 0; padding: 14px 8px 13px 16px; text-align: left; }
+/* Las cifras, a la misma altura aunque un texto ocupe dos líneas. */
+button.ap-fig { display: flex; flex-direction: column; justify-content: flex-start; }
 .ap-fig + .ap-fig { border-left: 1px solid var(--line); }
 .ap-fig strong { display: block; font: 400 32px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--text); }
 .ap-fig strong small { font: 500 14px/1 var(--font-ui); color: var(--muted); margin-left: 3px; }

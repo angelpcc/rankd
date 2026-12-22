@@ -68,7 +68,6 @@ export default {
   ap_fig_kcal_of: 'de {{n}} kcal',
   ap_fig_week_one: 'Entreno esta semana',
   ap_fig_week_other: 'Entrenos esta semana',
-  ap_timer: 'Temporizador de asaltos',
 
   // Mi Esquina sin sesión
   ap_out_text: 'Tu campamento en un solo sitio: peso, entrenos, agenda y comida.',
@@ -897,4 +896,16 @@ export default {
   ap_cb_t_c_1: 'Dobla el brazo del todo, con la mano cerca del pecho.',
   ap_cb_t_c_2: 'Gira el tronco: el codo corta en horizontal.',
   ap_cb_t_c_3: 'Es de cerca: la otra mano tapa la cara.',
+  ap_dv_all: 'Ver todo',
+  ap_dv_no_offers: 'Publica lo que buscas',
+  ap_dv_no_offers_hint: 'Ahora mismo no hay ofertas abiertas',
+  ap_dv_brands: 'Marcas del mundo del combate',
+  ap_dv_news: 'Lo último en boxeo y MMA',
+  ap_settings_hint: 'Avisos, idioma, informe, ayuda y salir',
+  ap_settings_hint_org: 'Idioma, ayuda y salir',
+  ap_ring_open: 'Combates, sparring y técnica',
+  ap_ho2_timer: 'Temporizador',
+  ap_ho2_timer_hint: 'Asaltos y campana',
+  ap_ho2_combos_hint: 'Aprende y monta la tuya',
+  ap_ho2_sparring_hint: 'Apunta el de hoy',
 };
