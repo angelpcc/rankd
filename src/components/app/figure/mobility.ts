@@ -63,9 +63,9 @@ const tricepsStretch: ExAnim = {
   moves: still('triceps-stretch', { lh: [0.08, -0.02, -0.12] }, { lh: [0.04, 0.02, -0.12] }),
 };
 const childsPose: ExAnim = {
-  base: at({ drop: 0.62, root: [0, 0, -0.3], lean: [72, 0], lh: [-0.18, 0.06, 0.62], rh: [0.18, 0.06, 0.62], le: [0, -1, 0], re: [0, -1, 0], lf: [-0.1, 0.07, -0.7], rf: [0.1, 0.07, -0.7], lk: [0, -1, 1], rk: [0, -1, 1], feet: [0, 0] }),
+  base: at({ drop: 0.68, root: [0, 0, -0.56], lean: [84, 0], lh: [-0.18, 0.05, 0.42], rh: [0.18, 0.05, 0.42], le: [-0.4, 0.3, 0], re: [0.4, 0.3, 0], lf: [-0.1, 0.07, -0.6], rf: [0.1, 0.07, -0.6], lk: [0, 0, 1], rk: [0, 0, 1], feet: [0, 0] }),
   camera: SIDE, view: VIEW_LOW, rest: 0,
-  moves: still('childs-pose', { lean: [76, 0], drop: 0.64 }, { lean: [72, 0], drop: 0.62 }),
+  moves: still('childs-pose', { lean: [89, 0], drop: 0.69 }, { lean: [84, 0], drop: 0.68 }),
 };
 const butterfly: ExAnim = {
   base: at({ drop: 0.82, lean: [12, 0], hands: 'world', lh: [-0.05, 0.1, 0.34], rh: [0.05, 0.1, 0.34], le: [-1, 0, 0], re: [1, 0, 0], lf: [-0.04, 0.07, 0.34], rf: [0.04, 0.07, 0.34], lk: [-1, 0.25, 0.2], rk: [1, 0.25, 0.2], feet: [70, 70] }),

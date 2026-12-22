@@ -154,8 +154,10 @@ export interface Move {
   dur: number;
   /** Segundos quieto en la última postura. */
   hold?: number;
-  /** Qué extremo deja estela: la mano o el pie que golpea. */
-  mark?: 'lh' | 'rh' | 'lf' | 'rf';
+  /** Qué parte hace el recorrido: el puño, el pie o la rodilla que golpea, o la cabeza al esquivar. */
+  mark?: 'lh' | 'rh' | 'lf' | 'rf' | 'le' | 'rk' | 'head';
+  /** Defensa: dibuja un escudo delante de los guantes. */
+  shield?: boolean;
 }
 
 export interface Step { from: Pose; to: Pose; t0: number; t1: number; move: number }

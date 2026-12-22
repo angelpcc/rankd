@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { poseAt, project, solve, timeline, toeOf, waistOf, type Camera, type Joints, type Move, type Pose, type V3 } from './rig';
+import { poseAt, project, rotY, solve, timeline, toeOf, waistOf, type Camera, type Joints, type Move, type Pose, type V3 } from './rig';
+import { between, chain, EDGE, hull, type Blob } from './draw';
 import type { Prop, Scene } from './exercises';
 import './figure.css';
 
@@ -23,15 +24,26 @@ interface Props {
   scene?: Scene;
   /** Segundos quieto antes de repetir. */
   rest?: number;
+  /** Con guantes y botas, para los golpes. */
+  boxing?: boolean;
+  /** Guardia zurda: el mismo dibujo en el espejo. */
+  mirror?: boolean;
+  /** Dibuja el recorrido del golpe, con su flecha. */
+  path?: boolean;
 }
 
 const CAM: Camera = { yaw: -55, pitch: 9 };
 const TRAIL = 9;
 
-type Seg = { a: V3; b: V3; w: number; z: number; kind: 'limb' | 'short' };
+const tone = (k: number, far: number[], near: number[]) => `rgb(${far.map((f, i) => Math.round(f + (near[i] - f) * k)).join(',')})`;
+
+/** Una pieza con su filo oscuro. */
+function Part({ d, fill }: { d: string; fill: string }) {
+  return <><path d={d} className="fig-edge" strokeWidth={EDGE} /><path d={d} fill={fill} /></>;
+}
 
 /** Un muñeco que repite una secuencia de movimientos en bucle. */
-export default function Figure({ base, moves, camera = CAM, speed = 1, playing = true, onMove, view = [-1.08, -1.98, 1.9, 2.08], label, at, prop, scene, rest = 1 }: Props) {
+export default function Figure({ base, moves, camera = CAM, speed = 1, playing = true, onMove, view = [-1.08, -1.98, 1.9, 2.08], label, at, prop, scene, rest = 1, boxing = false, mirror = false, path = false }: Props) {
   const plan = useMemo(() => timeline(base, moves, speed, rest), [base, moves, speed, rest]);
   const [time, setTime] = useState(0);
   const clock = useRef({ last: 0, t: 0 });
@@ -62,57 +74,124 @@ export default function Figure({ base, moves, camera = CAM, speed = 1, playing =
     if (move !== lastMove.current) { lastMove.current = move; onMove?.(move); }
   }, [move, onMove]);
 
-  const j: Joints = solve(pose);
+  // El recorrido entero de cada golpe: de la guardia (o del golpe anterior) al impacto.
+  const paths = useMemo(() => (path ? moves.map((m, i) => {
+    const mark = m.mark;
+    if (!mark) return null;
+    const own = plan.steps.filter((s) => s.move === i);
+    const t0 = own[0].t0, t1 = own[m.keys.length - 1].t1;
+    return Array.from({ length: 25 }, (_, k) => project(solve(poseAt(plan.steps, plan.total, t0 + ((t1 - t0) * k) / 24 - 1e-4).pose)[mark], camera));
+  }) : []), [path, moves, plan, camera]);
+
+  // En guardia respira: sin esto parece una foto entre golpe y golpe.
+  const j: Joints = solve(boxing && at === undefined ? { ...pose, drop: pose.drop + 0.009 * (1 - Math.cos((now * 7) / speed)) } : pose);
   const P = (v: V3) => project(v, camera);
   const pj = Object.fromEntries(Object.entries(j).map(([k, v]) => [k, P(v)])) as Record<keyof Joints, V3>;
 
-  // La estela del puño o el pie que golpea.
+  // La estela del puño o el pie que golpea: dónde estaba hace unos instantes.
   const mark = move >= 0 ? moves[move]?.mark : undefined;
-  // Se calcula hacia atrás en el tiempo: dónde estaba hace unos instantes.
-  const tr = { pts: [] as V3[] };
+  const trail: V3[] = [];
   if (mark) {
     for (let i = TRAIL; i >= 1; i--) {
       const back = poseAt(plan.steps, plan.total, Math.max(0, now - i * 0.018 * speed));
-      if (back.move === move) tr.pts.push(P(solve(back.pose)[mark]));
+      if (back.move === move) trail.push(P(solve(back.pose)[mark]));
     }
-    tr.pts.push(pj[mark]);
+    trail.push(pj[mark]);
   }
 
+  // Lo que está más lejos, más apagado. Cada brazo o pierna, de un solo tono.
   const zc = pj.pelvis[2];
-  const shade = (z: number) => Math.max(0, Math.min(1, 0.5 + (z - zc) * 2.4));
-  const grey = (z: number) => { const k = shade(z); return `rgb(${Math.round(96 + k * 140)},${Math.round(96 + k * 140)},${Math.round(104 + k * 138)})`; };
-  const glove = (z: number) => { const k = shade(z); return `rgb(${Math.round(150 + k * 105)},${Math.round(14 + k * 40)},${Math.round(8 + k * 32)})`; };
+  const near = (...ps: V3[]) => Math.max(0, Math.min(1, 0.5 + (ps.reduce((a, p) => a + p[2], 0) / ps.length - zc) * 2.6));
+  const skin = (k: number) => tone(k, [122, 122, 131], [240, 239, 234]);
+  const cloth = (k: number) => tone(k, [44, 44, 52], [74, 74, 86]);
+  const glove = (k: number) => tone(k, [138, 8, 4], [236, 22, 12]);
 
+  type Layer = { z: number; el: ReactElement };
+  const items: Layer[] = [];
+  const put = (key: string, z: number, blobs: Blob[], fill: string) => items.push({ z, el: <Part key={key} d={chain(blobs)} fill={fill} /> });
+  const mean = (a: V3, b: V3) => (a[2] + b[2]) / 2;
+
+  // Piernas: muslo, pierna con su gemelo, bota (o pie) y la pernera del pantalón.
+  (['l', 'r'] as const).forEach((s, i) => {
+    const hip = pj[`${s}hip`], knee = pj[`${s}k`], foot = pj[`${s}f`];
+    const toe = P(toeOf(j[`${s}f`], j[`${s}k`], i === 0 ? -(pose.feet?.[0] ?? 0) : pose.feet?.[1] ?? 0));
+    const k = near(hip, knee, foot), c = skin(k), zt = mean(hip, knee), zs = mean(knee, foot);
+    put(`th${s}`, zt, [[hip, 0.086], [between(hip, knee, 0.45), 0.079], [knee, 0.056]], c);
+    put(`sh${s}`, zs, [[knee, 0.056], [between(knee, foot, 0.32), 0.058], [foot, 0.034]], c);
+    items.push({ z: Math.max(zt, zs) + 0.001, el: <path key={`kn${s}`} d={hull([knee, 0.057], [between(knee, hip, 0.12), 0.057])} fill={c} /> });
+    put(`ft${s}`, zs + 0.012, boxing ? [[between(knee, foot, 0.62), 0.05], [foot, 0.043], [toe, 0.037]] : [[foot, 0.038], [toe, 0.033]], boxing ? cloth(k) : c);
+    put(`st${s}`, zt + 0.006, [[hip, 0.097], [between(hip, knee, 0.56), 0.099]], cloth(k));
+  });
+
+  // Tronco: pecho, cintura, pantalón con su goma, y el cuello.
   const [lw, rw] = waistOf(j).map(P);
-  const segs: Seg[] = [
-    { a: pj.lhip, b: pj.lk, w: 0.11, z: 0, kind: 'limb' }, { a: pj.lk, b: pj.lf, w: 0.092, z: 0, kind: 'limb' },
-    { a: pj.rhip, b: pj.rk, w: 0.11, z: 0, kind: 'limb' }, { a: pj.rk, b: pj.rf, w: 0.092, z: 0, kind: 'limb' },
-    { a: pj.lf, b: P(toeOf(j.lf, j.lk, -(pose.feet?.[0] ?? 0))), w: 0.07, z: 0, kind: 'short' }, { a: pj.rf, b: P(toeOf(j.rf, j.rk, pose.feet?.[1] ?? 0)), w: 0.07, z: 0, kind: 'short' },
-    { a: pj.ls, b: pj.le, w: 0.085, z: 0, kind: 'limb' }, { a: pj.le, b: pj.lh, w: 0.074, z: 0, kind: 'limb' },
-    { a: pj.rs, b: pj.re, w: 0.085, z: 0, kind: 'limb' }, { a: pj.re, b: pj.rh, w: 0.074, z: 0, kind: 'limb' },
-  ].map((s) => ({ ...s, z: (s.a[2] + s.b[2]) / 2 }) as Seg);
-
-  type Item = { z: number; el: ReactElement };
-  const items: Item[] = segs.map((s, i) => ({
-    z: s.z,
-    el: <line key={`s${i}`} x1={s.a[0]} y1={s.a[1]} x2={s.b[0]} y2={s.b[1]} stroke={grey(s.z)} strokeWidth={s.w} strokeLinecap="round" />,
-  }));
   const torsoZ = (pj.ls[2] + pj.rs[2] + pj.lhip[2] + pj.rhip[2]) / 4;
+  const kt = Math.min(1, near(pj.neck, pj.pelvis) + 0.06), chest = skin(kt);
+  const pts = (...ps: V3[]) => ps.map((p) => `${p[0].toFixed(3)},${p[1].toFixed(3)}`).join(' ');
+  const inL = between(pj.ls, pj.neck, 0.12), inR = between(pj.rs, pj.neck, 0.12);
+  const body = pts(inL, inR, between(pj.rs, rw, 0.5), rw, lw, between(pj.ls, lw, 0.5));
+  const belt = [between(pj.lhip, lw, 0.62), between(pj.rhip, rw, 0.62)];
+  const seat = pts(belt[0], belt[1], pj.rhip, pj.lhip);
+  const neckD = chain([[between(pj.ls, pj.neck, 0.45), 0.05], [between(pj.neck, pj.head, 0.1), 0.05], [between(pj.rs, pj.neck, 0.45), 0.05]]) + hull([pj.neck, 0.052], [pj.head, 0.045]);
   items.push({
     z: torsoZ,
     el: (
-      <g key="torso">
-        <polygon points={[pj.ls, pj.rs, rw, pj.rhip, pj.lhip, lw].map((p) => `${p[0]},${p[1]}`).join(' ')} fill={grey(torsoZ + 0.02)} stroke={grey(torsoZ + 0.02)} strokeWidth={0.1} strokeLinejoin="round" />
-        <line x1={pj.neck[0]} y1={pj.neck[1]} x2={pj.pelvis[0]} y2={pj.pelvis[1]} stroke={grey(torsoZ + 0.02)} strokeWidth={0.17} strokeLinecap="round" />
-        <line x1={pj.lhip[0]} y1={pj.lhip[1]} x2={pj.rhip[0]} y2={pj.rhip[1]} stroke="#7d0b07" strokeWidth={0.14} strokeLinecap="round" />
-        <line x1={pj.neck[0]} y1={pj.neck[1]} x2={pj.head[0]} y2={pj.head[1]} stroke={grey(torsoZ + 0.02)} strokeWidth={0.07} strokeLinecap="round" />
+      <g key="torso" strokeLinejoin="round" strokeLinecap="round">
+        <path d={neckD} className="fig-edge" strokeWidth={0.026} />
+        <polygon points={body} className="fig-edge" strokeWidth={0.136} />
+        <polygon points={seat} className="fig-edge" strokeWidth={0.176} />
+        <path d={neckD} fill={chest} />
+        <polygon points={body} fill={chest} stroke={chest} strokeWidth={0.11} />
+        <polygon points={seat} fill={cloth(kt)} stroke={cloth(kt)} strokeWidth={0.15} />
+        <line x1={belt[0][0]} y1={belt[0][1] - 0.05} x2={belt[1][0]} y2={belt[1][1] - 0.05} stroke={tone(kt, [120, 120, 128], [226, 225, 220])} strokeWidth={0.036} />
       </g>
     ),
   });
-  items.push({ z: pj.head[2], el: <circle key="head" cx={pj.head[0]} cy={pj.head[1] - 0.02} r={0.105} fill={grey(pj.head[2] + 0.04)} /> });
-  (['lh', 'rh'] as const).forEach((h) => items.push({ z: pj[h][2] + 0.01, el: <circle key={h} cx={pj[h][0]} cy={pj[h][1]} r={0.064} fill={glove(pj[h][2])} /> }));
+
+  // Cabeza: el pelo detrás y la cara hacia donde mira.
+  const up = between(j.neck, j.head, 1), dir = rotY([0, 0, 1], pose.yaw * 0.3);
+  const off = (f: number, u: number): V3 => {
+    const ax: V3 = [j.head[0] - j.neck[0], j.head[1] - j.neck[1], j.head[2] - j.neck[2]];
+    const L = Math.max(1e-6, Math.hypot(ax[0], ax[1], ax[2]));
+    return P([up[0] + dir[0] * f + (ax[0] / L) * u, up[1] + dir[1] * f + (ax[1] / L) * u, up[2] + dir[2] * f + (ax[2] / L) * u]);
+  };
+  const hair = hull([off(-0.022, 0.03), 0.092], [off(0.012, 0.045), 0.088]);
+  const face = chain([[off(0.03, 0.012), 0.079], [off(0.042, -0.045), 0.052]]);
+  items.push({
+    z: pj.head[2] + 0.01,
+    el: (
+      <g key="head">
+        <path d={hair + face} className="fig-edge" strokeWidth={0.026} />
+        <path d={hair} fill={tone(kt, [40, 40, 47], [62, 62, 72])} />
+        <path d={face} fill={skin(Math.min(1, near(pj.head) + 0.1))} />
+      </g>
+    ),
+  });
+
+  // Brazos: hombro, codo, muñeca y el guante mirando hacia donde va el puño.
+  (['l', 'r'] as const).forEach((s) => {
+    const sh = pj[`${s}s`], el = pj[`${s}e`], h = pj[`${s}h`];
+    const k = near(sh, el, h), c = skin(k), zu = mean(sh, el), zf = mean(el, h);
+    put(`ua${s}`, zu, [[sh, 0.067], [between(sh, el, 0.45), 0.055], [el, 0.044]], c);
+    put(`fa${s}`, zf, [[el, 0.044], [between(el, h, 0.3), 0.048], [h, 0.033]], c);
+    items.push({ z: Math.max(zu, zf) + 0.001, el: <path key={`el${s}`} d={hull([el, 0.045], [between(el, sh, 0.15), 0.046])} fill={c} /> });
+    if (!boxing) { put(`h${s}`, h[2] + 0.012, [[h, 0.04], [between(el, h, 1.12), 0.036]], c); return; }
+    const g = glove(k), tip = between(el, h, 1.24);
+    // Con el antebrazo de frente a la cámara el guante se ve redondo.
+    items.push({
+      z: h[2] + 0.02,
+      el: (
+        <g key={`g${s}`}>
+          <Part d={chain([[between(el, h, 0.72), 0.046], [between(el, h, 0.92), 0.05]])} fill={tone(k, [120, 120, 128], [232, 231, 226])} />
+          <Part d={chain([[h, 0.062], [tip, 0.075]])} fill={g} />
+          <circle cx={between(h, tip, 0.45)[0]} cy={between(h, tip, 0.45)[1] - 0.034} r={0.026} fill={tone(k, [170, 26, 20], [255, 84, 70])} opacity={0.75} />
+        </g>
+      ),
+    });
+  });
+
   // El material: una barra con sus discos, mancuernas o una pesa rusa.
-  const mid: V3 = [(j.lh[0] + j.rh[0]) / 2, (j.lh[1] + j.rh[1]) / 2, (j.lh[2] + j.rh[2]) / 2];
+  const mid: V3 = between(j.lh, j.rh, 0.5);
   if (prop === 'barbell') {
     const ends = ([-0.62, 0.62] as const).map((x) => P([x, mid[1], mid[2]]));
     items.push({ z: (ends[0][2] + ends[1][2]) / 2 + 0.05, el: <line key="bar" x1={ends[0][0]} y1={ends[0][1]} x2={ends[1][0]} y2={ends[1][1]} className="fig-bar" strokeWidth={0.035} /> });
@@ -124,13 +203,40 @@ export default function Figure({ base, moves, camera = CAM, speed = 1, playing =
   items.sort((a, b) => a.z - b.z);
 
   const feet = (pj.lf[0] + pj.rf[0]) / 2;
+  // Con un solo golpe su recorrido está siempre; en una combinación, el del golpe de ahora.
+  const way = paths[moves.length === 1 ? 0 : move] ?? null;
   return (
     <svg className="fig" viewBox={view.join(' ')} role="img" aria-label={label}>
-      <ellipse cx={feet} cy={0.03} rx={0.5} ry={0.07} className="fig-floor" />
-      {tr.pts.length > 1 && tr.pts.slice(1).map((p, i) => (
-        <line key={`t${i}`} x1={tr.pts[i][0]} y1={tr.pts[i][1]} x2={p[0]} y2={p[1]} className="fig-trail" strokeWidth={0.02 + (i / TRAIL) * 0.06} opacity={(i + 1) / tr.pts.length * 0.6} />
-      ))}
-      {items.map((x) => x.el)}
+      <g transform={mirror ? `translate(${2 * view[0] + view[2]} 0) scale(-1 1)` : undefined}>
+        <ellipse cx={feet} cy={0.03} rx={0.5} ry={0.07} className="fig-floor" />
+        {!way && trail.length > 1 && trail.slice(1).map((p, i) => (
+          <line key={`t${i}`} x1={trail[i][0]} y1={trail[i][1]} x2={p[0]} y2={p[1]} className="fig-trail" strokeWidth={0.02 + (i / TRAIL) * 0.06} opacity={((i + 1) / trail.length) * 0.6} />
+        ))}
+        {items.map((x) => x.el)}
+        {way && <Way pts={way} trail={trail} />}
+        {move >= 0 && moves[move]?.shield && (() => {
+          const g = between(pj.lh, pj.rh, 0.5), x = Math.min(pj.lh[0], pj.rh[0]) - 0.15;
+          return <path d={`M${x + 0.05} ${g[1] - 0.24}Q${x - 0.09} ${g[1]} ${x + 0.05} ${g[1] + 0.24}`} className="fig-shield" strokeWidth={0.035} />;
+        })()}
+      </g>
     </svg>
+  );
+}
+
+/** El recorrido: puntos hasta el impacto, con flecha, y encima lo ya hecho. */
+function Way({ pts, trail }: { pts: V3[]; trail: V3[] }) {
+  // La flecha mira hacia donde llega el golpe: se compara con 20 cm antes, no
+  // con el instante anterior, que está casi en el mismo sitio.
+  const end = pts[pts.length - 1];
+  const prev = [...pts].reverse().find((p) => Math.hypot(p[0] - end[0], p[1] - end[1]) > 0.2) ?? pts[0];
+  const dx = end[0] - prev[0], dy = end[1] - prev[1], L = Math.max(1e-6, Math.hypot(dx, dy));
+  const u = [dx / L, dy / L], tip = [end[0] + u[0] * 0.17, end[1] + u[1] * 0.17], b = [end[0] + u[0] * 0.08, end[1] + u[1] * 0.08];
+  const d = `M${pts.map((p) => `${p[0].toFixed(3)} ${p[1].toFixed(3)}`).join('L')}`;
+  return (
+    <g>
+      <path d={d} className="fig-way" strokeWidth={0.02} />
+      <path d={`M${tip[0]} ${tip[1]}L${b[0] - u[1] * 0.05} ${b[1] + u[0] * 0.05}L${b[0] + u[1] * 0.05} ${b[1] - u[0] * 0.05}Z`} className="fig-tip" />
+      {trail.length > 1 && <path d={`M${trail.map((p) => `${p[0].toFixed(3)} ${p[1].toFixed(3)}`).join('L')}`} className="fig-done" strokeWidth={0.05} />}
+    </g>
   );
 }
