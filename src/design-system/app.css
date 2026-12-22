@@ -114,6 +114,8 @@ body.ap-has-bar { padding-bottom: calc(var(--bar-h) + var(--safe-bottom)); }
 .ap-item-text { flex: 1; min-width: 0; }
 .ap-item-text > span { display: block; font: 500 16px/1.3 var(--font-ui); }
 .ap-item-text > small { display: block; margin-top: 2px; font: 400 13px/1.4 var(--font-ui); color: var(--muted); }
+/* Una línea por dato: si no cabe, puntos suspensivos. */
+.ap-cut { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ap-item-text > small::first-letter { text-transform: uppercase; }
 .ap-item-value { flex: none; max-width: 45%; font-size: 14px; color: var(--muted); text-align: right; }
 .ap-item > .ri-arrow-right-s-line { flex: none; font-size: 20px; color: var(--muted); }
@@ -262,6 +264,9 @@ select.ap-input { appearance: none; padding-right: 40px; background-image: url("
 .ap-facts > div + div { box-shadow: inset 0 1px 0 var(--line); }
 .ap-facts dt { flex: none; color: var(--muted); }
 .ap-facts dd { min-width: 0; text-align: right; color: var(--text); overflow-wrap: anywhere; }
+/* La foto de «Editar perfil»: la misma del Perfil, más grande. */
+.ap-avatar { width: 92px; height: 92px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--raised); font: 400 34px/1 var(--font-display); color: var(--body); cursor: pointer; }
+.ap-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .ap-ticks li { display: flex; gap: 12px; padding: 12px 16px; font-size: 15px; line-height: 1.4; color: var(--body); }
 .ap-ticks li + li { box-shadow: inset 0 1px 0 var(--line); }
 .ap-ticks i { flex: none; font-size: 18px; color: var(--muted); }

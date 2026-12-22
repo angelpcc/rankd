@@ -30,10 +30,12 @@ interface Props {
 
 /** Temporizador con voz: deporte, nivel, cuatro números y empezar. */
 export default function RinconSetup(props: Props) {
-  const { mode, onMode, config, onConfig, onStart, onBack, combos, onBuild, onDeleteCustom, presets, onSavePreset, onDeletePreset, showToast, withCombos } = props;
+  const { mode, onMode, config: saved, onConfig, onStart, onBack, combos, onBuild, onDeleteCustom, presets, onSavePreset, onDeletePreset, showToast, withCombos } = props;
   const { t } = useTranslation();
   const speech = useSpeech(false);
   const [sheet, setSheet] = useState<'combos' | 'formats' | null>(null);
+  // Una combinación borrada no cuenta como elegida (puede seguir en un formato guardado).
+  const config = useMemo(() => ({ ...saved, comboIds: saved.comboIds.filter((id) => combos.some((c) => c.id === id)) }), [saved, combos]);
   const patch = (p: Partial<RinconConfig>) => onConfig({ ...config, ...p });
   const pool = useMemo(() => activeCombos(combos, config), [combos, config]);
 

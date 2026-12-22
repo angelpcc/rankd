@@ -85,6 +85,7 @@
 /* Biblioteca: portada por grupos, cabecera del grupo y filas cortas. */
 .xl-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .xl-group { display: flex; flex-direction: column; align-items: flex-start; padding: 10px 14px 14px; border-radius: var(--r-card); background: var(--panel); text-align: left; cursor: pointer; }
+.xl-group:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .xl-group:active { background: var(--raised); }
 .xl-fig { display: block; width: 100%; height: 104px; margin-bottom: 6px; }
 .xl-group strong { font: 600 16px/1.25 var(--font-ui); color: var(--text); }

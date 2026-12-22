@@ -1480,7 +1480,7 @@ export default {
   mc_sp_view_ex: 'By exercise',
   mc_sp_view_group: 'By muscle group',
   mc_sp_search_ph: 'Search exercise…',
-  mc_sp_no_ex: "You haven't logged any strength exercises yet.",
+  mc_sp_no_ex: "You haven't logged any strength exercises yet",
   mc_sp_no_match: 'No exercise with that name.',
   mc_sp_need_2: 'You need at least 2 sessions of this exercise to see progression.',
   mc_sp_metric_weight: 'Best weight per session',

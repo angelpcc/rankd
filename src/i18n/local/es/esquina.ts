@@ -1480,7 +1480,7 @@ export default {
   mc_sp_view_ex: 'Por ejercicio',
   mc_sp_view_group: 'Por grupo',
   mc_sp_search_ph: 'Buscar ejercicio…',
-  mc_sp_no_ex: 'Aún no has registrado ningún ejercicio de fuerza.',
+  mc_sp_no_ex: 'Aún no has registrado ningún ejercicio de fuerza',
   mc_sp_no_match: 'Ningún ejercicio con ese nombre.',
   mc_sp_need_2: 'Necesitas al menos 2 sesiones de este ejercicio para ver la progresión.',
   mc_sp_metric_weight: 'Peso máximo por sesión',

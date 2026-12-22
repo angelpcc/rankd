@@ -39,7 +39,7 @@ export default function VerificationPanel({ profile, showToast, onUpdate }: Prop
         <>
           <h2 className="ap-h2 mt-6 mb-3">{t('ap_ve_need')}</h2>
           <ul className="ap-list ap-ticks">
-            {[1, 2, 3, 5].map((n) => <li key={n}><i aria-hidden className="ri-check-line" />{t(`vp_req_${who}_${n}`)}</li>)}
+            {[1, 2, 3, 5].map((n) => <li key={n}><i aria-hidden className="ri-checkbox-blank-circle-line" />{t(`vp_req_${who}_${n}`)}</li>)}
           </ul>
           <button type="button" className="rk-cta w-full mt-5" disabled={busy} onClick={ask}>{t(busy ? 'vp_sending' : status === 'rejected' ? 'vp_reapply' : 'vp_request')}</button>
           <p className="ap-sub text-center mt-3">{t('ap_ve_how')}</p>

@@ -91,7 +91,7 @@ export default function FighterFinder({ forBrands }: { forBrands?: boolean }) {
           {shown.slice(0, max).map(({ fighter: x, profile: p }) => (
             <Item key={x.id} lead={<Face name={p.full_name} src={p.avatar_url} />}
               label={<>{p.full_name}{p.verified && <i aria-label={t('vp_verified')} className="ri-verified-badge-fill ap-verified" />}</>}
-              hint={<>{traits(x)}<br />{[p.location || x.nationality, x.is_available && t('ap_pe_available')].filter(Boolean).join(' · ')}</>}
+              hint={<><span className="ap-cut">{traits(x)}</span><span className="ap-cut">{[x.is_available && t('ap_pe_available'), p.location || x.nationality].filter(Boolean).join(' · ')}</span></>}
               value={x.wins + x.losses + x.draws > 0 ? <b className="ap-rec">{recordOf(x)}</b> : undefined} onClick={() => navigate(`/fighter/${x.id}`)} />
           ))}
         </div>

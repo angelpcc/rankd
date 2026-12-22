@@ -195,11 +195,13 @@ export function rinconUid(): string {
 
 // ── Selección de combos para el asalto ──
 /** Combos que entran en el sorteo: los marcados en config, o —si no hay
- *  ninguno— todos los del deporte y hasta el nivel elegidos. */
+ *  ninguno, o los marcados ya se borraron— todos los del deporte y hasta el
+ *  nivel elegidos. */
 export function activeCombos(all: RinconCombo[], cfg: RinconConfig): RinconCombo[] {
   if (cfg.comboIds.length > 0) {
     const set = new Set(cfg.comboIds);
-    return all.filter((c) => set.has(c.id));
+    const chosen = all.filter((c) => set.has(c.id));
+    if (chosen.length > 0) return chosen;
   }
   const maxLevel = RINCON_LEVELS.indexOf(cfg.level);
   return all.filter((c) => c.sport === cfg.sport && RINCON_LEVELS.indexOf(c.level) <= maxLevel);
