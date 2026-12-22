@@ -128,6 +128,18 @@ const WELCOME_BY_TYPE = {
     ],
     cta: ['Completar mi perfil', '/dashboard'],
   },
+  // Quien entrena sin competir: su sitio es Mi Esquina, no el récord ni las ofertas.
+  hobby: {
+    eyebrow: 'Ya estás dentro',
+    title: 'Bienvenido a <span style="color:#E10600;">Mi Esquina</span>',
+    lead: 'Mi Esquina es tu centro de entrenamiento: planificas la semana, entrenas y ves cómo avanzas, sin necesidad de competir.',
+    points: [
+      ['Organiza tu semana', 'Pon en la Agenda qué días entrenas. Al abrir la app verás lo que toca hoy.'],
+      ['Aprende combinaciones', 'Toca un golpe, mira cómo se hace, monta la tuya y entrénala con el temporizador.'],
+      ['Mira cómo avanzas', 'Peso, fuerza, cardio y comidas, apuntados en segundos con el botón Registrar.'],
+    ],
+    cta: ['Abrir Mi Esquina', '/mi-esquina'],
+  },
   promoter: {
     eyebrow: 'Ya estás dentro',
     title: 'Bienvenida a <span style="color:#E10600;">RANKD</span>',

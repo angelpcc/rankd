@@ -283,7 +283,7 @@ export default function AuthPage() {
       athlete_mode: ut === 'fighter' ? aMode : null,
     }, { onConflict: 'id' });
     if (upErr) { setError(t('auth_oauth_error')); setLoading(false); return; }
-    sendWelcomeEmail(oauthUser.email || '', fullName, ut);
+    sendWelcomeEmail(oauthUser.email || '', fullName, ut === 'fighter' && aMode === 'hobby' ? 'hobby' : ut);
     routeByProfile(ut, ut === 'fighter' ? aMode : null, true);
   };
 
@@ -416,7 +416,7 @@ export default function AuthPage() {
     if (data.user) {
       // Correo de bienvenida. Va sin await a propósito: si el servicio de
       // correo tarda o no está configurado, el registro no se queda esperando.
-      sendWelcomeEmail(email, fullName, userType);
+      sendWelcomeEmail(email, fullName, userType === 'fighter' && athleteMode === 'hobby' ? 'hobby' : userType);
 
       if (data.session) {
         await supabase.from('profiles').upsert({

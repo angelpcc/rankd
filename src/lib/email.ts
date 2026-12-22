@@ -31,16 +31,17 @@ export async function getEmailStatus(): Promise<EmailStatus> {
 }
 
 /**
- * Correo de bienvenida tras el registro.
+ * Correo de bienvenida tras el registro. `kind` es el tipo de cuenta, o
+ * 'hobby' para quien entrena sin competir (recibe el de Mi Esquina).
  * Deliberadamente silencioso: si falla, el usuario ya está dentro y no
  * tiene por qué enterarse de un problema de correo.
  */
-export async function sendWelcomeEmail(to: string, name: string, userType: string): Promise<void> {
+export async function sendWelcomeEmail(to: string, name: string, kind: string): Promise<void> {
   try {
     await fetch('/api/email', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'welcome', to, name, userType }),
+      body: JSON.stringify({ type: 'welcome', to, name, userType: kind }),
     });
   } catch {
     // Sin ruido: el registro es lo importante.
