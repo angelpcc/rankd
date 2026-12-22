@@ -6,6 +6,7 @@ import { isMissingTable } from '@/lib/dbState';
 import { fmtDecimal } from '@/lib/formatNumber';
 import { ShellLoading } from '@/components/app/AppShell';
 import { TrendBars } from '@/components/app/charts';
+import { Backdrop } from '@/components/app/Tiles';
 import { BlockHead, Empty, Item } from '@/components/app/ui';
 import BottomSheet from '@/components/base/BottomSheet';
 import { activityKindCfg, paceLabel, todayISO, type ActivityPayload } from '../lib/dayPlan';
@@ -110,7 +111,7 @@ export default function FighterTraining({ profile, showToast, initialDate, initi
   const action = <ActivityTodayCard profile={profile} refreshKey={refreshKey + tick} abriendo={launcher.abriendo} onNew={() => setForm({})}
     onRun={(x) => launcher.abrir({ id: x.id, planDate: todayISO(), payload: x.payload as ActivityPayload, source: x.source })} />;
 
-  if (sessions.length === 0) return <>{action}<div className="mt-4"><Empty icon="ri-run-line" title={t('ap_ac_empty')} text={t('mc_av_sub')} /></div>{overlays}</>;
+  if (sessions.length === 0) return <>{action}<div className="mt-4"><Empty icon="ri-run-line" image="actividad" title={t('ap_ac_empty')} text={t('mc_av_sub')} /></div>{overlays}</>;
 
   const week = weeks[WEEKS - 1];
   const kinds = [...new Set(sessions.map((s) => s.kind))];
@@ -130,9 +131,10 @@ export default function FighterTraining({ profile, showToast, initialDate, initi
     <>
       {action}
 
-      <div className="ap-figs mt-4">
+      <div className="ap-figs ti-on mt-4">
         <p className="ap-fig"><strong>{week.n}</strong><span>{t('ap_ac_week_n', { count: week.n })}</span></p>
         <p className="ap-fig"><strong>{week.v}</strong><span>{t('ap_ac_week_min')}</span></p>
+        <Backdrop image="actividad" />
       </div>
 
       <BlockHead title={t('mc_av_history')} />

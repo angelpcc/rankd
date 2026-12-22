@@ -79,7 +79,7 @@ type Shot = { camera?: Camera; view?: Box; bust?: Box };
 const ABOVE: Shot = { camera: { yaw: -32, pitch: 34 }, view: [-0.98, -1.86, 1.8, 2.05], bust: [-0.86, -1.68, 1.3, 1.3] };
 const FRONT: Shot = { camera: { yaw: -22, pitch: 10 }, view: [-0.95, -1.95, 1.9, 2.08], bust: [-0.66, -1.9, 1.3, 1.3] };
 const SHOTS: Record<string, Shot> = {
-  '3': ABOVE, '3h': ABOVE, '3b': ABOVE, '4': ABOVE, c: ABOVE, slip: FRONT, 'slip inside': FRONT,
+  '3': ABOVE, '3h': ABOVE, '3b': ABOVE, '4': ABOVE, c: ABOVE, slip: FRONT, 'slip inside': { ...FRONT, bust: [-0.86, -1.9, 1.3, 1.3] },
   p: { view: [-1.34, -2, 2.1, 2.1], bust: [-1.22, -1.98, 1.84, 2.02] }, r: { bust: [-1.02, -1.98, 1.84, 2.02] },
 };
 /** Desde dónde se ve mejor un golpe suelto: los ganchos, desde arriba; las esquivas, de frente. */

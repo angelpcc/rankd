@@ -1,0 +1,132 @@
+// Piezas para montar un ejercicio: posturas de partida, material y atajos.
+import { solve, unit, type Camera, type Move, type Pose, type V3 } from './rig';
+import type { View } from './fit';
+import { cable, frame, on, pad, type Thing } from './things';
+
+export interface ExAnim {
+  base: Pose;
+  moves: Move[];
+  camera?: Camera;
+  /** Lo que hay alrededor y en las manos. */
+  scene?: Thing[];
+  /** Encuadre a mano. Sin él, el justo. */
+  view?: View;
+  /** Segundos quieto entre repetición y repetición. */
+  rest?: number;
+  /** Avanza: el suelo pasa por debajo, en metros por segundo. */
+  ground?: number;
+  /** Qué postura del primer movimiento lo explica mejor (para una imagen quieta). */
+  peak?: number;
+}
+
+export const SIDE: Camera = { yaw: -90, pitch: 6 };
+export const LYING: Camera = { yaw: -62, pitch: 22 };
+export const FRONT: Camera = { yaw: -12, pitch: 5 };
+export const THREE: Camera = { yaw: -50, pitch: 10 };
+
+/** De pie, con los brazos colgando. */
+const STAND: Pose = {
+  yaw: 0, hip: 0, drop: -0.02, lean: [0, 0], hands: 'world',
+  lh: [-0.2, 0.86, 0.04], rh: [0.2, 0.86, 0.04], le: [0, -0.2, -1], re: [0, -0.2, -1],
+  lf: [-0.12, 0.07, 0], rf: [0.12, 0.07, 0], lk: [0, 0, 1], rk: [0, 0, 1], feet: [6, 6],
+};
+export const at = (p: Partial<Pose>): Pose => ({ ...STAND, ...p });
+
+/** Los dos brazos iguales, pegados al tronco: mano [fuera, hacia la cabeza, delante] y hacia dónde va el codo. */
+export const arms = (h: V3, elbow: V3 = [0, 0, -1]): Pick<Pose, 'lh' | 'rh' | 'le' | 're'> => ({ lh: [-h[0], h[1], h[2]], rh: h, le: [-elbow[0], elbow[1], elbow[2]], re: elbow });
+/** Los dos pies iguales: [fuera, alto, delante] y hacia dónde va la rodilla. */
+export const feet = (f: V3, knee: V3 = [0, 0, 1]): Pick<Pose, 'lf' | 'rf' | 'lk' | 'rk'> => ({ lf: [-f[0], f[1], f[2]], rf: f, lk: [-knee[0], knee[1], knee[2]], rk: knee });
+/** Las dos piernas por ángulos: muslo, abiertas y rodilla doblada. */
+export const legs = (thigh: number, out: number, bend: number): Pick<Pose, 'lf' | 'rf' | 'legs'> => ({ legs: 'angle', lf: [thigh, -out, bend], rf: [thigh, out, bend] });
+/** De pie, con las manos pegadas al tronco. */
+export const torso = (p: Partial<Pose>): Pose => at({ hands: 'torso', ...arms([0.22, -0.61, 0.04]), ...p });
+
+/** Una repetición: ir y volver. */
+export const rep = (id: string, down: Partial<Pose>, dur = 0.9, hold = 0.15): Move => ({ id, dur, hold, keys: [down] });
+/** Quieto, respirando: para lo que se aguanta. */
+export const still = (id: string, a: Partial<Pose>, b: Partial<Pose>, dur = 1.6): Move[] => [{ id, dur, keys: [a, b] }];
+
+/** Dónde queda el tobillo si la punta del pie se apoya en (alto, delante) con el talón a `pitch` grados. */
+export const onToes = (x: number, y: number, z: number, pitch: number): V3 => {
+  const a = ((pitch - 21) * Math.PI) / 180;
+  return [x, y - 0.139 * Math.sin(a), z - 0.139 * Math.cos(a)];
+};
+
+/** La misma postura en el espejo. */
+export function flip(p: Partial<Pose>): Partial<Pose> {
+  const x = (v?: V3): V3 | undefined => v && [-v[0], v[1], v[2]];
+  const leg = (v: V3 | undefined, side: 'l' | 'r'): V3 | undefined => (p.legs === 'angle' || p.legs === `angle-${side}` ? v && [v[0], -v[1], v[2]] : x(v));
+  const swap = <T,>(v?: [T, T]): [T, T] | undefined => v && [v[1], v[0]];
+  const all: Partial<Pose> = {
+    ...p, yaw: p.yaw && -p.yaw, hip: p.hip && -p.hip, look: p.look && -p.look,
+    lean: p.lean && [p.lean[0], -p.lean[1]], nod: p.nod && [p.nod[0], -p.nod[1]],
+    lh: x(p.rh), rh: x(p.lh), le: x(p.re), re: x(p.le), lf: leg(p.rf, 'r'), rf: leg(p.lf, 'l'), lk: x(p.rk), rk: x(p.lk),
+    lt: x(p.rt), rt: x(p.lt), lw: x(p.rw), rw: x(p.lw), root: x(p.root), item: x(p.item), feet: swap(p.feet), toes: swap(p.toes),
+    legs: p.legs === 'angle-l' ? 'angle-r' : p.legs === 'angle-r' ? 'angle-l' : p.legs,
+  };
+  return Object.fromEntries(Object.entries(all).filter(([, v]) => v !== undefined)) as Partial<Pose>;
+}
+
+/** Lleva algo entre las manos (un balón): anota dónde está en esta postura. */
+export function held(p: Pose, off: V3 = [0, 0, 0]): Pose {
+  const { lh, rh } = solve(p);
+  return { ...p, item: [(lh[0] + rh[0]) / 2 + off[0], (lh[1] + rh[1]) / 2 + off[1], (lh[2] + rh[2]) / 2 + off[2]] };
+}
+/** El brazo derecho recto hacia el techo, esté como esté el cuerpo. */
+export function armUp(p: Pose): Pose {
+  const { rs } = solve(p);
+  return { ...p, rh: [rs[0], rs[1] + 0.565, rs[2]], re: [1, 0, 0] };
+}
+
+/**
+ * Caminar sin parar: cuatro posturas en bucle. `step` es media zancada, `lift`
+ * lo que sube el pie. El suelo pasa a la velocidad que pide la zancada.
+ */
+export function walk(p: Pose, { step, lift = 0.09, dur = 0.34, x = 0.1, z = 0, y = 0.07, more = {} }: { step: number; lift?: number; dur?: number; x?: number; z?: number; y?: number; more?: { a?: Partial<Pose>; b?: Partial<Pose> } }): Pick<ExAnim, 'base' | 'moves' | 'ground'> {
+  const go = (l: V3, r: V3, m?: Partial<Pose>): Partial<Pose> => ({ lf: l, rf: r, ...m });
+  return {
+    base: { ...p, lf: [-x, y, z + step], rf: [x, y, z - step] },
+    moves: [{ id: 'walk', dur, loop: true, keys: [
+      go([-x, y, z + step], [x, y, z - step], more.a), go([-x, y, z], [x, y + lift, z], undefined),
+      go([-x, y, z - step], [x, y, z + step], more.b), go([-x, y + lift, z], [x, y, z], undefined),
+    ] }],
+    ground: step / dur,
+  };
+}
+
+// ── Material ──
+export const BARBELL: Thing = { t: 'bar', plates: 0.17 };
+export const DUMBBELLS: Thing[] = [{ t: 'db', at: 'lh' }, { t: 'db', at: 'rh' }];
+/** Mancuernas con las palmas enfrentadas. */
+export const NEUTRAL: Thing[] = [{ t: 'db', at: 'lh', grip: 'n' }, { t: 'db', at: 'rh', grip: 'n' }];
+/** Mancuernas al abrir los brazos: siempre miran hacia delante. */
+export const WINGS: Thing[] = [{ t: 'db', at: 'lh', grip: 'z' }, { t: 'db', at: 'rh', grip: 'z' }];
+/** Colgado y quieto, soltando la espalda. */
+export const HANG_STILL: ExAnim = {
+  base: at({ drop: -0.27, lh: [-0.24, 2.24, 0], rh: [0.24, 2.24, 0], le: [-0.5, -1, 0], re: [0.5, -1, 0], ...legs(4, 1, 38) }), camera: { yaw: -66, pitch: 4 }, scene: [frame([-0.6, 2.24, 0], [0.6, 2.24, 0], 0.045)], rest: 0,
+  moves: [{ id: 'hang', dur: 1.5, keys: [{ ...legs(9, 1, 28) }, { ...legs(4, 1, 38) }] }],
+};
+/** Un banco plano: la cabeza hacia atrás. */
+export const BENCH: Thing[] = [frame([0, 0.36, -0.45], [0, 0.03, -0.45], 0.05), frame([0, 0.36, 0.28], [0, 0.03, 0.28], 0.05), pad([0, 0.38, -0.62], [0, 0.38, 0.42], 0.1)];
+export const PULL_BAR: Thing[] = [frame([-0.6, 2.24, 0], [0.6, 2.24, 0], 0.045)];
+export const SEAT: Thing[] = [frame([0, 0.42, 0], [0, 0.03, 0], 0.06), pad([0, 0.44, -0.16], [0, 0.44, 0.18], 0.09)];
+/** Asiento con respaldo, algo inclinado hacia atrás. */
+export const CHAIR: Thing[] = [frame([0, 0.42, 0], [0, 0.03, 0], 0.06), frame([0, 0.6, -0.2], [0, 0.03, -0.3], 0.05), pad([0, 0.44, -0.1], [0, 0.44, 0.2], 0.09), pad([0, 0.62, -0.19], [0, 1.12, -0.25], 0.08)];
+/** Sentado en ese asiento, con los pies en el suelo. */
+export const SEATED = torso({ drop: 0.4, lean: [-6, 0], ...feet([0.14, 0.07, 0.48], [0, 1, 1]) });
+/** Tumbado boca arriba en el banco. */
+export const ON_BENCH = torso({ drop: 0.45, lean: [-90, 0], root: [0, 0, 0.36], ...feet([0.22, 0.07, 0.72], [0, 1, 0.2]), feet: [10, 10] });
+/** Tumbado boca arriba en el suelo, con las rodillas dobladas. */
+export const ON_BACK = at({ drop: 0.83, lean: [-90, 0], root: [0, 0, 0.05], lh: [-0.3, 0.06, 0.02], rh: [0.3, 0.06, 0.02], le: [-1, 0, 0], re: [1, 0, 0], ...feet([0.14, 0.07, 0.45], [0, 1, 0.3]) });
+/** De rodillas en el suelo, erguido. */
+export const KNEELING = torso({ drop: 0.43, ...feet([0.12, 0.08, -0.44], [0, -1, 0.5]), lt: [0, -0.3, -1], rt: [0, -0.3, -1] });
+/** De rodillas: el cuerpo entero cae recto girando sobre las rodillas. */
+export const kneelFall = (deg: number): Partial<Pose> => { const a = (deg * Math.PI) / 180; return { drop: 0.95 - (0.07 + 0.455 * Math.cos(a)), root: [0, 0, 0.455 * Math.sin(a)], lean: [deg, 0] }; };
+/** A cuatro patas. */
+export const ALL_FOURS = at({ drop: 0.43, root: [0, 0, -0.1], lean: [86, 0], lh: [-0.18, 0.06, 0.36], rh: [0.18, 0.06, 0.36], le: [-0.3, 0, -1], re: [0.3, 0, -1], ...feet([0.11, 0.07, -0.54], [0, -1, 0.5]), lt: [0, -0.3, -1], rt: [0, -0.3, -1], lw: [0, -0.1, 1], rw: [0, -0.1, 1], nod: [-14, 0] });
+/** La cuerda de una polea: el cable hasta un nudo y un cabo a cada mano. */
+export const rope = (from: V3, knot: V3): Thing[] => [cable(from, on('hands', knot)), frame(on('hands', knot), on('lh'), 0.022, true), frame(on('hands', knot), on('rh'), 0.022, true)];
+/** Los brazos de una máquina: del eje fijo a cada mano. */
+export const levers = (x: number, y: number, z: number, w = 0.04): Thing[] => [frame([-x, y, z], on('lh'), w), frame([x, y, z], on('rh'), w)];
+/** Una dirección corta y clara para manos y pies. */
+export const dir = (x: number, y: number, z: number): V3 => unit([x, y, z]);

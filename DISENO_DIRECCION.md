@@ -58,11 +58,17 @@ Las funciones de guardado de borradores, recomendaciones, nuevos ejercicios y av
 
 ## Fotografía de entrenamiento
 
-Se sirven desde `public/images` en WebP de 480 y 1200 píxeles de ancho. Las tres fotografías se distribuyen bajo la [licencia de Unsplash](https://unsplash.com/license).
+Se sirven desde `public/images` en WebP: las tres primeras a 480 y 1200 píxeles de ancho, las cuatro últimas a 860. Todas se distribuyen bajo la [licencia de Unsplash](https://unsplash.com/license).
 
 - [Saco, de i yunmai](https://unsplash.com/photos/man-kicking-the-heavy-bag-Jus9GbnqhYQ)
 - [Vendas, de Daniel Lloyd Blunk-Fernández](https://unsplash.com/photos/person-with-white-bandage-on-hand-mRWfY_CgDBw)
 - [Barra, de Victor Freitas](https://unsplash.com/photos/man-holding-black-barbell-hOuJYX2K5DA)
+- [Peso (`bascula`), de Joachim Schnürle](https://unsplash.com/photos/TLEI9o1HdY4)
+- [Agenda (`ring`), de Matthew Payne](https://unsplash.com/photos/4tHbsNGFp18)
+- [Actividad (`actividad`), de Semyon Borisov](https://unsplash.com/photos/8brnaLGhCZQ)
+- [Nutrición (`plato`), de Valentin](https://unsplash.com/photos/uj9c3fZH9_U)
+
+Para poner una foto detrás de la primera tarjeta de una pantalla: clase `ti-on` en la tarjeta y `<Backdrop image="…" />` como último elemento. El encuadre (`--at`) y el oscurecido (`--veil`) se ajustan en `src/components/app/tiles.css`.
 
 ### Referencias de interacción
 

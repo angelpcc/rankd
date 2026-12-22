@@ -11,6 +11,21 @@
 .fig-bar { stroke: #8e8e98; stroke-linecap: round; }
 .fig-plate { fill: #2c2c33; stroke: #6c6c76; }
 .fig-scene { stroke: #4a4a54; stroke-linecap: round; }
+.fig-scene-edge { stroke: #101013; stroke-linecap: round; }
+.fig-pad { stroke: #5b5b67; stroke-linecap: round; }
+.fig-cable { stroke: #a9a9b3; stroke-linecap: round; }
+.fig-rope { fill: none; stroke: #6c6c76; stroke-linecap: round; }
+.fig-band { stroke: #ff6257; stroke-linecap: round; }
+.fig-tire { stroke: #26262c; }
+.fig-tire-edge { stroke: #6c6c76; }
+.fig-tread { stroke: #45454f; stroke-dasharray: 0.03 0.06; }
+.fig-head { stroke: #4a4a54; }
+.fig-ball { fill: #8a4b32; stroke: #101013; }
+.fig-seam { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-linecap: round; }
+.fig-box { fill: #2b2b32; stroke: #4a4a54; stroke-linejoin: round; }
+.fig-box-top { fill: #3a3a43; stroke: #5b5b67; stroke-linejoin: round; }
+.fig-wall { fill: rgba(255, 255, 255, 0.05); stroke: #3a3a43; stroke-linejoin: round; }
+.fig-tick { stroke: rgba(255, 255, 255, 0.16); stroke-linecap: round; }
 
 /* El escenario: fondo con un foco suave, pausa y cámara lenta. */
 .fs-stage { position: relative; height: min(44dvh, 330px); border-radius: var(--r-card); background: radial-gradient(70% 60% at 50% 62%, rgba(255, 255, 255, 0.07), transparent 70%), #101013; overflow: hidden; }

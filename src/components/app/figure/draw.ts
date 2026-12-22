@@ -27,3 +27,21 @@ export const EDGE = 0.026;
 
 
 export const between = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+
+/** La silueta de varios puntos de la pantalla: para cajones y paredes. */
+export function outline(pts: V3[]): string {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = (list: V3[]) => {
+    const h: V3[] = [];
+    for (const q of list) {
+      while (h.length > 1) {
+        const a = h[h.length - 2], b = h[h.length - 1];
+        if ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]) > 1e-9) break;
+        h.pop();
+      }
+      h.push(q);
+    }
+    return h.slice(0, -1);
+  };
+  return `M${[...half(p), ...half([...p].reverse())].map((q) => `${n(q[0])} ${n(q[1])}`).join('L')}Z`;
+}

@@ -17,7 +17,7 @@ export default function FigureStage({ anim, label, compact = false, onMove, boxi
   const [playing, setPlaying] = useState(() => !reduced());
   return (
     <div className="fs-stage" data-compact={compact || undefined} data-boxing={boxing || undefined}>
-      <Figure base={anim.base} moves={anim.moves} camera={anim.camera} prop={anim.prop} scene={anim.scene} view={anim.view} rest={anim.rest}
+      <Figure base={anim.base} moves={anim.moves} camera={anim.camera} scene={anim.scene} ground={anim.ground} view={anim.view ?? (boxing ? undefined : 'fit')} rest={anim.rest}
         speed={slow ? 2.6 : 1} playing={playing} onMove={onMove} label={label} boxing={boxing} path={boxing} mirror={mirror} />
       <button type="button" className="fs-play" aria-label={t(playing ? 'tm_pause' : 'tm_resume')} onClick={() => setPlaying((p) => !p)}>
         <i aria-hidden className={playing ? 'ri-pause-fill' : 'ri-play-fill'} />

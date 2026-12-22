@@ -2,16 +2,17 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fmtDecimal } from '@/lib/formatNumber';
 import { initialsOf } from '@/lib/initials';
+import { Backdrop } from './Tiles';
 
 // Piezas que se repiten en todas las pantallas de la app.
 
 /** Título de la pantalla, con flecha de volver si cuelga de otra. */
-export function ScreenHead({ title, sub, onBack, action }: {
-  title: ReactNode; sub?: ReactNode; onBack?: () => void; action?: ReactNode;
+export function ScreenHead({ title, sub, onBack, action, image }: {
+  title: ReactNode; sub?: ReactNode; onBack?: () => void; action?: ReactNode; image?: string;
 }) {
   const { t } = useTranslation();
   return (
-    <header className="ap-head">
+    <header className={image ? 'ap-head ap-head--photo ti-on' : 'ap-head'}>
       {onBack && (
         <button type="button" className="ap-icon" onClick={onBack} aria-label={t('ap_back')}>
           <i aria-hidden className="ri-arrow-left-line" />
@@ -22,6 +23,7 @@ export function ScreenHead({ title, sub, onBack, action }: {
         {sub && <p className="ap-sub">{sub}</p>}
       </div>
       {action}
+      {image && <Backdrop image={image} />}
     </header>
   );
 }
@@ -109,12 +111,12 @@ export function Tabs<T extends string>({ items, value, onChange }: { items: { id
 }
 
 /** Pantalla o bloque sin datos: qué es y qué hacer. */
-export function Empty({ icon, title, text, action, onAction }: {
-  icon: string; title: string; text?: string; action?: string; onAction?: () => void;
+export function Empty({ icon, title, text, action, onAction, image }: {
+  icon: string; title: string; image?: string; text?: string; action?: string; onAction?: () => void;
 }) {
   return (
-    <div className="ap-empty">
-      <i aria-hidden className={icon} />
+    <div className={image ? 'ap-empty ti-on' : 'ap-empty'}>
+      {image ? <Backdrop image={image} /> : <i aria-hidden className={icon} />}
       <h3>{title}</h3>
       {text && <p>{text}</p>}
       {action && <button type="button" className="rk-nav-btn" onClick={onAction}>{action}</button>}

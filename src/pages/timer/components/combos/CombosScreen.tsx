@@ -66,7 +66,7 @@ export default function CombosScreen({ config, combos, draft, onDraft, onSaveCus
   const remove = (c: RinconCombo) => { if (!window.confirm(t('ap_tm_confirm_combo'))) return; onDeleteCustom(c.id); setView(null); };
 
   const grid = (list: readonly string[]) => (
-    <ul className="cb-grid">
+    <ul className={guard === 'zurda' ? 'cb-grid is-left' : 'cb-grid'}>
       {list.map((tok) => {
         const s = still(tok), name = t(tokenKey(tok));
         return (
