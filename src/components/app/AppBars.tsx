@@ -7,7 +7,7 @@ import NotificationBell from '@/components/feature/NotificationBell';
 import { useUnreadMessages } from '@/hooks/useUnreadMessages';
 import type { QuickDestino } from '@/pages/mi-esquina/components/QuickLogSheet';
 import { todayISO } from '@/lib/opportunityDate';
-import { activeNav, homeOf, navFor, panelTab, type NavItem } from './nav';
+import { activeNav, homeOf, navFor, panelTab, ringPath, type NavItem } from './nav';
 import { showToast } from './toast';
 
 // Solo se descarga cuando un peleador toca Registrar.
@@ -48,6 +48,8 @@ export default function AppBars({ profile, rail = true }: { profile: Profile; ra
 
   const goLog = (d: QuickDestino) => {
     if (d.s === 'timer') navigate('/mi-esquina/timer');
+    else if (d.s === 'combos') navigate('/mi-esquina/timer?ver=combinaciones');
+    else if (d.s === 'sparring') navigate(ringPath('sparring', true));
     else if (d.s === 'nutricion') navigate('/mi-esquina?s=nutricion&tab=diario');
     else navigate(`/mi-esquina?s=${d.s}&tab=registrar&date=${todayISO()}`);
   };
