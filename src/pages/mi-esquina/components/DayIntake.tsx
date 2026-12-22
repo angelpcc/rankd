@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, type Profile } from '@/lib/supabase';
 import BottomSheet from '@/components/base/BottomSheet';
+import { Backdrop } from '@/components/app/Tiles';
 import { Stepper } from '@/components/app/ui';
 import ObjetivoDiarioCard from './ObjetivoDiarioCard';
 import { cargarObjetivoDiario, type DailyTarget } from '../lib/objetivoDiario';
@@ -51,7 +52,7 @@ export default function DayIntake({ profile, showToast, refreshKey }: Props) {
 
   return (
     <>
-      <button type="button" className="nu-day" onClick={() => setGoalOpen(true)} disabled={!goal}>
+      <button type="button" className="nu-day ti-on" onClick={() => setGoalOpen(true)} disabled={!goal}>
         <span className="nu-day-top">
           <span><strong>{n(sum.kcal)}</strong> {goal ? t('ap_kcal_of', { n: n(goal.kcal) }) : 'kcal'}</span>
           {goal && <small>{t('ap_goal')}<i aria-hidden className="ri-arrow-right-s-line" /></small>}
@@ -62,6 +63,7 @@ export default function DayIntake({ profile, showToast, refreshKey }: Props) {
           {macro(t('ap_carbs'), sum.carbs, goal?.carbs)}
           {macro(t('ap_fat'), sum.fat, goal?.fat)}
         </span>
+        <Backdrop image="plato" />
       </button>
       {sum.noMacros > 0 && <p className="ap-sub">{t('ap_no_macros', { count: sum.noMacros })}</p>}
       <Water profile={profile} showToast={showToast} />

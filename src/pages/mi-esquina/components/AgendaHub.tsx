@@ -30,7 +30,7 @@ export default function AgendaHub({ profile, showToast, mode, onLogged, tab, onT
 
   return (
     <>
-      <ScreenHead title={t('mc_nav_agenda')} action={(
+      <ScreenHead title={t('mc_nav_agenda')} image="ring" action={(
         <button type="button" className="rk-nav-btn" onClick={() => onTab('planificar')}>{t('mc_ag_routines')}</button>
       )} />
       <WeeklyAgenda key={date} initialDate={date} profile={profile} showToast={showToast} mode={mode}
