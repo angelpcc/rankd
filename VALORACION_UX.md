@@ -209,7 +209,7 @@ En septiembre me pediste no meter secciones en un menú "Más", porque obligaba 
 
 - Cada una lleva una foto detrás de su primera tarjeta, con los datos encima. No se ha quitado ni movido nada. Fuerza e Inicio se quedan como estaban.
 - Con la cuenta vacía también sale la foto, con una frase que dice qué hacer. En Peso, antes no salía nada.
-- Las cuatro son de Unsplash, de uso gratuito también comercial, y pesan 90 KB entre todas. Autores en `DISENO_DIRECCION.md`.
+- Las cuatro son de Unsplash, de uso gratuito también comercial, y pesan 90 KB entre todas. En Peso, una báscula (Ángel la prefirió a un boxeador). Autores en `DISENO_DIRECCION.md`.
 
 ## 5. Siguientes pasos (huecos, sin construir)
 

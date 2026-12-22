@@ -114,7 +114,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
 
   return (
     <>
-      {!now ? <Empty icon="ri-scales-3-line" image="peso" title={t('mc_w_empty')} text={t('mc_w_empty_hint')} /> : (
+      {!now ? <Empty icon="ri-scales-3-line" image="bascula" title={t('mc_w_empty')} text={t('mc_w_empty_hint')} /> : (
         <section className="ap-prog ti-on" style={{ marginTop: 0 }}>
           <p><strong>{fmtDecimal(now.weight_kg)}</strong> kg{change !== 0 && <b>{signed(change)} kg</b>}</p>
           <small className="first-letter:uppercase">{ago(now.entry_date)}</small>
@@ -124,7 +124,7 @@ export default function WeightTracker({ profile, showToast, mode = 'pro' }: Prop
               <p><span>{t('ap_w_goal', { n: fmtDecimal(goal.target!) })}</span><b data-ok={reached || undefined}>{reached ? t('ap_w_done') : t('ap_w_left', { n: fmtDecimal(Math.abs(left)) })}</b></p>
             </div>
           )}
-          <Backdrop image="peso" />
+          <Backdrop image="bascula" />
         </section>
       )}
 

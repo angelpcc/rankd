@@ -63,7 +63,7 @@ Se sirven desde `public/images` en WebP: las tres primeras a 480 y 1200 píxeles
 - [Saco, de i yunmai](https://unsplash.com/photos/man-kicking-the-heavy-bag-Jus9GbnqhYQ)
 - [Vendas, de Daniel Lloyd Blunk-Fernández](https://unsplash.com/photos/person-with-white-bandage-on-hand-mRWfY_CgDBw)
 - [Barra, de Victor Freitas](https://unsplash.com/photos/man-holding-black-barbell-hOuJYX2K5DA)
-- [Peso (`peso`), de Chris Kendall](https://unsplash.com/photos/sJ6az6-T1u8)
+- [Peso (`bascula`), de Joachim Schnürle](https://unsplash.com/photos/TLEI9o1HdY4)
 - [Agenda (`ring`), de Matthew Payne](https://unsplash.com/photos/4tHbsNGFp18)
 - [Actividad (`actividad`), de Semyon Borisov](https://unsplash.com/photos/8brnaLGhCZQ)
 - [Nutrición (`plato`), de Valentin](https://unsplash.com/photos/uj9c3fZH9_U)
