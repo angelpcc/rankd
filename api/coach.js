@@ -197,11 +197,11 @@ async function checkQuota(req) {
   const db = admin();
   if (!db) {
     return { ok: false, status: 503, code: 'limits_not_configured',
-      message: 'El control de gasto de la IA no está configurado en el servidor. Falta SUPABASE_SERVICE_ROLE_KEY.' };
+      message: 'El control de gasto del Asesor no está configurado en el servidor. Falta SUPABASE_SERVICE_ROLE_KEY.' };
   }
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!token) {
-    return { ok: false, status: 401, code: 'no_session', message: 'Necesitas iniciar sesión para usar la IA.' };
+    return { ok: false, status: 401, code: 'no_session', message: 'Necesitas iniciar sesión para usar el Asesor.' };
   }
   const { data: userData, error: userErr } = await db.auth.getUser(token);
   const user = userData?.user;
@@ -212,7 +212,7 @@ async function checkQuota(req) {
   const { data, error } = await db.rpc('rk_ai_quota', { p_user: user.id });
   if (error) {
     return { ok: false, status: 503, code: 'limits_not_configured',
-      message: 'El control de gasto de la IA todavía no está activo. Aplica la migración 0012.' };
+      message: 'El control de gasto del Asesor todavía no está activo. Aplica la migración 0012.' };
   }
   const row = Array.isArray(data) ? data[0] : data;
   const used = row?.used ?? 0;
@@ -221,7 +221,7 @@ async function checkQuota(req) {
 
   if (enabled && used >= quota) {
     return { ok: false, status: 429, code: 'quota_reached', used, quota,
-      message: 'Has agotado tus consultas de IA de este mes. Se renuevan el día 1. Si necesitas más, escríbenos y te ampliamos la cuota.' };
+      message: 'Has agotado tus consultas al Asesor de este mes. Se renuevan el día 1. Si necesitas más, escríbenos y te ampliamos la cuota.' };
   }
 
   // El techo de DINERO, además del de llamadas.
@@ -232,7 +232,7 @@ async function checkQuota(req) {
     const gastado = await gastadoEsteMes(db, user.id);
     if (gastado !== null && gastado >= MAX_USD_MES) {
       return { ok: false, status: 429, code: 'quota_reached', used, quota,
-        message: 'Has llegado al tope de gasto de IA de este mes. Se renueva el día 1.' };
+        message: 'Has llegado al tope de uso del Asesor de este mes. Se renueva el día 1.' };
     }
   }
   return {
@@ -429,10 +429,10 @@ function iaError(err) {
     return { status: 502, message: "El modelo configurado no existe o no está disponible para tu cuenta. Revisa ANTHROPIC_MODEL." };
   }
   if (status === 429) {
-    return { status: 429, message: "La IA está saturada ahora mismo, prueba en un momento." };
+    return { status: 429, message: "El Asesor está saturado ahora mismo, prueba en un momento." };
   }
   if (status === 400) {
-    return { status: 502, message: "La IA ha rechazado la petición. Si se repite, avisa: es un fallo nuestro, no tuyo." };
+    return { status: 502, message: "El Asesor ha rechazado la petición. Si se repite, avisa: es un fallo nuestro, no tuyo." };
   }
   // Caso no reconocido: se ENSEÑA el motivo real en vez de tragárselo.
   //
@@ -446,7 +446,7 @@ function iaError(err) {
     status: 500,
     message: crudo
       ? "Error de la IA: " + crudo
-      : "No se pudo contactar con la IA. Vuelve a intentarlo.",
+      : "No se pudo contactar con el Asesor. Vuelve a intentarlo.",
   };
 }
 

@@ -183,6 +183,18 @@ En septiembre me pediste no meter secciones en un menú "Más", porque obligaba 
 - **Cómo funciona**: nueva opción "Aficionado", que empieza por Mi Esquina.
 - **Actividad**: cada deporte ya tenía sus datos propios. Hyrox: sus 8 estaciones. CrossFit, funcional y calistenia: el formato del WOD (AMRAP, For Time, EMOM, Tabata). Cuerda: saltos, dobles y series.
 
+## 4 quáter. Segunda revisión de Ángel (22 de diciembre)
+
+- **Abrir la app con la sesión iniciada** lleva siempre a Hoy, se abra desde donde se abra. Al salir, vuelve la portada.
+- **Ring**: sale de Progreso (que mide cosas) y vive con tu récord, en el Perfil: se toca el récord y se abren combates, sparring y técnica. Los enlaces antiguos siguen llevando a él.
+- **Temporizador**: es una acción, no un dato. Está en Hoy (con foto) y en el botón central. Al lado, Combinaciones (aficionado) o Sparring (competidor).
+- **Registrar**: se queda con su nombre y su sitio. Dentro, peso y agua arriba y seis accesos en cuadrícula en lugar de una lista.
+- **Perfil**: Oportunidades, Marcas y Noticias en carruseles; tus cosas (vídeos, títulos, documentos…) en cuadrícula; avisos, idioma, informe, ayuda y salir dentro de "Ajustes". No se ha quitado ninguna sección.
+- **Combinaciones con muñeco**: pestaña propia en el temporizador. Tocas un golpe, ves cómo se hace, lo añades, ordenas, guardas y lo entrenas con la voz. Se guardan en el teléfono, no en la base de datos.
+- **Noticias**: los dos medios en español habían cerrado su dirección y no salía ninguno. Ahora hay tres (Espabox, Mundo Deportivo y Sport). Fuera el críquet, el hockey y el wrestling que se colaban.
+- **Bienvenida del aficionado**: su correo habla de Mi Esquina. Recibía el del competidor.
+- **Temporizador en marcha**: botón para saltar el descanso, y el sonido vuelve solo tras una llamada.
+
 ## 5. Siguientes pasos (huecos, sin construir)
 
 1. **Campamento con fecha**: crear "mi próxima pelea" (rival, fecha, peso) y que Hoy, Peso y Agenda cuenten hacia atrás. Es el núcleo del producto y hoy está repartido.
