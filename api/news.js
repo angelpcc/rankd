@@ -3,9 +3,11 @@
 
 const FEEDS = [
   // ── Español ──
-  { name: 'Marca', url: 'https://e00-marca.uecdn.es/rss/mas-deportes/boxeo.xml', category: 'Boxeo', lang: 'es' },
-  { name: 'AS', url: 'https://as.com/rss/masdeporte/boxeo.xml', category: 'Boxeo', lang: 'es' },
-  { name: 'Sportskeeda MMA', url: 'https://www.sportskeeda.com/feed/mma', category: 'MMA', lang: 'en' },
+  { name: 'Espabox', url: 'https://www.espabox.com/feed/', category: 'Boxeo', lang: 'es' },
+  { name: 'Mundo Deportivo', url: 'https://www.mundodeportivo.com/rss/boxeo.xml', category: 'Boxeo', lang: 'es' },
+  { name: 'Sport', url: 'https://www.sport.es/es/rss/boxeo/rss.xml', category: 'Boxeo', lang: 'es' },
+  // Su canal de MMA trae también críquet, hockey y wrestling: se filtra por la dirección.
+  { name: 'Sportskeeda MMA', url: 'https://www.sportskeeda.com/feed/mma', category: 'MMA', lang: 'en', only: /\/(mma|ufc|boxing|one-championship)\//i },
   // ── MMA ──
   { name: 'Cageside Press', url: 'https://cagesidepress.com/feed/', category: 'MMA', lang: 'en' },
   { name: 'MyMMANews', url: 'https://www.mymmanews.com/feed/', category: 'MMA', lang: 'en' },
@@ -96,7 +98,7 @@ async function parseFeed(feed) {
     // Soporta <item> (RSS) y <entry> (Atom)
     const isAtom = xml.includes('<entry');
     const chunks = isAtom ? xml.split(/<entry[>\s]/).slice(1) : xml.split(/<item[>\s]/).slice(1);
-    return chunks.slice(0, 8).map((block) => {
+    return (feed.only ? chunks.filter((b) => feed.only.test(extractLink(b))) : chunks).slice(0, 8).map((block) => {
       const title = decode(extractTag(block, 'title'));
       const link = extractLink(block);
       const pubDate = (extractTag(block, 'pubDate') || extractTag(block, 'published') || extractTag(block, 'updated')).trim();

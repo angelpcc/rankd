@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSEO } from '@/hooks/useSEO';
+import { loadNews, type News } from '@/lib/news';
 import PublicPage from '@/components/app/PublicPage';
 import { ShellLoading } from '@/components/app/AppShell';
 import { Empty, ScreenHead } from '@/components/app/ui';
 
-interface News { title: string; link: string; image: string | null; pubDate: string; source: string; category: string; lang?: string }
 type Filter = 'all' | 'es' | 'Boxeo' | 'MMA';
 const PAGE = 12;
 
@@ -26,12 +26,7 @@ export default function NewsPage() {
 
   const load = useCallback(async () => {
     setFailed(false);
-    try {
-      const res = await fetch('/api/news');
-      const list = ((await res.json()).items || []) as News[];
-      if (!res.ok || list.length === 0) throw new Error('news');
-      setItems(list);
-    } catch { setFailed(true); }
+    try { setItems(await loadNews()); } catch { setFailed(true); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
