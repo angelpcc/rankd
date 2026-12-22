@@ -205,6 +205,12 @@ En septiembre me pediste no meter secciones en un menú "Más", porque obligaba 
 - Si se añade un ejercicio sin dibujo, un test avisa (`tests/figures.test.mjs`). Los nombres se enlazan en `src/components/app/figure/exercises.ts`.
 - Sin comprobar: la técnica está dibujada siguiendo las fichas de la app; no la ha revisado un entrenador.
 
+## 4 sexies. Fotos en Agenda, Peso, Actividad y Nutrición (22 de diciembre)
+
+- Cada una lleva una foto detrás de su primera tarjeta, con los datos encima. No se ha quitado ni movido nada. Fuerza e Inicio se quedan como estaban.
+- Con la cuenta vacía también sale la foto, con una frase que dice qué hacer. En Peso, antes no salía nada.
+- Las cuatro son de Unsplash, de uso gratuito también comercial, y pesan 90 KB entre todas. Autores en `DISENO_DIRECCION.md`.
+
 ## 5. Siguientes pasos (huecos, sin construir)
 
 1. **Campamento con fecha**: crear "mi próxima pelea" (rival, fecha, peso) y que Hoy, Peso y Agenda cuenten hacia atrás. Es el núcleo del producto y hoy está repartido.
