@@ -227,7 +227,9 @@ export default function Figure({ base, moves, camera = CAM, speed = 1, playing =
   const way = paths[moves.length === 1 ? 0 : move] ?? null;
   return (
     <svg className="fig" viewBox={frame.join(' ')} role="img" aria-label={label}>
-      <g transform={mirror ? `translate(${2 * frame[0] + frame[2]} 0) scale(-1 1)` : undefined}>
+      {/* La cámara lo ve como en un espejo: se le da la vuelta para que su mano
+          derecha sea la derecha. La guardia zurda es justo ese espejo. */}
+      <g transform={mirror ? undefined : `translate(${2 * frame[0] + frame[2]} 0) scale(-1 1)`}>
         <ellipse cx={feet} cy={0.03} rx={Math.max(0.5, (sx1 - sx0) / 2 + 0.16)} ry={0.07} className="fig-floor" />
         {ground && Array.from({ length: 9 }, (_, i) => {
           const z = 2.4 - ((i * 0.6 + (now / speed) * ground) % 5.4) + 0.3, p = P([-0.34, 0, z]), q = P([0.34, 0, z]);

@@ -17,6 +17,7 @@
 .cb-name { flex: 1; display: flex; align-items: flex-start; gap: 7px; min-height: 48px; padding: 7px 8px 10px 10px; font: 500 13px/1.25 var(--font-ui); color: var(--body); }
 .cb-name b { font: 400 25px/0.8 var(--font-display); color: var(--text); padding-top: 3px; }
 .cb-plus { position: absolute; top: 0; right: 0; width: var(--tap); height: var(--tap); display: grid; place-items: center; cursor: pointer; }
+.is-left .cb-plus { right: auto; left: 0; }
 .cb-plus i { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--raised); color: var(--text); font-size: 17px; }
 .cb-plus:active i { background: var(--text); color: var(--ink); }
 
