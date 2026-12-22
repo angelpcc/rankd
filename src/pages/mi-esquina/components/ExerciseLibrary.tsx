@@ -12,7 +12,7 @@ import { EXERCISE_ANIMS, exerciseAnim, peakAt, type ExAnimId } from '@/component
 import ExerciseTechniqueCard from './ExerciseTechniqueCard';
 
 /** El muñeco que representa cada grupo en la portada de la biblioteca. */
-const FACE: Record<MuscleGroup, ExAnimId> = { back: 'pullup', chest: 'bench', shoulders: 'ohp', biceps: 'curl', triceps: 'dips', legs: 'squat', core: 'plank', power: 'jump', full_body: 'burpee' };
+const FACE: Record<MuscleGroup, ExAnimId> = { back: 'pullup', chest: 'bench', shoulders: 'ohp', biceps: 'curl', triceps: 'dips', legs: 'squat', core: 'plank', power: 'jump', full_body: 'snatch' };
 const ALL = { equipment: 'all', pattern: 'all', focus: 'all', unilateralOnly: false, fighterOnly: false, query: '' } as const;
 
 const PAGE = 20;
@@ -74,7 +74,7 @@ export default function ExerciseLibrary({ isPro = false }: Props) {
             const a = EXERCISE_ANIMS[FACE[g]];
             return (
               <button key={g} type="button" className="xl-group" onClick={() => pickGroup(g)}>
-                <span className="xl-fig" aria-hidden><Figure base={a.base} moves={a.moves} camera={a.camera} prop={a.prop} scene={a.scene} view={a.view} at={peakAt(a)} /></span>
+                <span className="xl-fig" aria-hidden><Figure base={a.base} moves={a.moves} camera={a.camera} scene={a.scene} view={a.view ?? 'fit'} at={peakAt(a)} /></span>
                 <strong>{t(`mc_str_mg_${g}`)}</strong><small>{t('ap_xl_n', { count: counts[g] })}</small>
               </button>
             );

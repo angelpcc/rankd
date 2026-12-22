@@ -35,15 +35,47 @@ export interface Pose {
   /**
    * Cómo se leen las manos: 'guard' (por defecto) = respecto al cuello de la
    * guardia; 'neck' = respecto al cuello de ahora (una barra en la espalda);
-   * 'world' = un punto fijo (la barra de dominadas, el suelo).
+   * 'world' = un punto fijo (la barra de dominadas, el suelo); 'torso' = pegadas
+   * al tronco, que se inclina y gira con ellas: [a su derecha, hacia la cabeza,
+   * delante], desde el cuello. De una postura a otra van en arco, no en recta.
    */
-  hands?: 'guard' | 'neck' | 'world';
+  hands?: 'guard' | 'neck' | 'world' | 'torso';
+  /**
+   * 'angle' = `lf` y `rf` no son un sitio sino ángulos: [muslo, giro hacia su
+   * derecha, rodilla doblada]. Muslo: 0 = abajo, 90 = al frente, 180 = arriba,
+   * −90 = atrás. 'angle-l' y 'angle-r', solo esa pierna.
+   */
+  legs?: 'angle' | 'angle-l' | 'angle-r';
+  /** 'body' = hombros y cadera giran alrededor de la espalda: tumbado o de lado. */
+  axis?: 'body';
+  /** Cuello, en grados: [barbilla hacia el pecho, oreja hacia el hombro derecho]. */
+  nod?: [number, number];
+  /** Gira la cara, en grados. + = hacia su derecha. */
+  look?: number;
+  /** Mete la cabeza hacia atrás, en metros (la papada). */
+  chin?: number;
+  /** Sube los hombros hacia las orejas, en metros. */
+  shrug?: number;
+  /** Curva la espalda, en metros: [zona lumbar, zona alta]. + = redondea. */
+  arch?: [number, number];
+  /** Tobillos, en grados: + = punta arriba; − = de puntillas. */
+  toes?: [number, number];
+  /** Hacia dónde apunta cada pie, dicho a mano (tumbado, colgado, de rodillas). */
+  lt?: V3; rt?: V3;
+  /** Hacia dónde apunta cada mano. Sin decirlo, sigue al antebrazo. */
+  lw?: V3; rw?: V3;
+  /** Hacia dónde queda el pulgar derecho: distingue palma arriba de palma abajo. */
+  thumb?: V3;
+  /** El balón, la cabeza del mazo o el borde del neumático, cuando no va en las manos. */
+  item?: V3;
 }
 
 export interface Joints {
   pelvis: V3; neck: V3; head: V3;
   ls: V3; rs: V3; le: V3; re: V3; lh: V3; rh: V3;
   lhip: V3; rhip: V3; lk: V3; rk: V3; lf: V3; rf: V3;
+  /** La punta de cada pie. */
+  lt: V3; rt: V3;
 }
 
 const D = Math.PI / 180;
@@ -51,7 +83,9 @@ const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const mul = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const len = (a: V3) => Math.hypot(a[0], a[1], a[2]);
+export const unit = (a: V3): V3 => mul(a, 1 / Math.max(1e-6, len(a)));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const lerp3 = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 
@@ -85,27 +119,63 @@ const spineDir = ([f, s]: [number, number]): V3 => {
 /** Dónde queda el cuello en la guardia: las manos se colocan respecto a él. */
 const NECK0: V3 = add([0, BODY.hip - 0.04, 0], mul(spineDir([6, 0]), BODY.spine));
 
-export function solve(p: Pose): Joints {
-  const pelvis = add([0, BODY.hip - p.drop, 0], p.root ?? [0, 0, 0]);
-  const sp = spineDir(p.lean);
-  const neck = add(pelvis, mul(sp, BODY.spine));
-  const head = add(neck, mul(sp, BODY.neckToHead));
-  // Los hombros cuelgan un poco por debajo del cuello y giran con el tronco.
-  const ls = add(neck, rotY([-BODY.shoulder, -0.05, 0], p.yaw));
-  const rs = add(neck, rotY([BODY.shoulder, -0.05, 0], p.yaw));
-  const lhip = add(pelvis, rotY([-BODY.hipW, 0, 0], p.hip));
-  const rhip = add(pelvis, rotY([BODY.hipW, 0, 0], p.hip));
-  // Las manos van con la cabeza: al esquivar, la guardia se mueve con ella.
-  const shift = p.hands === 'world' ? [0, 0, 0] as V3 : p.hands === 'neck' ? neck : sub(neck, NECK0);
-  const [le, lh] = ik(ls, add(p.lh, shift), BODY.upperArm, BODY.forearm, p.le);
-  const [re, rh] = ik(rs, add(p.rh, shift), BODY.upperArm, BODY.forearm, p.re);
-  const [lk, lf] = ik(lhip, p.lf, BODY.thigh, BODY.shin, p.lk);
-  const [rk, rf] = ik(rhip, p.rf, BODY.thigh, BODY.shin, p.rk);
-  return { pelvis, neck, head, ls, rs, le, re, lh, rh, lhip, rhip, lk, rk, lf, rf };
+/** Los ejes del tronco: hacia la cabeza, hacia su derecha y hacia delante. */
+interface Axes { up: V3; right: V3; fwd: V3 }
+function axesOf(p: Pose): Axes {
+  const cf = Math.cos(p.lean[0] * D), sf = Math.sin(p.lean[0] * D);
+  if (p.axis !== 'body' && p.hands !== 'torso') return { up: spineDir(p.lean), right: [1, 0, 0], fwd: [0, -sf, cf] };
+  const cs = Math.cos(p.lean[1] * D), ss = Math.sin(p.lean[1] * D);
+  return { up: [ss, cs * cf, cs * sf], right: [cs, -ss * cf, -ss * sf], fwd: [0, -sf, cf] };
+}
+const along = ({ up, right, fwd }: Axes, v: V3): V3 => add(add(mul(right, v[0]), mul(up, v[1])), mul(fwd, v[2]));
+
+/** Hacia dónde mira la cara. */
+export function faceOf(p: Pose): V3 {
+  const { up, right, fwd } = axesOf(p);
+  const nf = (p.nod?.[0] ?? 0) * D, ns = (p.nod?.[1] ?? 0) * D, l = ((p.look ?? 0) + p.yaw * 0.3) * D;
+  const front = sub(mul(fwd, Math.cos(nf)), mul(up, Math.sin(nf)));
+  return add(mul(front, Math.cos(l)), mul(sub(mul(right, Math.cos(ns)), mul(up, Math.sin(ns))), Math.sin(l)));
 }
 
-/** La punta del pie: plana en el suelo; al levantarlo, sigue a la espinilla. */
-export function toeOf(ankle: V3, knee: V3, outDeg: number): V3 {
+/** Hacia dónde sale la espalda: para curvarla. */
+export const backOf = (p: Pose): V3 => mul(axesOf(p).fwd, -1);
+
+export function solve(p: Pose): Joints {
+  const pelvis = add([0, BODY.hip - p.drop, 0], p.root ?? [0, 0, 0]);
+  const ax = axesOf(p), sp = ax.up;
+  const neck = add(pelvis, mul(sp, BODY.spine));
+  const nf = (p.nod?.[0] ?? 0) * D, ns = (p.nod?.[1] ?? 0) * D;
+  const headDir = along(ax, [Math.sin(ns), Math.cos(nf) * Math.cos(ns), Math.sin(nf) * Math.cos(ns)]);
+  const head = add(add(neck, mul(headDir, BODY.neckToHead)), mul(ax.fwd, -(p.chin ?? 0)));
+  // Los hombros cuelgan un poco por debajo del cuello y giran con el tronco.
+  const torso = p.hands === 'torso', turned = torso || p.axis === 'body';
+  const turn = (v: V3, deg: number, body = turned) => (body ? along(ax, rotY(v, deg)) : rotY(v, deg));
+  const hang = -0.05 + (p.shrug ?? 0);
+  const ls = add(neck, turn([-BODY.shoulder, hang, 0], p.yaw));
+  const rs = add(neck, turn([BODY.shoulder, hang, 0], p.yaw));
+  const lhip = add(pelvis, turn([-BODY.hipW, 0, 0], p.hip, p.axis === 'body'));
+  const rhip = add(pelvis, turn([BODY.hipW, 0, 0], p.hip, p.axis === 'body'));
+  // Las manos van con la cabeza: al esquivar, la guardia se mueve con ella.
+  const shift = p.hands === 'world' ? [0, 0, 0] as V3 : p.hands === 'neck' || torso ? neck : sub(neck, NECK0);
+  const own = (v: V3) => (torso ? turn(v, p.yaw) : v);
+  const [le, lh] = ik(ls, add(own(p.lh), shift), BODY.upperArm, BODY.forearm, own(p.le));
+  const [re, rh] = ik(rs, add(own(p.rh), shift), BODY.upperArm, BODY.forearm, own(p.re));
+  const leg = (hip: V3, f: V3, knee: V3, side: 'l' | 'r'): [V3, V3] => {
+    if (p.legs !== 'angle' && p.legs !== `angle-${side}`) return ik(hip, f, BODY.thigh, BODY.shin, knee);
+    const dir = (deg: number) => rotY([0, -Math.cos(deg * D), Math.sin(deg * D)], f[1]);
+    const k = add(hip, mul(dir(f[0]), BODY.thigh));
+    return [k, add(k, mul(dir(f[0] - f[2]), BODY.shin))];
+  };
+  const [lk, lf] = leg(lhip, p.lf, p.lk, 'l'), [rk, rf] = leg(rhip, p.rf, p.rk, 'r');
+  const lt = toeOf(lf, lk, -(p.feet?.[0] ?? 0), p.toes?.[0], p.lt), rt = toeOf(rf, rk, p.feet?.[1] ?? 0, p.toes?.[1], p.rt);
+  return { pelvis, neck, head, ls, rs, le, re, lh, rh, lhip, rhip, lk, rk, lf, rf, lt, rt };
+}
+
+/** La punta del pie: plana en el suelo; al levantarlo, sigue a la espinilla.
+ *  Con `pitch` se dice a mano: 0 = plano, + = punta arriba, − = de puntillas. */
+function toeOf(ankle: V3, knee: V3, outDeg: number, pitch?: number, dir?: V3): V3 {
+  if (dir) return add(ankle, mul(unit(dir), 0.135));
+  if (pitch !== undefined) return add(ankle, rotY([0, 0.139 * Math.sin((pitch - 21) * D), 0.139 * Math.cos((pitch - 21) * D)], outDeg));
   const lift = Math.max(0, Math.min(1, (ankle[1] - 0.12) / 0.25));
   const flat = rotY([0, -0.05, 0.13], outDeg);
   const shin = sub(ankle, knee);
@@ -133,17 +203,38 @@ export function project(v: V3, cam: Camera): V3 {
 
 // ── Mezclar posturas ──
 
-export function mix(a: Pose, b: Pose, k: number): Pose {
+/** Suma varias posturas, cada una con su peso (los pesos suman 1). */
+function blend(ps: Pose[], w: number[]): Pose {
+  const num = (f: (p: Pose) => number) => ps.reduce((t, p, i) => t + f(p) * w[i], 0);
+  const pair = (f: (p: Pose) => [number, number]): [number, number] => [num((p) => f(p)[0]), num((p) => f(p)[1])];
+  const v3 = (f: (p: Pose) => V3): V3 => [num((p) => f(p)[0]), num((p) => f(p)[1]), num((p) => f(p)[2])];
+  // Lo que solo dice alguna de las posturas se queda igual en las demás.
+  const some = <T,>(f: (p: Pose) => T | undefined, go: (g: (p: Pose) => T) => T): T | undefined => {
+    const known = ps.map(f).find((x) => x !== undefined);
+    return known === undefined ? undefined : go((p) => f(p) ?? known);
+  };
+  const last = ps[ps.length > 2 ? 2 : ps.length - 1];
+  // Con la mano pegada al tronco, el brazo gira desde el hombro: se mezclan por
+  // separado hacia dónde apunta y cuánto se estira.
+  const arm = (f: (p: Pose) => V3, sx: number): V3 => {
+    if (last.hands !== 'torso') return v3(f);
+    const from: V3 = [sx * BODY.shoulder, -0.05, 0], d = (p: Pose) => sub(f(p), from);
+    const way = ps.reduce<V3>((t, p, i) => add(t, mul(unit(d(p)), w[i])), [0, 0, 0]);
+    return add(from, mul(unit(way), num((p) => len(d(p)))));
+  };
   return {
-    yaw: lerp(a.yaw, b.yaw, k), hip: lerp(a.hip, b.hip, k), drop: lerp(a.drop, b.drop, k),
-    lean: [lerp(a.lean[0], b.lean[0], k), lerp(a.lean[1], b.lean[1], k)],
-    lh: lerp3(a.lh, b.lh, k), rh: lerp3(a.rh, b.rh, k), le: lerp3(a.le, b.le, k), re: lerp3(a.re, b.re, k),
-    lf: lerp3(a.lf, b.lf, k), rf: lerp3(a.rf, b.rf, k), lk: lerp3(a.lk, b.lk, k), rk: lerp3(a.rk, b.rk, k),
-    root: lerp3(a.root ?? [0, 0, 0], b.root ?? [0, 0, 0], k),
-    feet: [lerp(a.feet?.[0] ?? 0, b.feet?.[0] ?? 0, k), lerp(a.feet?.[1] ?? 0, b.feet?.[1] ?? 0, k)],
-    hands: b.hands ?? a.hands,
+    yaw: num((p) => p.yaw), hip: num((p) => p.hip), drop: num((p) => p.drop), lean: pair((p) => p.lean),
+    lh: arm((p) => p.lh, -1), rh: arm((p) => p.rh, 1), le: v3((p) => p.le), re: v3((p) => p.re),
+    lf: v3((p) => p.lf), rf: v3((p) => p.rf), lk: v3((p) => p.lk), rk: v3((p) => p.rk),
+    root: v3((p) => p.root ?? [0, 0, 0]), feet: pair((p) => p.feet ?? [0, 0]),
+    nod: pair((p) => p.nod ?? [0, 0]), look: num((p) => p.look ?? 0), chin: num((p) => p.chin ?? 0),
+    shrug: num((p) => p.shrug ?? 0), arch: pair((p) => p.arch ?? [0, 0]),
+    toes: some((p) => p.toes, pair), lt: some((p) => p.lt, v3), rt: some((p) => p.rt, v3), lw: some((p) => p.lw, v3), rw: some((p) => p.rw, v3), item: some((p) => p.item, v3),
+    thumb: last.thumb, hands: last.hands, axis: last.axis, legs: last.legs,
   };
 }
+
+export const mix = (a: Pose, b: Pose, k: number): Pose => blend([a, b], [1 - k, k]);
 
 /** Un movimiento: una o varias posturas seguidas, cada una con su tiempo. */
 export interface Move {
@@ -152,6 +243,14 @@ export interface Move {
   keys: Partial<Pose>[];
   /** Segundos por postura, a velocidad normal. */
   dur: number;
+  /** Segundos de cada postura, si no todas duran lo mismo. */
+  times?: number[];
+  /** Pasa por las posturas sin pararse en cada una (una cargada, un lanzamiento). */
+  flow?: boolean;
+  /** Da vueltas sin parar y sin volver a la postura de partida (caminar, círculos). */
+  loop?: boolean;
+  /** Al acabar corta y empieza de nuevo, sin deshacer el camino. */
+  cut?: boolean;
   /** Segundos quieto en la última postura. */
   hold?: number;
   /** Qué parte hace el recorrido: el puño, el pie o la rodilla que golpea, o la cabeza al esquivar. */
@@ -160,19 +259,36 @@ export interface Move {
   shield?: boolean;
 }
 
-export interface Step { from: Pose; to: Pose; t0: number; t1: number; move: number }
+/** Un tramo. Con `before` y `after` (postura y segundos) pasa de largo por esa punta. */
+export interface Step { from: Pose; to: Pose; t0: number; t1: number; move: number; flow?: boolean; before?: [Pose, number]; after?: [Pose, number] }
 
 /** La secuencia entera en tramos, empezando y acabando en `base`. */
 export function timeline(base: Pose, moves: Move[], speed = 1, rest = 1): { steps: Step[]; total: number } {
   const steps: Step[] = [];
   let t = 0;
   let cur = base;
-  const push = (to: Pose, dur: number, move: number) => { steps.push({ from: cur, to, t0: t, t1: t + dur, move }); t += dur; cur = to; };
+  const push = (to: Pose, dur: number, move: number, more: Partial<Step> = {}) => { steps.push({ from: cur, to, t0: t, t1: t + dur, move, ...more }); t += dur; cur = to; };
+  const secs = (m: Move, i: number) => (m.times?.[i] ?? m.dur) * speed;
+
+  const round = moves.length === 1 && moves[0].loop ? moves[0] : null;
+  if (round) {
+    const ps = round.keys.map((k) => ({ ...base, ...k })), n = ps.length, at = (i: number) => (i + n) % n;
+    cur = ps[n - 1];
+    ps.forEach((p, i) => push(p, secs(round, i), 0, { flow: true, before: [ps[at(i - 2)], secs(round, at(i - 1))], after: [ps[at(i + 1)], secs(round, at(i + 1))] }));
+    return { steps, total: t };
+  }
+
   push(base, 0.5 * speed, -1);
   moves.forEach((m, i) => {
-    m.keys.forEach((k) => push({ ...base, ...k }, m.dur * speed, i));
+    const ps = [cur, ...m.keys.map((k) => ({ ...base, ...k }))];
+    m.keys.forEach((_, k) => push(ps[k + 1], secs(m, k), i, m.flow ? {
+      flow: true,
+      before: k > 0 ? [ps[k - 1], secs(m, k - 1)] : undefined,
+      after: k + 2 < ps.length ? [ps[k + 2], secs(m, k + 1)] : undefined,
+    } : {}));
     if (m.hold) push(cur, m.hold * speed, i);
   });
+  if (moves[moves.length - 1]?.cut) return { steps, total: t };
   push(base, 0.35 * speed, -1);
   push(base, rest * speed, -1);
   return { steps, total: t };
@@ -180,9 +296,17 @@ export function timeline(base: Pose, moves: Move[], speed = 1, rest = 1): { step
 
 const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
+/** Dentro de un tramo que no se para: una curva que entra y sale con la velocidad de los vecinos. */
+function glide(s: Step, k: number): Pose {
+  const d = s.t1 - s.t0, k2 = k * k, k3 = k2 * k;
+  const h00 = 2 * k3 - 3 * k2 + 1, h10 = k3 - 2 * k2 + k, h01 = -2 * k3 + 3 * k2, h11 = k3 - k2;
+  const m1 = s.before ? (h10 * d) / (s.before[1] + d) : 0, m2 = s.after ? (h11 * d) / (s.after[1] + d) : 0;
+  return blend([s.before?.[0] ?? s.from, s.from, s.to, s.after?.[0] ?? s.to], [-m1, h00 - m2, h01 + m1, m2]);
+}
+
 export function poseAt(steps: Step[], total: number, time: number): { pose: Pose; move: number } {
   const t = total > 0 ? time % total : 0;
   const s = steps.find((x) => t < x.t1) ?? steps[steps.length - 1];
   const k = s.t1 > s.t0 ? Math.min(1, (t - s.t0) / (s.t1 - s.t0)) : 1;
-  return { pose: mix(s.from, s.to, ease(k)), move: s.move };
+  return { pose: s.flow ? glide(s, k) : mix(s.from, s.to, ease(k)), move: s.move };
 }

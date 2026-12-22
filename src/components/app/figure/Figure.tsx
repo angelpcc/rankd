@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { poseAt, project, rotY, solve, timeline, toeOf, waistOf, type Camera, type Joints, type Move, type Pose, type V3 } from './rig';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { backOf, faceOf, poseAt, project, rotY, solve, timeline, unit, waistOf, type Camera, type Joints, type Move, type Pose, type V3 } from './rig';
 import { between, chain, EDGE, hull, type Blob } from './draw';
-import type { Prop, Scene } from './exercises';
+import { fitView, type View } from './fit';
+import { gearLayers, type Layer } from './gear';
+import type { Thing } from './things';
 import './figure.css';
 
 interface Props {
@@ -15,18 +17,19 @@ interface Props {
   /** Avisa de qué movimiento está haciendo (-1 = en guardia). */
   onMove?: (i: number) => void;
   /** Encuadre [x, y, ancho, alto] en metros de pantalla. */
-  view?: [number, number, number, number];
+  view?: View | 'fit';
   label?: string;
   /** Fija el instante (segundos) y no anima: para una imagen quieta. */
   at?: number;
-  /** Material en las manos y lo que hay alrededor (barra, banco). */
-  prop?: Prop;
-  scene?: Scene;
+  /** Lo que hay alrededor y en las manos: barra, banco, polea… */
+  scene?: Thing[];
+  /** Avanza: el suelo pasa por debajo, en metros por segundo. */
+  ground?: number;
   /** Segundos quieto antes de repetir. */
   rest?: number;
   /** Con guantes y botas, para los golpes. */
   boxing?: boolean;
-  /** Guardia zurda: el mismo dibujo en el espejo. */
+  /** Guardia zurda: el dibujo al revés. */
   mirror?: boolean;
   /** Dibuja el recorrido del golpe, con su flecha. */
   path?: boolean;
@@ -43,8 +46,9 @@ function Part({ d, fill }: { d: string; fill: string }) {
 }
 
 /** Un muñeco que repite una secuencia de movimientos en bucle. */
-export default function Figure({ base, moves, camera = CAM, speed = 1, playing = true, onMove, view = [-1.08, -1.98, 1.9, 2.08], label, at, prop, scene, rest = 1, boxing = false, mirror = false, path = false }: Props) {
+export default function Figure({ base, moves, camera = CAM, speed = 1, playing = true, onMove, view = [-1.08, -1.98, 1.9, 2.08], label, at, scene, ground, rest = 1, boxing = false, mirror = false, path = false }: Props) {
   const plan = useMemo(() => timeline(base, moves, speed, rest), [base, moves, speed, rest]);
+  const frame = useMemo(() => (view === 'fit' ? fitView(plan.steps, plan.total, camera, scene) : view), [view, plan, camera, scene]);
   const [time, setTime] = useState(0);
   const clock = useRef({ last: 0, t: 0 });
   const lastMove = useRef(-2);
@@ -106,15 +110,14 @@ export default function Figure({ base, moves, camera = CAM, speed = 1, playing =
   const cloth = (k: number) => tone(k, [44, 44, 52], [74, 74, 86]);
   const glove = (k: number) => tone(k, [138, 8, 4], [236, 22, 12]);
 
-  type Layer = { z: number; el: ReactElement };
   const items: Layer[] = [];
   const put = (key: string, z: number, blobs: Blob[], fill: string) => items.push({ z, el: <Part key={key} d={chain(blobs)} fill={fill} /> });
   const mean = (a: V3, b: V3) => (a[2] + b[2]) / 2;
 
   // Piernas: muslo, pierna con su gemelo, bota (o pie) y la pernera del pantalón.
-  (['l', 'r'] as const).forEach((s, i) => {
+  (['l', 'r'] as const).forEach((s) => {
     const hip = pj[`${s}hip`], knee = pj[`${s}k`], foot = pj[`${s}f`];
-    const toe = P(toeOf(j[`${s}f`], j[`${s}k`], i === 0 ? -(pose.feet?.[0] ?? 0) : pose.feet?.[1] ?? 0));
+    const toe = pj[`${s}t`];
     const k = near(hip, knee, foot), c = skin(k), zt = mean(hip, knee), zs = mean(knee, foot);
     put(`th${s}`, zt, [[hip, 0.086], [between(hip, knee, 0.45), 0.079], [knee, 0.056]], c);
     put(`sh${s}`, zs, [[knee, 0.056], [between(knee, foot, 0.32), 0.058], [foot, 0.034]], c);
@@ -124,12 +127,21 @@ export default function Figure({ base, moves, camera = CAM, speed = 1, playing =
   });
 
   // Tronco: pecho, cintura, pantalón con su goma, y el cuello.
-  const [lw, rw] = waistOf(j).map(P);
+  const waist = waistOf(j), [lw, rw] = waist.map(P);
   const torsoZ = (pj.ls[2] + pj.rs[2] + pj.lhip[2] + pj.rhip[2]) / 4;
   const kt = Math.min(1, near(pj.neck, pj.pelvis) + 0.06), chest = skin(kt);
   const pts = (...ps: V3[]) => ps.map((p) => `${p[0].toFixed(3)},${p[1].toFixed(3)}`).join(' ');
   const inL = between(pj.ls, pj.neck, 0.12), inR = between(pj.rs, pj.neck, 0.12);
-  const body = pts(inL, inR, between(pj.rs, rw, 0.5), rw, lw, between(pj.ls, lw, 0.5));
+  // Con la espalda curva, cada lado del tronco es una línea de varios puntos.
+  const [low, high] = pose.arch ?? [0, 0], back = backOf(pose);
+  const bump = (k: number, c: number) => Math.exp(-(((k - c) / 0.34) ** 2));
+  const side = (s: V3, w: V3) => [0.2, 0.36, 0.5, 0.64, 0.8, 1].map((k): V3 => {
+    const o = low * bump(k, 0.82) + high * bump(k, 0.36), p = between(s, w, k);
+    return P([p[0] + back[0] * o, p[1] + back[1] * o, p[2] + back[2] * o]);
+  });
+  const body = low || high
+    ? pts(inL, inR, ...side(j.rs, waist[1]), ...side(j.ls, waist[0]).reverse())
+    : pts(inL, inR, between(pj.rs, rw, 0.5), rw, lw, between(pj.ls, lw, 0.5));
   const belt = [between(pj.lhip, lw, 0.62), between(pj.rhip, rw, 0.62)];
   const seat = pts(belt[0], belt[1], pj.rhip, pj.lhip);
   const neckD = chain([[between(pj.ls, pj.neck, 0.45), 0.05], [between(pj.neck, pj.head, 0.1), 0.05], [between(pj.rs, pj.neck, 0.45), 0.05]]) + hull([pj.neck, 0.052], [pj.head, 0.045]);
@@ -149,21 +161,26 @@ export default function Figure({ base, moves, camera = CAM, speed = 1, playing =
   });
 
   // Cabeza: el pelo detrás y la cara hacia donde mira.
-  const up = between(j.neck, j.head, 1), dir = rotY([0, 0, 1], pose.yaw * 0.3);
+  const up = between(j.neck, j.head, 1), dir = boxing ? rotY([0, 0, 1], pose.yaw * 0.3) : faceOf(pose);
   const off = (f: number, u: number): V3 => {
     const ax: V3 = [j.head[0] - j.neck[0], j.head[1] - j.neck[1], j.head[2] - j.neck[2]];
     const L = Math.max(1e-6, Math.hypot(ax[0], ax[1], ax[2]));
     return P([up[0] + dir[0] * f + (ax[0] / L) * u, up[1] + dir[1] * f + (ax[1] / L) * u, up[2] + dir[2] * f + (ax[2] / L) * u]);
   };
+  // De espaldas, el pelo tapa la cara.
+  const away = P(dir)[2] < -0.45;
   const hair = hull([off(-0.022, 0.03), 0.092], [off(0.012, 0.045), 0.088]);
-  const face = chain([[off(0.03, 0.012), 0.079], [off(0.042, -0.045), 0.052]]);
+  // De frente no se nota; al girar la cabeza, la nariz dice hacia dónde.
+  const nose = pose.look ? hull([off(0.06, 0.0), 0.03], [off(0.122, -0.012), 0.015]) : '';
+  const face = nose + chain([[off(0.03, 0.012), 0.079], [off(0.042, -0.045), 0.052]]);
   items.push({
-    z: pj.head[2] + 0.01,
+    z: Math.max(pj.head[2] + 0.01, torsoZ + 0.002),
     el: (
       <g key="head">
         <path d={hair + face} className="fig-edge" strokeWidth={0.026} />
+        {away && <path d={face} fill={skin(Math.min(1, near(pj.head) + 0.1))} />}
         <path d={hair} fill={tone(kt, [40, 40, 47], [62, 62, 72])} />
-        <path d={face} fill={skin(Math.min(1, near(pj.head) + 0.1))} />
+        {!away && <path d={face} fill={skin(Math.min(1, near(pj.head) + 0.1))} />}
       </g>
     ),
   });
@@ -175,7 +192,17 @@ export default function Figure({ base, moves, camera = CAM, speed = 1, playing =
     put(`ua${s}`, zu, [[sh, 0.067], [between(sh, el, 0.45), 0.055], [el, 0.044]], c);
     put(`fa${s}`, zf, [[el, 0.044], [between(el, h, 0.3), 0.048], [h, 0.033]], c);
     items.push({ z: Math.max(zu, zf) + 0.001, el: <path key={`el${s}`} d={hull([el, 0.045], [between(el, sh, 0.15), 0.046])} fill={c} /> });
-    if (!boxing) { put(`h${s}`, h[2] + 0.012, [[h, 0.04], [between(el, h, 1.12), 0.036]], c); return; }
+    if (!boxing) {
+      // La mano sigue al antebrazo, salvo que se diga hacia dónde apunta.
+      const own = s === 'l' ? pose.lw : pose.rw, w = j[`${s}h`], d = own && unit(own);
+      const tip = (m: number): V3 => (d ? P([w[0] + d[0] * m, w[1] + d[1] * m, w[2] + d[2] * m]) : between(el, h, 1.12));
+      if (d && s === 'r' && pose.thumb) {
+        const u = unit(pose.thumb), m: V3 = [w[0] + d[0] * 0.04, w[1] + d[1] * 0.04, w[2] + d[2] * 0.04];
+        put('thumb', h[2] + 0.02, [[P(m), 0.022], [P([m[0] + u[0] * 0.07 + d[0] * 0.03, m[1] + u[1] * 0.07 + d[1] * 0.03, m[2] + u[2] * 0.07 + d[2] * 0.03]), 0.016]], c);
+      }
+      put(`h${s}`, h[2] + 0.012, d ? [[h, 0.034], [tip(0.07), 0.041], [tip(0.15), 0.026]] : [[h, 0.04], [tip(0), 0.036]], c);
+      return;
+    }
     const g = glove(k), tip = between(el, h, 1.24);
     // Con el antebrazo de frente a la cámara el guante se ve redondo.
     items.push({
@@ -190,25 +217,22 @@ export default function Figure({ base, moves, camera = CAM, speed = 1, playing =
     });
   });
 
-  // El material: una barra con sus discos, mancuernas o una pesa rusa.
-  const mid: V3 = between(j.lh, j.rh, 0.5);
-  if (prop === 'barbell') {
-    const ends = ([-0.62, 0.62] as const).map((x) => P([x, mid[1], mid[2]]));
-    items.push({ z: (ends[0][2] + ends[1][2]) / 2 + 0.05, el: <line key="bar" x1={ends[0][0]} y1={ends[0][1]} x2={ends[1][0]} y2={ends[1][1]} className="fig-bar" strokeWidth={0.035} /> });
-    ends.forEach((e, i) => items.push({ z: e[2] + 0.06, el: <circle key={`plate${i}`} cx={e[0]} cy={e[1]} r={0.17} className="fig-plate" strokeWidth={0.03} /> }));
-  }
-  if (prop === 'dumbbells') (['lh', 'rh'] as const).forEach((h) => items.push({ z: pj[h][2] + 0.03, el: <circle key={`db${h}`} cx={pj[h][0]} cy={pj[h][1]} r={0.075} className="fig-plate" strokeWidth={0.025} /> }));
-  if (prop === 'kettlebell') { const k = P([mid[0], mid[1] - 0.13, mid[2]]); items.push({ z: k[2] + 0.04, el: <circle key="kb" cx={k[0]} cy={k[1]} r={0.1} className="fig-plate" strokeWidth={0.025} /> }); }
-  scene?.lines?.forEach(([a, b, w], i) => { const pa = P(a), pb = P(b); items.push({ z: Math.min(pa[2], pb[2]) - 0.2, el: <line key={`sc${i}`} x1={pa[0]} y1={pa[1]} x2={pb[0]} y2={pb[1]} className="fig-scene" strokeWidth={w} /> }); });
+  if (scene) items.push(...gearLayers(scene, j, pose.item, camera));
   items.sort((a, b) => a.z - b.z);
 
-  const feet = (pj.lf[0] + pj.rf[0]) / 2;
+  // La sombra: bajo los pies, o a lo largo de lo que esté cerca del suelo.
+  const low3 = (Object.keys(j) as (keyof Joints)[]).filter((k) => j[k][1] < 0.45).map((k) => pj[k][0]);
+  const sx0 = Math.min(pj.lf[0], pj.rf[0], ...low3), sx1 = Math.max(pj.lf[0], pj.rf[0], ...low3), feet = (sx0 + sx1) / 2;
   // Con un solo golpe su recorrido está siempre; en una combinación, el del golpe de ahora.
   const way = paths[moves.length === 1 ? 0 : move] ?? null;
   return (
-    <svg className="fig" viewBox={view.join(' ')} role="img" aria-label={label}>
-      <g transform={mirror ? `translate(${2 * view[0] + view[2]} 0) scale(-1 1)` : undefined}>
-        <ellipse cx={feet} cy={0.03} rx={0.5} ry={0.07} className="fig-floor" />
+    <svg className="fig" viewBox={frame.join(' ')} role="img" aria-label={label}>
+      <g transform={mirror ? `translate(${2 * frame[0] + frame[2]} 0) scale(-1 1)` : undefined}>
+        <ellipse cx={feet} cy={0.03} rx={Math.max(0.5, (sx1 - sx0) / 2 + 0.16)} ry={0.07} className="fig-floor" />
+        {ground && Array.from({ length: 9 }, (_, i) => {
+          const z = 2.4 - ((i * 0.6 + (now / speed) * ground) % 5.4) + 0.3, p = P([-0.34, 0, z]), q = P([0.34, 0, z]);
+          return <line key={`gr${i}`} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} className="fig-tick" strokeWidth={0.02} />;
+        })}
         {!way && trail.length > 1 && trail.slice(1).map((p, i) => (
           <line key={`t${i}`} x1={trail[i][0]} y1={trail[i][1]} x2={p[0]} y2={p[1]} className="fig-trail" strokeWidth={0.02 + (i / TRAIL) * 0.06} opacity={((i + 1) / trail.length) * 0.6} />
         ))}
