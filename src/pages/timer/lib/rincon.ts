@@ -59,7 +59,7 @@ export function notationTokens(notation: string): string[] {
 export function comboSpeech(combo: Pick<RinconCombo, 'notation' | 'nameKey'>, t: TFn): string {
   if (combo.nameKey) return t(combo.nameKey);
   return notationTokens(combo.notation)
-    .map((tok) => t(tokenKey(tok), { defaultValue: tok }))
+    .map((tok, i) => { const s = t(tokenKey(tok), { defaultValue: tok }); return i ? s.charAt(0).toLowerCase() + s.slice(1) : s; })
     .join(', ');
 }
 

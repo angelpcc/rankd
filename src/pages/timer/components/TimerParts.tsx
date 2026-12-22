@@ -40,16 +40,26 @@ export function TimeStepper({ label, value, onChange, step, min = 0, max = 3600 
   );
 }
 
+/** Las pestañas de arriba. Combinaciones, solo para aficionados: quien compite la tiene dentro de "Con voz". */
+export type TimerTab = TimerMode | 'combos';
+export function TimerTabs({ value, onChange, withCombos }: { value: TimerTab; onChange: (m: TimerTab) => void; withCombos?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <Switch<TimerTab> label={t('ap_tm_title')} value={value} onChange={onChange}
+      items={[{ id: 'classic', label: t('ap_tm_normal') }, { id: 'rincon', label: t('ap_tm_voice') }, ...(withCombos ? [{ id: 'combos' as const, label: t('ap_tm_combos') }] : [])]} />
+  );
+}
+
 /** Preparar la sesión: modo arriba, ajustes en medio y empezar abajo. */
-export function SetupFrame({ mode, onMode, onBack, total, warn, disabled, onStart, children }: {
-  mode: TimerMode; onMode: (m: TimerMode) => void; onBack: () => void; total: number; warn?: string; disabled?: boolean; onStart: () => void; children: ReactNode;
+export function SetupFrame({ mode, onMode, withCombos, onBack, total, warn, disabled, onStart, children }: {
+  mode: TimerMode; onMode: (m: TimerTab) => void; withCombos?: boolean; onBack: () => void; total: number; warn?: string; disabled?: boolean; onStart: () => void; children: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
     <div className="ap tm">
       <main className="ap-main">
         <ScreenHead title={t('ap_tm_title')} onBack={onBack} />
-        <Switch label={t('ap_tm_title')} value={mode} onChange={onMode} items={[{ id: 'classic', label: t('ap_tm_normal') }, { id: 'rincon', label: t('ap_tm_voice') }]} />
+        <TimerTabs value={mode} onChange={onMode} withCombos={withCombos} />
         {children}
       </main>
       <div className="tm-start" data-bottom-bar>
