@@ -915,4 +915,5 @@ export default {
   ap_av_type: 'Solo valen fotos JPG, PNG, WEBP o GIF',
   ap_av_size: 'La foto no puede pasar de 5 MB',
   ap_av_error: 'No se ha podido subir la foto. Prueba otra vez.',
+  ap_tm_skip: 'Saltar el descanso',
 };

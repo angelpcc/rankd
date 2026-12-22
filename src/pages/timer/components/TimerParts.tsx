@@ -105,7 +105,7 @@ export function RunFrame({ engine, rounds, muted, onToggleMute, onExit, onRestar
   combo?: string | null; comboHint?: string; warn?: string; extra?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const { state, schedule, pause, resume } = engine;
+  const { state, schedule, pause, resume, skipRest } = engine;
   const running = state.status === 'running';
   const { supported } = useWakeLock(running);
   const burst = state.inBurst && state.segType === 'round';
@@ -152,7 +152,7 @@ export function RunFrame({ engine, rounds, muted, onToggleMute, onExit, onRestar
       <div className="tm-ctrl">
         <button type="button" aria-label={t('tm_reset')} onClick={onRestart}><i aria-hidden className="ri-restart-line" /></button>
         <button type="button" className="tm-main" aria-label={t(running ? 'tm_pause' : 'tm_resume')} onClick={running ? pause : resume}><i aria-hidden className={running ? 'ri-pause-fill' : 'ri-play-fill'} /></button>
-        {extra ?? <span style={{ width: 60 }} />}
+        {extra ?? <button type="button" aria-label={t('ap_tm_skip')} disabled={!running || state.segType === 'round'} onClick={skipRest}><i aria-hidden className="ri-skip-forward-line" /></button>}
       </div>
     </div>
   );
