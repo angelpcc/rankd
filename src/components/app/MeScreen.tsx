@@ -40,6 +40,10 @@ export default function MeScreen({ profile, children }: { profile: Profile; chil
   const isFighter = profile.user_type === 'fighter';
   const lang = i18n.language?.startsWith('en') ? 'en' : 'es';
 
+  // Con carga completa: navegando por dentro, la pantalla protegida ganaba la
+  // carrera y se acababa en el formulario de acceso en vez de en la portada.
+  const leave = async () => { await signOut(); window.location.replace('/'); };
+
   const setLang = async (next: 'es' | 'en') => {
     await loadLanguage(next).catch(() => { /* sin red: se queda como está */ });
     await i18n.changeLanguage(next);
@@ -71,7 +75,7 @@ export default function MeScreen({ profile, children }: { profile: Profile; chil
       </div>
 
       <div className="ap-list" style={{ marginTop: 28 }}>
-        <Item icon="ri-logout-box-r-line" label={t('nav_sign_out')} onClick={async () => { await signOut(); navigate('/'); }} />
+        <Item icon="ri-logout-box-r-line" label={t('nav_sign_out')} onClick={leave} />
       </div>
 
       <BottomSheet open={sheet === 'lang'} onClose={() => setSheet(null)} title={t('ap_language')}>
