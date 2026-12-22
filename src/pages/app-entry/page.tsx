@@ -3,7 +3,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { homeRouteFor } from '@/lib/homeRoute';
 import RouteLoading from '@/router/RouteLoading';
 
-// Puerta de la app instalada en el móvil (start_url del manifest).
+// Puerta de la app: el icono instalado en el móvil (start_url del manifest) y,
+// con la sesión iniciada, también la raíz (src/pages/home/HomeEntry.tsx).
 //
 // Antes el icono abría la Home pública, que está tras "Próximamente": con la
 // sesión cerrada no había forma de salir, porque la app instalada no tiene
@@ -18,5 +19,5 @@ export default function AppEntry() {
   if (pendingInvite) return <Navigate to="/unirse" replace />;
   // Sin perfil todavía: el panel ya sabe esperar y explicar qué pasa.
   if (!profile) return <Navigate to="/dashboard" replace />;
-  return <Navigate to={homeRouteFor(profile.user_type, profile.athlete_mode, user.email)} replace />;
+  return <Navigate to={homeRouteFor(profile.user_type, user.email)} replace />;
 }

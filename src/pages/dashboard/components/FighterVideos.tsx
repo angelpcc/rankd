@@ -46,6 +46,7 @@ export default function FighterVideos({ fighter, videos, onChange, onNeedProfile
 
   return (
     <>
+      <button type="button" className="rk-cta w-full mb-3" onClick={() => setOpen(true)}>{t('dash_video_add')}</button>
       {videos.length === 0 ? (
         <Empty icon="ri-video-line" title={t('ap_videos_empty')} text={t('ap_videos_empty_text')} />
       ) : (
@@ -61,8 +62,6 @@ export default function FighterVideos({ fighter, videos, onChange, onNeedProfile
           ))}
         </div>
       )}
-      <button type="button" className="rk-cta w-full mt-4" onClick={() => setOpen(true)}>{t('dash_video_add')}</button>
-
       <BottomSheet open={open} onClose={() => setOpen(false)} title={t('dash_video_add')}
         footer={<button type="button" className="rk-cta w-full" disabled={busy || !title.trim() || !url.trim()} onClick={add}>{busy ? t('dash_saving') : t('mc_save')}</button>}>
         <div className="space-y-5">

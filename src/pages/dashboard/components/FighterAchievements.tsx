@@ -45,6 +45,7 @@ export default function FighterAchievements({ fighter, items, onChange, onNeedPr
 
   return (
     <>
+      <button type="button" className="rk-cta w-full mb-3" onClick={() => setOpen(true)}>{t('dash_ach_add')}</button>
       {items.length === 0 ? (
         <Empty icon="ri-trophy-line" title={t('ap_titles_empty')} text={t('ap_titles_empty_text')} />
       ) : (
@@ -58,8 +59,6 @@ export default function FighterAchievements({ fighter, items, onChange, onNeedPr
           ))}
         </div>
       )}
-      <button type="button" className="rk-cta w-full mt-4" onClick={() => setOpen(true)}>{t('dash_ach_add')}</button>
-
       <BottomSheet open={open} onClose={() => setOpen(false)} title={t('dash_ach_add')}
         footer={<button type="button" className="rk-cta w-full" disabled={busy || !title.trim()} onClick={add}>{busy ? t('dash_saving') : t('mc_save')}</button>}>
         <div className="space-y-5">

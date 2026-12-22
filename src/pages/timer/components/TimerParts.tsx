@@ -40,16 +40,26 @@ export function TimeStepper({ label, value, onChange, step, min = 0, max = 3600 
   );
 }
 
+/** Las pestañas de arriba. Combinaciones, solo para aficionados: quien compite la tiene dentro de "Con voz". */
+export type TimerTab = TimerMode | 'combos';
+export function TimerTabs({ value, onChange, withCombos }: { value: TimerTab; onChange: (m: TimerTab) => void; withCombos?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <Switch<TimerTab> label={t('ap_tm_title')} value={value} onChange={onChange}
+      items={[{ id: 'classic', label: t('ap_tm_normal') }, { id: 'rincon', label: t('ap_tm_voice') }, ...(withCombos ? [{ id: 'combos' as const, label: t('ap_tm_combos') }] : [])]} />
+  );
+}
+
 /** Preparar la sesión: modo arriba, ajustes en medio y empezar abajo. */
-export function SetupFrame({ mode, onMode, onBack, total, warn, disabled, onStart, children }: {
-  mode: TimerMode; onMode: (m: TimerMode) => void; onBack: () => void; total: number; warn?: string; disabled?: boolean; onStart: () => void; children: ReactNode;
+export function SetupFrame({ mode, onMode, withCombos, onBack, total, warn, disabled, onStart, children }: {
+  mode: TimerMode; onMode: (m: TimerTab) => void; withCombos?: boolean; onBack: () => void; total: number; warn?: string; disabled?: boolean; onStart: () => void; children: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
     <div className="ap tm">
       <main className="ap-main">
         <ScreenHead title={t('ap_tm_title')} onBack={onBack} />
-        <Switch label={t('ap_tm_title')} value={mode} onChange={onMode} items={[{ id: 'classic', label: t('ap_tm_normal') }, { id: 'rincon', label: t('ap_tm_voice') }]} />
+        <TimerTabs value={mode} onChange={onMode} withCombos={withCombos} />
         {children}
       </main>
       <div className="tm-start" data-bottom-bar>
@@ -95,7 +105,7 @@ export function RunFrame({ engine, rounds, muted, onToggleMute, onExit, onRestar
   combo?: string | null; comboHint?: string; warn?: string; extra?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const { state, schedule, pause, resume } = engine;
+  const { state, schedule, pause, resume, skipRest } = engine;
   const running = state.status === 'running';
   const { supported } = useWakeLock(running);
   const burst = state.inBurst && state.segType === 'round';
@@ -142,7 +152,7 @@ export function RunFrame({ engine, rounds, muted, onToggleMute, onExit, onRestar
       <div className="tm-ctrl">
         <button type="button" aria-label={t('tm_reset')} onClick={onRestart}><i aria-hidden className="ri-restart-line" /></button>
         <button type="button" className="tm-main" aria-label={t(running ? 'tm_pause' : 'tm_resume')} onClick={running ? pause : resume}><i aria-hidden className={running ? 'ri-pause-fill' : 'ri-play-fill'} /></button>
-        {extra ?? <span style={{ width: 60 }} />}
+        {extra ?? <button type="button" aria-label={t('ap_tm_skip')} disabled={!running || state.segType === 'round'} onClick={skipRest}><i aria-hidden className="ri-skip-forward-line" /></button>}
       </div>
     </div>
   );

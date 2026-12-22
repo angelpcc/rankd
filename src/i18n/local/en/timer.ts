@@ -256,7 +256,6 @@ export default {
   tm_rc_done: 'Done',
   tm_rc_back_lib: 'Back to library',
   tm_rc_combo_name: 'Name',
-  tm_rc_combo_name_ph: "e.g. Today's class combo",
   tm_rc_sport_label: 'Sport',
   tm_rc_category: 'Category',
   tm_rc_need_moves: 'Add at least one strike.',
@@ -307,4 +306,5 @@ export default {
   tm_rc_save_activity: 'Save as activity',
   tm_rc_saved_activity: 'Saved to your activity log (boxing)',
   tm_rc_note_combos: 'The Corner · Combos: {{list}}',
+  tm_rc_tok_block: 'Block',
 };

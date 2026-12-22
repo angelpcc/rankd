@@ -1,19 +1,18 @@
 import { isAdminEmail } from '@/lib/admin';
 
 /**
- * Pantalla de inicio de cada cuenta ya creada: la misma a la que lleva el
- * login (routeByProfile en src/pages/auth/page.tsx). Si cambia allí, cambia aquí.
+ * Lo primero que ve cada cuenta al abrir la app con la sesión iniciada. Quien
+ * entrena o compite, Hoy; también el administrador si su cuenta es de peleador
+ * (al panel se llega con el escudo de la barra de arriba).
  */
 export function homeRouteFor(
   userType: string | null | undefined,
-  athleteMode: string | null | undefined,
   email: string | null | undefined,
 ): string {
+  if (userType === 'fighter') return '/mi-esquina';
   if (isAdminEmail(email)) return '/admin';
-  if (userType === 'fighter' && athleteMode === 'hobby') return '/mi-esquina';
   switch (userType) {
     case 'coach': return '/club';
-    case 'fighter': return '/dashboard/fighter';
     case 'brand': return '/dashboard/brand';
     case 'promoter':
     case 'gym':

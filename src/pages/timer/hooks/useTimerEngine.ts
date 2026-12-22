@@ -182,6 +182,15 @@ export function useTimerEngine(config: TimerConfig, muted: boolean) {
     setState((st) => ({ ...st, status: 'running' }));
   }, []);
 
+  /** Pasa al siguiente asalto. Solo desde el descanso o la preparación: un asalto
+   *  no se salta, para que los minutos que se guardan sean los que se han hecho. */
+  const skipRest = useCallback(() => {
+    const seg = scheduleRef.current[segIndexRef.current];
+    if (statusRef.current !== 'running' || !seg || seg.type === 'round') return;
+    soundsRef.current.unlock();
+    segEndAtRef.current = Date.now();
+  }, []);
+
   const reset = useCallback(() => {
     statusRef.current = 'idle';
     segIndexRef.current = 0;
@@ -192,5 +201,5 @@ export function useTimerEngine(config: TimerConfig, muted: boolean) {
     setState(IDLE);
   }, []);
 
-  return { state, schedule, start, pause, resume, reset, sounds: soundsRef.current };
+  return { state, schedule, start, pause, resume, skipRest, reset, sounds: soundsRef.current };
 }

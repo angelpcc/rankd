@@ -18,7 +18,7 @@ export default function ComoFuncionaPage() {
 
   return (
     <PublicPage>
-      <ScreenHead title={t('nav_how_it_works')} sub={t('ap_ho_sub')} />
+      <ScreenHead title={t('nav_how_it_works')} sub={t('ap_ro_sub')} />
       <RolePaths start={FROM[params.get('role') || ''] || 'fighter'} />
       {!user && <button type="button" className="rk-cta w-full mt-6" onClick={() => navigate('/auth?register=1')}>{t('btn_create_free')}</button>}
 

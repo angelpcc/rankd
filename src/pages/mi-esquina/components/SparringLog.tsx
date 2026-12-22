@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, type Profile } from '@/lib/supabase';
 import { fmtDecimal } from '@/lib/formatNumber';
@@ -13,6 +13,8 @@ import SparringPlayer from './SparringPlayer';
 interface Props {
   profile: Profile;
   showToast: (msg: string, type?: 'success' | 'error') => void;
+  /** Abre directamente la hoja para apuntar uno. */
+  startNew?: boolean;
 }
 
 interface Sparring {
@@ -42,7 +44,7 @@ const dropVideo = (path: string) => supabase.storage.from('sparring-videos').rem
  * Sparring: lo que más se parece a pelear. Se apunta en medio minuto (asaltos
  * y qué funcionó) y lo que no funcionó vuelve a salir arriba para repasarlo.
  */
-export default function SparringLog({ profile, showToast }: Props) {
+export default function SparringLog({ profile, showToast, startNew }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'en' ? 'en-GB' : 'es-ES';
   const { items, state, retry, save, remove } = useOwnRows<Sparring>('sparring_sessions', profile.id, 'session_date');
@@ -53,6 +55,15 @@ export default function SparringLog({ profile, showToast }: Props) {
   const [playing, setPlaying] = useState<Sparring | null>(null);
   const [limit, setLimit] = useState(PAGE);
   const [saving, setSaving] = useState(false);
+
+  const fresh = (): Partial<Sparring> => ({ session_date: isoOf(new Date()), rounds: items[0]?.rounds ?? 5, round_minutes: Number(items[0]?.round_minutes) || 3, intensity: 3 });
+  const started = useRef(false);
+  useEffect(() => {
+    if (!startNew || started.current || state !== 'ready') return;
+    started.current = true;
+    setForm(fresh());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startNew, state]);
 
   if (state !== 'ready') return <RowsGate state={state} icon="ri-boxing-line" onRetry={retry} />;
   if (playing) return <SparringPlayer profile={profile} sparring={playing} showToast={showToast} onBack={() => setPlaying(null)} />;
@@ -107,7 +118,7 @@ export default function SparringLog({ profile, showToast }: Props) {
 
   return (
     <>
-      <button type="button" className="rk-cta w-full" onClick={() => open({ session_date: isoOf(new Date()), rounds: items[0]?.rounds ?? 5, round_minutes: Number(items[0]?.round_minutes) || 3, intensity: 3 })}>{t('mc_sp_new')}</button>
+      <button type="button" className="rk-cta w-full" onClick={() => open(fresh())}>{t('mc_sp_new')}</button>
 
       {items.length === 0 ? <div className="mt-4"><Empty icon="ri-boxing-line" title={t('mc_sp_empty')} text={t('mc_sp_subtitle')} /></div> : (
         <>

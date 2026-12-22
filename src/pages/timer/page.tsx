@@ -9,9 +9,13 @@ import { isViewingAs } from '@/lib/viewAs';
 import { isoOf } from '@/lib/week';
 import { PageLoading } from '@/components/app/AppShell';
 import { showToast } from '@/components/app/toast';
+import { ScreenHead } from '@/components/app/ui';
 import { loadBoxingById, toTimerConfig, touchBoxingSession, type BoxingSession } from '@/pages/mi-esquina/lib/boxing';
+import CombosScreen from './components/combos/CombosScreen';
+import { EMPTY_DRAFT, tokensOf, type Draft } from './components/combos/strikes';
 import RinconRunner, { type RinconSummary } from './components/RinconRunner';
 import RinconSetup from './components/RinconSetup';
+import { TimerTabs, type TimerTab } from './components/TimerParts';
 import TimerRunner from './components/TimerRunner';
 import TimerSetup from './components/TimerSetup';
 import { roundComboParts } from './lib/combos';
@@ -46,7 +50,11 @@ export default function TimerPage() {
 
   // Un entreno ya preparado llega por la dirección (?session=<id>) y no por el
   // estado de navegación: así no se pierde al recargar.
-  const [params] = useSearchParams();
+  // Las Combinaciones también van en la dirección (?ver=combinaciones): se llega
+  // directo desde Hoy y desde Registrar.
+  const [params, setParams] = useSearchParams();
+  const inCombos = params.get('ver') === 'combinaciones';
+  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const boxingId = params.get('session');
   const [boxing, setBoxing] = useState<BoxingSession | null>(null);
 
@@ -126,22 +134,47 @@ export default function TimerPage() {
 
   if (authLoading || !user || !profile) return <PageLoading />;
 
-  const changeMode = (m: TimerMode) => { setMode(m); saveTimerMode(m); };
+  const isHobby = profile.athlete_mode === 'hobby';
+  const changeMode = (m: TimerTab) => {
+    if (m === 'combos') { setParams({ ver: 'combinaciones' }, { replace: true }); return; }
+    setMode(m); saveTimerMode(m);
+    if (inCombos) setParams({}, { replace: true });
+  };
+  /** Abre Combinaciones; con una dada, para cambiarla. */
+  const build = (c?: RinconCombo) => {
+    if (c) setDraft({ id: c.id, name: c.name === c.notation ? '' : c.name, tokens: tokensOf(c) });
+    setParams({ ver: 'combinaciones' });
+  };
   const back = () => { if ((window.history.state as { idx?: number } | null)?.idx) navigate(-1); else navigate('/mi-esquina'); };
   const run = () => { timerSounds.muted = muted; timerSounds.unlock(); try { window.speechSynthesis?.cancel(); } catch { /* sin voz */ } setPhase('run'); };
   const shared = { muted, onToggleMute: () => setMuted((m) => !m), onExit: () => setPhase('setup') };
 
+  const updateVoiceCustom = (c: RinconCombo) => setVoiceCustom(voiceCustom.map((x) => (x.id === c.id ? c : x)));
+  const deleteVoiceCustom = (id: string) => { setVoiceCustom(voiceCustom.filter((x) => x.id !== id)); setVoice((v) => ({ ...v, comboIds: v.comboIds.filter((x) => x !== id) })); };
+
+  if (inCombos && phase === 'setup') {
+    return (
+      <div className="ap tm">
+        <main className="ap-main">
+          <ScreenHead title={t(isHobby ? 'ap_tm_title' : 'ap_tm_combos')} onBack={back} />
+          {isHobby && <TimerTabs value="combos" onChange={changeMode} withCombos />}
+          <CombosScreen config={voice} combos={voiceCombos} draft={draft} onDraft={setDraft} showToast={showToast}
+            onSaveCustom={(c) => setVoiceCustom([c, ...voiceCustom])} onUpdateCustom={updateVoiceCustom} onDeleteCustom={deleteVoiceCustom}
+            onTrain={(c) => { setVoice((v) => ({ ...v, sport: c.sport, comboIds: [c.id] })); changeMode('rincon'); }} />
+        </main>
+      </div>
+    );
+  }
+
   if (mode === 'rincon') {
     return phase === 'run' ? <RinconRunner config={voice} combos={voiceCombos} onSave={saveVoice} {...shared} /> : (
       <RinconSetup mode={mode} onMode={changeMode} config={voice} onConfig={setVoice} onStart={run} onBack={back} combos={voiceCombos}
-        onSaveCustom={(c) => setVoiceCustom([c, ...voiceCustom])} onUpdateCustom={(c) => setVoiceCustom(voiceCustom.map((x) => (x.id === c.id ? c : x)))}
-        onDeleteCustom={(id) => { setVoiceCustom(voiceCustom.filter((x) => x.id !== id)); setVoice((v) => ({ ...v, comboIds: v.comboIds.filter((x) => x !== id) })); }}
-        presets={voicePresets} onSavePreset={(p) => setVoicePresets([p, ...voicePresets])} onDeletePreset={(id) => setVoicePresets(voicePresets.filter((x) => x.id !== id))} showToast={showToast}
-        demo={profile.athlete_mode === 'hobby'} />
+        onBuild={build} onDeleteCustom={deleteVoiceCustom} withCombos={isHobby}
+        presets={voicePresets} onSavePreset={(p) => setVoicePresets([p, ...voicePresets])} onDeletePreset={(id) => setVoicePresets(voicePresets.filter((x) => x.id !== id))} showToast={showToast} />
     );
   }
   return phase === 'run' ? <TimerRunner config={config} onSave={saveClassic} {...shared} /> : (
-    <TimerSetup mode={mode} onMode={changeMode} config={config} onConfig={setConfig} onStart={run} onBack={back} loaded={boxing} discipline={discipline}
+    <TimerSetup mode={mode} onMode={changeMode} withCombos={isHobby} config={config} onConfig={setConfig} onStart={run} onBack={back} loaded={boxing} discipline={discipline}
       presets={presets} onSavePreset={(p) => setPresets([p, ...presets])} onDeletePreset={(id) => setPresets(presets.filter((x) => x.id !== id))}
       customCombos={custom} onSaveCustom={(c) => setCustom([c, ...custom])} onDeleteCustom={(id) => setCustom(custom.filter((x) => x.id !== id))} onAdvisor={askAdvisor} showToast={showToast} />
   );

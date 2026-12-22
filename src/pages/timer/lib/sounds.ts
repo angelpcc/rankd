@@ -47,6 +47,9 @@ function pedirCategoriaPlayback(): void {
     if (nav.audioSession) nav.audioSession.type = 'playback';
   } catch { /* la API no está o el navegador no la permite */ }
 }
+/** En pausa: por el navegador («suspended») o, en iPhone, porque entró una
+ *  llamada o Siri («interrupted»). De los dos se sale igual. */
+const dormido = (ctx: AudioContext) => ctx.state !== 'running' && ctx.state !== 'closed';
 type Wave = 'sine' | 'square' | 'sawtooth' | 'triangle';
 
 export class TimerSounds {
@@ -85,7 +88,7 @@ export class TimerSounds {
         comp.connect(this.ctx.destination);
         this.master = master;
       }
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (dormido(this.ctx)) void this.ctx.resume().catch(() => {});
       // Ceba iOS: un buffer de 1 muestra reproducido dentro del gesto "abre" el audio.
       const buf = this.ctx.createBuffer(1, 1, 22050);
       const src = this.ctx.createBufferSource();
@@ -108,8 +111,8 @@ export class TimerSounds {
    */
   keepAlive(): void {
     if (this.muted || !this.ctx) return;
-    if (this.ctx.state === 'suspended') {
-      try { this.ctx.resume(); } catch { /* se reintentará al siguiente tic */ }
+    if (dormido(this.ctx)) {
+      try { void this.ctx.resume().catch(() => {}); } catch { /* se reintentará al siguiente tic */ }
     }
   }
 
@@ -338,7 +341,7 @@ export class TimerSounds {
       this.unlock();
       const ctx = this.ctx;
       if (!ctx) return false;
-      if (ctx.state === 'suspended') {
+      if (dormido(ctx)) {
         try { await ctx.resume(); } catch { /* el navegador puede negarse */ }
       }
       if (ctx.state !== 'running') return false;

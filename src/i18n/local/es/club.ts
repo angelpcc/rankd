@@ -53,7 +53,7 @@ export default {
   cl_sum_sessions_week_one: 'Sesión esta semana',
   cl_sum_sessions_week_other: 'Sesiones esta semana',
   cl_sum_upcoming: 'Próximas sesiones',
-  cl_sum_no_upcoming: 'No hay sesiones planificadas por delante.',
+  cl_sum_no_upcoming: 'No hay sesiones planificadas',
   cl_sum_quick_plan: 'Planificar la semana',
   cl_sum_quick_roster: 'Mis boxeadores',
   cl_sum_quick_roster_own: 'Mis alumnos',

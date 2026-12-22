@@ -1,7 +1,7 @@
 import './resumen.css';
 import './training.css';
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
 import { isMissingTable } from '@/lib/dbState';
@@ -10,9 +10,10 @@ import { useAuth } from '@/hooks/useAuth';
 import { useSEO } from '@/hooks/useSEO';
 import AppShell from '@/components/app/AppShell';
 import { LOGGED_EVENT, OPEN_LOG_EVENT } from '@/components/app/AppBars';
-import { TRACK, panelTab, rememberTrack, type TrackId } from '@/components/app/nav';
+import { TRACK, panelTab, rememberTrack, ringPath, type TrackId } from '@/components/app/nav';
 import { showToast } from '@/components/app/toast';
-import { Item, Switch } from '@/components/app/ui';
+import { PhotoTile } from '@/components/app/Tiles';
+import { Switch } from '@/components/app/ui';
 import RouteLoading from '@/router/RouteLoading';
 import { trainingSummary, type TrainingRow } from './lib/trainingSummary';
 import SignedOut from './components/SignedOut';
@@ -30,7 +31,7 @@ import WeightTracker from './components/WeightTracker';
 import FuerzaSection from './components/FuerzaSection';
 import FighterTraining from './components/FighterTraining';
 import NutritionHub from './components/NutritionHub';
-import RingHub from './components/RingHub';
+import ComboArt from './components/ComboArt';
 
 // ════════════════════════════════════════════════════════════════
 // Mi Esquina: Hoy, Agenda y Progreso.
@@ -38,7 +39,7 @@ import RingHub from './components/RingHub';
 // La pantalla abierta está en la dirección (?s=fuerza&tab=biblioteca), así que
 // el botón de atrás del móvil vuelve a la anterior en vez de sacarte de aquí, y
 // recargar no te devuelve al principio.
-//   s     hoy (por defecto) · agenda · peso · fuerza · actividad · nutricion · ring
+//   s     hoy (por defecto) · agenda · peso · fuerza · actividad · nutricion
 //   tab   pestaña de esa pantalla
 //   date  día que se viene a registrar
 //   kind  tipo de actividad ya elegido
@@ -51,7 +52,6 @@ const TRACK_LABEL: Record<TrackId, string> = {
   fuerza: 'mc_pr_tab_strength',
   actividad: 'mc_pr_tab_activity',
   nutricion: 'mc_nav_nutrition',
-  ring: 'mc_nav_ring',
 };
 
 export default function MiEsquinaPage() {
@@ -72,7 +72,7 @@ export default function MiEsquinaPage() {
   const isHobby = profile?.athlete_mode === 'hobby';
   const mode: 'pro' | 'hobby' = isHobby ? 'hobby' : 'pro';
   const asked = params.get('s') || 'hoy';
-  const isTrack = (TRACK as readonly string[]).includes(asked) && !(isHobby && asked === 'ring');
+  const isTrack = (TRACK as readonly string[]).includes(asked);
   const section: Section = asked === 'agenda' ? 'agenda' : isTrack ? (asked as TrackId) : 'hoy';
   const tab = params.get('tab') || undefined;
   const date = params.get('date') || undefined;
@@ -107,6 +107,8 @@ export default function MiEsquinaPage() {
 
   if (loading) return <RouteLoading />;
   if (!user || !profile) return <SignedOut />;
+  // El Ring vivía aquí: los enlaces antiguos siguen llevando a él.
+  if (asked === 'ring' && !isHobby) return <Navigate to={ringPath(tab === 'notas' || tab === 'combates' ? tab : 'sparring')} replace />;
 
   const go = (s: Section, q: { tab?: string; date?: string; kind?: string } = {}, replace = false) => {
     const next = new URLSearchParams(s === 'hoy' ? {} : { s });
@@ -122,7 +124,7 @@ export default function MiEsquinaPage() {
     <AppShell profile={profile} section={section}>
       {isTrack && (
         <Switch<TrackId> label={t('ap_nav_progress')} value={section as TrackId}
-          items={TRACK.filter((id) => !(isHobby && id === 'ring')).map((id) => ({ id, label: t(TRACK_LABEL[id]) }))}
+          items={TRACK.map((id) => ({ id, label: t(TRACK_LABEL[id]) }))}
           onChange={(id) => go(id, {}, true)} />
       )}
 
@@ -159,8 +161,12 @@ export default function MiEsquinaPage() {
             <TodayFigures profile={profile} week={stats.week} refreshKey={refreshKey}
               onWeight={() => go('peso')} onFood={() => go('nutricion')} onAgenda={() => go('agenda')} />
 
-            <div className="ap-list">
-              <Item icon="ri-timer-line" label={t('ap_timer')} onClick={() => navigate('/mi-esquina/timer')} />
+            {/* Entrenar ya: el temporizador y, según la cuenta, combinaciones o sparring. */}
+            <div className="ti-two">
+              <PhotoTile image="saco-480" label={t('ap_ho2_timer')} hint={t('ap_ho2_timer_hint')} onClick={() => navigate('/mi-esquina/timer')} />
+              {isHobby
+                ? <PhotoTile art={<ComboArt />} label={t('ap_tm_combos')} hint={t('ap_ho2_combos_hint')} onClick={() => navigate('/mi-esquina/timer?ver=combinaciones')} />
+                : <PhotoTile image="sparring" label={t('mc_rg_sparring')} hint={t('ap_ho2_sparring_hint')} onClick={() => navigate(ringPath('sparring', true))} />}
             </div>
 
             {ready && (
@@ -186,7 +192,6 @@ export default function MiEsquinaPage() {
             onLogged={bump} />
         )}
         {section === 'nutricion' && <NutritionHub {...common} isHobby={!!isHobby} tab={tab} onTab={setTab} />}
-        {section === 'ring' && <RingHub {...common} tab={tab} onTab={setTab} />}
       </div>
     </AppShell>
   );

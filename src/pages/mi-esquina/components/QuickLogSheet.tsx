@@ -3,7 +3,7 @@
 //
 // Lo abre el botón Registrar de la barra, desde cualquier pantalla. El peso y
 // el agua se apuntan aquí mismo, porque son un número y un toque. Lo demás
-// lleva directo a su pantalla de registro.
+// lleva directo a su pantalla, en una cuadrícula que cabe entera.
 // ════════════════════════════════════════════════════════════════
 
 import { useEffect, useState, useRef } from 'react';
@@ -11,13 +11,15 @@ import { useTranslation } from 'react-i18next';
 import type { Profile } from '@/lib/supabase';
 import BottomSheet from '@/components/base/BottomSheet';
 import DailyCheckin from './DailyCheckin';
-import { Item } from '@/components/app/ui';
+import { IconTile } from '@/components/app/Tiles';
 import { guardarPesoHoy, leerAgua, leerPeso, sumarAgua } from '../lib/quickLog';
 
 export type QuickDestino =
   | { s: 'nutricion'; tab: 'diario' }
   | { s: 'fuerza' }
   | { s: 'actividad' }
+  | { s: 'sparring' }
+  | { s: 'combos' }
   | { s: 'timer' };
 
 interface Props {
@@ -134,12 +136,15 @@ export default function QuickLogSheet({ open, onClose, profile, showToast, onGo,
             ))}
           </div>
 
-          <div className="ap-list" style={{ background: 'var(--raised)' }}>
-            <Item icon="ri-weight-line" label={t('mc_ql_strength')} onClick={() => ir({ s: 'fuerza' })} />
-            <Item icon="ri-run-line" label={t('mc_ql_cardio')} hint={t('mc_ql_cardio_sub')} onClick={() => ir({ s: 'actividad' })} />
-            <Item icon="ri-restaurant-line" label={t('mc_ql_meal')} onClick={() => ir({ s: 'nutricion', tab: 'diario' })} />
-            <Item icon="ri-timer-line" label={t('mc_ql_boxing')} hint={t('mc_ql_boxing_sub')} onClick={() => ir({ s: 'timer' })} />
-            <Item icon="ri-pulse-line" label={t('mc_ql_checkin')} hint={t('mc_ql_checkin_sub')} onClick={() => setCheckin(true)} />
+          <div className="ti-three ti-raised">
+            <IconTile icon="ri-weight-line" label={t('mc_ql_strength')} onClick={() => ir({ s: 'fuerza' })} />
+            <IconTile icon="ri-run-line" label={t('mc_ql_cardio')} onClick={() => ir({ s: 'actividad' })} />
+            <IconTile icon="ri-restaurant-line" label={t('mc_ql_meal')} onClick={() => ir({ s: 'nutricion', tab: 'diario' })} />
+            <IconTile icon="ri-pulse-line" label={t('mc_ql_checkin')} onClick={() => setCheckin(true)} />
+            <IconTile icon="ri-timer-line" label={t('ap_ho2_timer')} onClick={() => ir({ s: 'timer' })} />
+            {profile.athlete_mode === 'hobby'
+              ? <IconTile icon="ri-boxing-line" label={t('ap_tm_combos')} onClick={() => ir({ s: 'combos' })} />
+              : <IconTile icon="ri-boxing-line" label={t('mc_rg_sparring')} onClick={() => ir({ s: 'sparring' })} />}
           </div>
         </div>
       )}

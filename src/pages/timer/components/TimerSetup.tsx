@@ -7,12 +7,13 @@ import { FACTORY_PRESETS, fmt, totalSessionSeconds, uid, type CustomCombo, type 
 import type { TimerMode } from '../lib/rincon';
 import { timerSounds } from '../lib/sounds';
 import CombosLibrary from './CombosLibrary';
-import { FormatsSheet, SetupFrame, TimeStepper } from './TimerParts';
+import { FormatsSheet, SetupFrame, TimeStepper, type TimerTab } from './TimerParts';
 import '@/pages/mi-esquina/fuerza.css';
 
 interface Props {
   mode: TimerMode;
-  onMode: (m: TimerMode) => void;
+  onMode: (m: TimerTab) => void;
+  withCombos?: boolean;
   config: TimerConfig;
   onConfig: (next: TimerConfig) => void;
   onStart: () => void;
@@ -35,7 +36,7 @@ const FACTORY_KEYS = ['ap_tm_p_amateur', 'ap_tm_p_pro', 'ap_tm_p_mma', 'ap_tm_p_
 
 /** Temporizador normal: formato, tres números y empezar. Lo demás, en hojas. */
 export default function TimerSetup(props: Props) {
-  const { mode, onMode, config, onConfig, onStart, onBack, loaded, discipline, presets, onSavePreset, onDeletePreset, customCombos, onSaveCustom, onDeleteCustom, onAdvisor, showToast } = props;
+  const { mode, onMode, withCombos, config, onConfig, onStart, onBack, loaded, discipline, presets, onSavePreset, onDeletePreset, customCombos, onSaveCustom, onDeleteCustom, onAdvisor, showToast } = props;
   const { t } = useTranslation();
   const [sheet, setSheet] = useState<'combos' | 'burst' | 'sound' | 'formats' | null>(null);
   // null = sin probar. true/false = el navegador deja sonar o lo bloquea.
@@ -50,7 +51,7 @@ export default function TimerSetup(props: Props) {
   const line = (p: Pick<Preset, 'rounds' | 'roundSec' | 'restSec'>) => `${p.rounds} × ${fmt(p.roundSec)} · ${t('tm_rest_dur').toLowerCase()} ${fmt(p.restSec)}`;
 
   return (
-    <SetupFrame mode={mode} onMode={onMode} onBack={onBack} total={totalSessionSeconds(config)} onStart={onStart}>
+    <SetupFrame mode={mode} onMode={onMode} withCombos={withCombos} onBack={onBack} total={totalSessionSeconds(config)} onStart={onStart}>
       {loaded ? (
         <div className="ap-list mt-4">
           <div className="st-done"><p>{loaded.name}</p><span>{[boxingSummary(loaded), loaded.warmupMin > 0 && t('tm_bx_warmup', { n: loaded.warmupMin }), loaded.cooldownMin > 0 && t('tm_bx_cooldown', { n: loaded.cooldownMin })].filter(Boolean).join(' · ')}</span></div>

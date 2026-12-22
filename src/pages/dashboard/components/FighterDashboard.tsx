@@ -5,11 +5,14 @@ import { supabase, type Profile, type Fighter, type FighterVideo, type FighterAc
 import { isMissingTable } from '@/lib/dbState';
 import { useFighterCompletion } from '@/hooks/useProfileCompletion';
 import AppShell, { ShellLoading } from '@/components/app/AppShell';
+import { OffersStrip } from '@/components/app/Discover';
 import MeScreen, { MeHeader } from '@/components/app/MeScreen';
+import { IconTile } from '@/components/app/Tiles';
 import { BlockHead, Item, ScreenHead, SwitchRow } from '@/components/app/ui';
 import { showToast } from '@/components/app/toast';
 import GearHub from '@/pages/mi-esquina/components/GearHub';
 import GymLink from '@/pages/mi-esquina/components/GymLink';
+import RingHub from '@/pages/mi-esquina/components/RingHub';
 import DocumentsPanel from '@/pages/mi-esquina/components/DocumentsPanel';
 import PhysicalProfileForm from '@/pages/mi-esquina/components/PhysicalProfileForm';
 import FighterProfileForm from './FighterProfileForm';
@@ -19,11 +22,11 @@ import FighterOpportunities from './FighterOpportunities';
 import MessagesPanel from './messages/MessagesPanel';
 import VerificationPanel from './VerificationPanel';
 
-// Perfil del peleador: una lista. Cada fila abre su pantalla y todas vuelven
-// aquí. La pantalla abierta va en la dirección (?tab=), así que el botón de
+// Perfil del peleador: quién es, su récord (que abre el Ring), lo que hay en
+// Rankd y sus cosas. Cada pieza abre su pantalla y todas vuelven aquí. La pantalla abierta va en la dirección (?tab=), así que el botón de
 // atrás del móvil funciona. Sin ?tab, la cuenta empieza en Hoy.
 
-const HOBBY_HIDDEN = ['opportunities', 'applicants', 'verification', 'videos', 'achievements', 'documentos'];
+const HOBBY_HIDDEN = ['ring', 'opportunities', 'applicants', 'verification', 'videos', 'achievements', 'documentos'];
 
 export default function FighterDashboard({ profile: initial }: { profile: Profile }) {
   const navigate = useNavigate();
@@ -94,16 +97,45 @@ export default function FighterDashboard({ profile: initial }: { profile: Profil
   ].filter(Boolean).join(' · ');
 
   const home = () => (
-    <MeScreen profile={profile}>
-      <MeHeader name={profile.full_name || t('dash_tab_profile')} avatar={profile.avatar_url}
-        line={line || t(isHobby ? 'ap_role_hobby' : 'ap_role_fighter')} onEdit={() => open('profile')} />
-
-      {!isHobby && fighter && (
-        <div className="ap-figs mb-3">
-          {([['wins', 'dash_fighter_wins'], ['losses', 'dash_fighter_losses'], ['draws', 'dash_fighter_draws'], ['kos', 'dash_fighter_kos']] as const).map(([k, label]) => (
-            <div key={k} className="ap-fig"><strong>{fighter[k] ?? 0}</strong><span>{t(label)}</span></div>
-          ))}
+    <MeScreen profile={profile} own={(
+      <>
+        <BlockHead title={t(isHobby ? 'ap_training' : 'ap_career')} />
+        <div className="ti-three">
+          {!isHobby && (
+            <>
+              <IconTile icon="ri-video-line" label={t('dash_tab_videos')} value={videos.length || undefined} onClick={() => open('videos')} />
+              <IconTile icon="ri-trophy-line" label={t('ap_titles')} value={achievements.length || undefined} onClick={() => open('achievements')} />
+              <IconTile icon="ri-folder-shield-2-line" label={t('mc_nav_docs')} onClick={() => open('documentos')} />
+              <IconTile icon="ri-shield-check-line" label={t('dash_tab_verification')} onClick={() => open('verification')} />
+            </>
+          )}
+          <IconTile icon="ri-body-scan-line" label={t('ap_body')} onClick={() => setPhysicalOpen(true)} />
+          <IconTile icon="ri-t-shirt-line" label={t('mc_nav_gear')} onClick={() => open('material')} />
+          {inGym && <IconTile icon="ri-building-4-line" label={t('dash_gym')} onClick={() => open('gimnasio')} />}
         </div>
+      </>
+    )}>
+      <MeHeader name={profile.full_name || t('dash_tab_profile')} avatar={profile.avatar_url}
+        line={line || t(isHobby ? 'ap_role_hobby' : 'ap_role_fighter')} onEdit={!isHobby && isPublic ? undefined : () => open('profile')} />
+
+      {!isHobby && fighter && isPublic && (
+        <div className="me-btns">
+          <button type="button" className="rk-nav-btn" onClick={() => open('profile')}>{t('ap_edit_profile')}</button>
+          <button type="button" className="rk-nav-btn" onClick={() => navigate(`/fighter/${fighter.id}`)}>{t('ap_see_public')}</button>
+        </div>
+      )}
+
+      {!isHobby && (
+        <button type="button" className="me-rec mb-3" onClick={() => open('ring')}>
+          {fighter && (
+            <span className="ap-figs">
+              {([['wins', 'dash_fighter_wins'], ['losses', 'dash_fighter_losses'], ['draws', 'dash_fighter_draws'], ['kos', 'dash_fighter_kos']] as const).map(([k, label]) => (
+                <span key={k} className="ap-fig"><strong>{fighter[k] ?? 0}</strong><span>{t(label)}</span></span>
+              ))}
+            </span>
+          )}
+          <span className="me-rec-go"><i aria-hidden className="ri-boxing-line" />{t('ap_ring_open')}<i aria-hidden className="ri-arrow-right-s-line" /></span>
+        </button>
       )}
 
       {!isHobby && (
@@ -114,31 +146,10 @@ export default function FighterDashboard({ profile: initial }: { profile: Profil
           {fighter && (
             <SwitchRow label={t('ap_visible')} hint={t(isPublic ? 'ap_visible_on' : 'ap_visible_off')} on={isPublic} disabled={busy} onChange={togglePublic} />
           )}
-          {fighter && isPublic && (
-            <Item icon="ri-external-link-line" label={t('ap_see_public')} onClick={() => navigate(`/fighter/${fighter.id}`)} />
-          )}
         </div>
       )}
 
-      {!isHobby && (
-        <>
-          <BlockHead title={t('ap_career')} />
-          <div className="ap-list">
-            <Item icon="ri-megaphone-line" label={t('dash_tab_opportunities')} onClick={() => open('opportunities')} />
-            <Item icon="ri-video-line" label={t('dash_tab_videos')} value={videos.length || undefined} onClick={() => open('videos')} />
-            <Item icon="ri-trophy-line" label={t('ap_titles')} value={achievements.length || undefined} onClick={() => open('achievements')} />
-            <Item icon="ri-folder-shield-2-line" label={t('mc_nav_docs')} onClick={() => open('documentos')} />
-            <Item icon="ri-shield-check-line" label={t('dash_tab_verification')} value={t(`ap_verif_${profile.verification_status || 'unverified'}`)} onClick={() => open('verification')} />
-          </div>
-        </>
-      )}
-
-      <BlockHead title={t('ap_training')} />
-      <div className="ap-list">
-        <Item icon="ri-body-scan-line" label={t('ap_body')} hint={t('ap_body_hint')} onClick={() => setPhysicalOpen(true)} />
-        <Item icon="ri-t-shirt-line" label={t('mc_nav_gear')} onClick={() => open('material')} />
-        {inGym && <Item icon="ri-building-4-line" label={t('dash_gym')} onClick={() => open('gimnasio')} />}
-      </div>
+      {!isHobby && <OffersStrip profile={profile} fighter={fighter} />}
     </MeScreen>
   );
 
@@ -162,6 +173,12 @@ export default function FighterDashboard({ profile: initial }: { profile: Profil
         <>
           <ScreenHead title={t('ap_titles')} onBack={back} />
           <FighterAchievements fighter={fighter} items={achievements} onChange={setAchievements} onNeedProfile={() => open('profile')} />
+        </>
+      );
+      case 'ring': return (
+        <>
+          <ScreenHead title={t('mc_nav_ring')} onBack={back} />
+          <RingHub {...common} tab={params.get('ver') || undefined} startNew={params.get('nuevo') === '1'} onTab={(ver) => setParams({ tab: 'ring', ver }, { replace: true })} />
         </>
       );
       case 'documentos': return <><ScreenHead title={t('mc_nav_docs')} onBack={back} /><DocumentsPanel {...common} /></>;

@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 import type { RouteObject } from 'react-router-dom';
 import NotFound from '../pages/NotFound';
 import PublicGate from '../components/feature/PublicGate';
+import HomeEntry from '../pages/home/HomeEntry';
 import PreviewEntry from '../pages/preview-entry/page';
 import RouteLoading from './RouteLoading';
 
@@ -46,7 +47,7 @@ const routes: RouteObject[] = [
     path: '/',
     element: (
       <Suspense fallback={<RouteLoading />}>
-        <PublicGate><Home /></PublicGate>
+        <HomeEntry><Home /></HomeEntry>
       </Suspense>
     ),
   },
@@ -56,7 +57,7 @@ const routes: RouteObject[] = [
     path: '/beta',
     element: (
       <Suspense fallback={<RouteLoading />}>
-        <PublicGate><Home /></PublicGate>
+        <HomeEntry><Home /></HomeEntry>
       </Suspense>
     ),
   },
