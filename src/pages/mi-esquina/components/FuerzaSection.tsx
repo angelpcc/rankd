@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Profile } from '@/lib/supabase';
 import { Tabs } from '@/components/app/ui';
+import { SkeletonBox } from '@/components/base/Skeleton';
 import StrengthLog from './StrengthLog';
 import StrengthProgress from './StrengthProgress';
-import ExerciseLibrary from './ExerciseLibrary';
-import MobilityRoutines from './MobilityRoutines';
+
+// Llevan los dibujos de los ejercicios: se descargan al entrar, no con la app.
+const ExerciseLibrary = lazy(() => import('./ExerciseLibrary'));
+const MobilityRoutines = lazy(() => import('./MobilityRoutines'));
 
 interface Props {
   profile: Profile;
@@ -46,8 +49,10 @@ export default function FuerzaSection({ profile, showToast, onLogged, tab, onTab
       )}
       {active === 'historial' && <StrengthLog key={saved} view="history" profile={profile} showToast={showToast} onLogged={onLogged} />}
       {active === 'progresion' && <StrengthProgress key={saved} profile={profile} />}
-      {active === 'biblioteca' && <ExerciseLibrary isPro={profile.athlete_mode !== 'hobby'} />}
-      {active === 'movilidad' && <MobilityRoutines />}
+      <Suspense fallback={<SkeletonBox height={320} radius={12} />}>
+        {active === 'biblioteca' && <ExerciseLibrary isPro={profile.athlete_mode !== 'hobby'} />}
+        {active === 'movilidad' && <MobilityRoutines />}
+      </Suspense>
     </>
   );
 }
