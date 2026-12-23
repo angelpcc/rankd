@@ -211,6 +211,19 @@ En septiembre me pediste no meter secciones en un menú "Más", porque obligaba 
 - Con la cuenta vacía también sale la foto, con una frase que dice qué hacer. En Peso, antes no salía nada.
 - Las cuatro son de Unsplash, de uso gratuito también comercial, y pesan 90 KB entre todas. En Peso, una báscula (Ángel la prefirió a un boxeador). Autores en `DISENO_DIRECCION.md`.
 
+## 4 septies. Figuras y pantalla de Fuerza (23 de diciembre)
+
+- **Figura nueva, hecha por nosotros**: cuerpo atlético con la musculatura en gris, sin cara, y en rojo el músculo que trabaja. La usan los golpes, los 205 ejercicios y los 46 estiramientos y movimientos de movilidad. Las capturas que pasó Ángel solo sirvieron para la estructura: no se ha copiado nada.
+- **Ficha de ejercicio**: figura grande con pausa y cámara lenta; pestañas Resumen, Historial e Indicaciones; gráfica con mayor peso, 1RM y mejor serie, y récords. Sustituye a cifras como "mejora 417 kg".
+- **Rutina**: título, "Comenzar rutina", gráfica de volumen o repeticiones y la lista de ejercicios con su miniatura y su tabla Serie / KG / Reps. Falta el selector "Duración": la app no guarda cuánto dura un entreno de fuerza.
+- **Golpes y defensas**: los seis golpes, esquivas, bloqueo, rodilla, patada y codo, con giro de cadera, la otra mano en la cara y vuelta a la guardia. Una flecha marca el recorrido. En diestra y zurda, y encadenados sin volver a cero.
+- **Máquinas de gimnasio**: rehechas con volumen, placas, poleas y cables, a petición de Ángel.
+- **Estiramientos y movilidad**: los 46 hacen lo que dice su explicación, sobre esterilla cuando toca. Entran despacio, se mantienen y salen despacio.
+- **Vídeos con licencia**: un ejercicio pasa de figura a vídeo cambiando una línea. Comparación de bibliotecas en `ANIMACIONES_OPCIONES.md`; no se ha comprado nada.
+- En Fuerza, la pestaña y la zona elegidas se ven siempre: "Movilidad" quedaba fuera de la pantalla.
+- Con "reducir movimiento" activado en el teléfono, la figura no arranca sola: enseña quieta la postura clave.
+- Sin comprobar: la fluidez en un iPhone de verdad (en el ordenador de pruebas, unas 50 imágenes por segundo) y la técnica, que no la ha revisado un entrenador.
+
 ## 5. Siguientes pasos (huecos, sin construir)
 
 1. **Campamento con fecha**: crear "mi próxima pelea" (rival, fecha, peso) y que Hoy, Peso y Agenda cuenten hacia atrás. Es el núcleo del producto y hoy está repartido.
