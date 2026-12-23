@@ -74,8 +74,8 @@ function aim(pts: V3[], far = 0.26) {
 }
 /** Lo que sobresale del guante no pasa de la cabeza ni de la rodilla. */
 const REACH: Partial<Record<keyof Joints, number>> = { head: 0.12, rk: 0.2 };
-/** El escudo de una defensa, delante de los guantes. */
-const shieldAt = (j: Joints, cam: Camera): [number, number] => { const a = project(j.lh, cam), b = project(j.rh, cam); return [Math.min(a[0], b[0]) - 0.22, (a[1] + b[1]) / 2 - 0.05]; };
+/** El escudo de una defensa, delante de los guantes: de la frente al codo, por debajo de los botones del escenario. */
+const shieldAt = (j: Joints, cam: Camera): [number, number] => { const a = project(j.lh, cam), b = project(j.rh, cam); return [Math.min(a[0], b[0]) - 0.17, (a[1] + b[1]) / 2 + 0.09]; };
 /** Hasta dónde llega el dibujo de un golpe suelto (su recorrido con la flecha, o su escudo): tiene que caber en el encuadre. */
 export function marksOf(s: Path): V3[] | undefined {
   const m = s.moves[0], pts = route(s, 0);
