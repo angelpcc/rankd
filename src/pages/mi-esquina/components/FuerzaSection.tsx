@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { type Profile } from '@/lib/supabase';
 import { Tabs } from '@/components/app/ui';
 import { SkeletonBox } from '@/components/base/Skeleton';
+import SavedRoutines from './SavedRoutines';
 import StrengthLog from './StrengthLog';
 import StrengthProgress from './StrengthProgress';
 
@@ -39,18 +40,21 @@ export default function FuerzaSection({ profile, showToast, onLogged, tab, onTab
   const active = TABS.some((x) => x.id === tab) ? (tab as string) : 'registrar';
   // Sube al guardar desde aquí: el historial y la progresión vuelven a cargar.
   const [saved, setSaved] = useState(0);
+  const logged = () => { setSaved((k) => k + 1); onLogged?.(); };
 
   return (
     <>
       <Tabs items={TABS.map((x) => ({ id: x.id, label: t(x.key) }))} value={active} onChange={onTab} />
       {active === 'registrar' && (
-        <StrengthLog view="register" profile={profile} showToast={showToast} initialDate={initialDate} onPlan={onGoAgenda}
-          onLogged={() => { setSaved((k) => k + 1); onLogged?.(); }} />
+        <>
+          <StrengthLog view="register" profile={profile} showToast={showToast} initialDate={initialDate} onPlan={onGoAgenda} onLogged={logged} />
+          <SavedRoutines profile={profile} showToast={showToast} onChanged={logged} />
+        </>
       )}
       {active === 'historial' && <StrengthLog key={saved} view="history" profile={profile} showToast={showToast} onLogged={onLogged} />}
       {active === 'progresion' && <StrengthProgress key={saved} profile={profile} />}
       <Suspense fallback={<SkeletonBox height={320} radius={12} />}>
-        {active === 'biblioteca' && <ExerciseLibrary isPro={profile.athlete_mode !== 'hobby'} />}
+        {active === 'biblioteca' && <ExerciseLibrary profile={profile} isPro={profile.athlete_mode !== 'hobby'} />}
         {active === 'movilidad' && <MobilityRoutines />}
       </Suspense>
     </>
