@@ -70,8 +70,8 @@ export interface Pose {
   lt?: V3; rt?: V3;
   /** Hacia dónde apunta cada mano. Sin decirlo, sigue al antebrazo. */
   lw?: V3; rw?: V3;
-  /** Hacia dónde queda el pulgar derecho: distingue palma arriba de palma abajo. */
-  thumb?: V3;
+  /** Hacia dónde queda cada pulgar: distingue palma arriba de palma abajo. */
+  lthumb?: V3; rthumb?: V3;
   /** Con guantes: cuánto gira cada puño hacia fuera, en grados. 90 = la palma mira hacia ti, como en un uppercut. */
   roll?: [number, number];
   /** El balón, la cabeza del mazo o el borde del neumático, cuando no va en las manos. */
@@ -259,7 +259,7 @@ function blend(ps: Pose[], w: number[]): Pose {
     nod: pair((p) => p.nod ?? [0, 0]), look: num((p) => p.look ?? 0), chin: num((p) => p.chin ?? 0),
     shrug: num((p) => p.shrug ?? 0), arch: pair((p) => p.arch ?? [0, 0]), roll: pair((p) => p.roll ?? [0, 0]),
     toes: some((p) => p.toes, pair), lt: some((p) => p.lt, v3), rt: some((p) => p.rt, v3), lw: some((p) => p.lw, v3), rw: some((p) => p.rw, v3), item: some((p) => p.item, v3),
-    thumb: last.thumb, hands: last.hands, axis: last.axis, legs: last.legs, arms: last.arms,
+    lthumb: some((p) => p.lthumb, v3), rthumb: some((p) => p.rthumb, v3), hands: last.hands, axis: last.axis, legs: last.legs, arms: last.arms,
   };
 }
 

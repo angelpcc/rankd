@@ -165,6 +165,8 @@ function patch(id: string, part: Part, ramp: Ramp, f: (deg: number, y: number) =
   return p;
 }
 
+/** Los dos lados del antebrazo: 'forearm' son los dos a la vez. */
+const WHOLE: Partial<Record<MuscleId, MuscleId>> = { 'wrist-flexors': 'forearm', 'wrist-extensors': 'forearm' };
 const jobs = new WeakMap<Work, Map<string, Zone | null>>();
 const ids = new WeakMap<Part, number>();
 let nextId = 1;
@@ -176,7 +178,8 @@ function working(part: Part, work: Work | undefined, level: 1 | 2, limb?: 'l' | 
   if (!m) jobs.set(work, m = new Map());
   const key = `${ids.get(part)}-${level}-${limb ?? ''}`, known = m.get(key);
   if (known !== undefined) return known;
-  const on = part.muscles.filter((x) => (work[`${x.id as MuscleId}-${x.side ?? limb ?? 'r'}`] ?? work[x.id as MuscleId]) === level);
+  const levelOf = (id: MuscleId | undefined, side: 'l' | 'r') => id && (work[`${id}-${side}`] ?? work[id]);
+  const on = part.muscles.filter((x) => { const id = x.id as MuscleId, side = x.side ?? limb ?? 'r'; return (levelOf(id, side) ?? levelOf(WHOLE[id], side)) === level; });
   const out = on.length ? zoneOf(part, Float32Array.from(on[0].mask, (_, i) => Math.max(...on.map((x) => x.mask[i])))) : null;
   m.set(key, out);
   return out;
@@ -238,18 +241,22 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
   const [low, high] = pose.arch ?? [0, 0];
   const g = (y: number, c: number) => Math.exp(-(((y - c) / 0.1) ** 2));
   const W = 0.055, neck0 = sub(j.neck, mul(up, W)), neck1 = add(j.neck, mul(hu, W)), look = angle(flat(chest, hu), hr, hu);
+  /** Al redondear la espalda, cada altura se sale un poco hacia atrás y se inclina con la curva. */
+  const bent = (o3: V3, r: V3, u: V3, f: V3, y: number): Frame => {
+    if (!low && !high) return { o: o3, r, u, f };
+    const off = low * g(y, 0.21) + high * g(y, 0.345), slope = (-2 / 0.01) * (low * g(y, 0.21) * (y - 0.21) + high * g(y, 0.345) * (y - 0.345));
+    const u2 = unit(add(u, mul(f, -slope)));
+    return { o: add(o3, mul(f, -off)), r, u: u2, f: cross(r, u2) };
+  };
   const trunk: FrameAt = (y) => {
     if (y > LEN.spine - W) {
       const s = Math.min(1, (y - LEN.spine + W) / (2 * W)), q = 1 - s, u = unit(lerp(up, hu, s));
       const o3 = y > LEN.spine + W ? add(j.neck, mul(hu, y - LEN.spine)) : add(add(mul(neck0, q * q), mul(j.neck, 2 * s * q)), mul(neck1, s * s));
       const r = spin(flat(chest, u), u, look * step(0.5, 0.63, y));
-      return { o: o3, r, u, f: cross(r, u) };
+      return bent(o3, r, u, cross(r, u), y);
     }
-    const r = spin(hips, up, twist * step(0.06, 0.36, y)), f = cross(r, up);
-    if (!low && !high) return { o: add(j.pelvis, mul(up, y)), r, u: up, f };
-    const off = low * g(y, 0.21) + high * g(y, 0.345), slope = (-2 / 0.01) * (low * g(y, 0.21) * (y - 0.21) + high * g(y, 0.345) * (y - 0.345));
-    const u = unit(add(up, mul(f, -slope)));
-    return { o: add(add(j.pelvis, mul(up, y)), mul(f, -off)), r, u, f: cross(r, u) };
+    const r = spin(hips, up, twist * step(0.06, 0.36, y));
+    return bent(add(j.pelvis, mul(up, y)), r, up, cross(r, up), y);
   };
   const put = (key: string, id: Shape, frame: FrameAt) => place(key, shape(id), frame, view, light, o.memo);
   /** Un hueco redondo en la línea del perfil: ahí la piel sigue en otra pieza. */
@@ -284,11 +291,15 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
     // Hacia dónde queda el pulgar: dice cómo está girado el antebrazo.
     const med = mul(sh.r, -k), reach = step(0.72, 0.96, Math.hypot(...sub(H, S)) / (LEN.arm + LEN.fore));
     const handle = hands === 'fist' && o.scene ? handleOf(o.scene, j, s) : null, along = handle ? dot(handle, med) : 1;
-    const thumbTo = hands === 'glove' ? lerp(unit(add(mul(sh.u, 0.5), mul(sh.f, -1))), med, reach) : pose.thumb && s === 'r' ? pose.thumb
+    const thumbTo = hands === 'glove' ? lerp(unit(add(mul(sh.u, 0.5), mul(sh.f, -1))), med, reach) : (s === 'l' ? pose.lthumb : pose.rthumb)
       // El pulgar va con el mango: hacia dentro (o hacia fuera, por debajo); con las palmas enfrentadas, arriba y al frente.
-      : handle && Math.abs(along) < 0.6 ? mul(handle, dot(handle, add(sh.f, mul(sh.u, 0.6))) < 0 ? -1 : 1) : mul(med, o.under ? -1 : 1);
+      ?? (handle && Math.abs(along) < 0.6 ? mul(handle, dot(handle, add(sh.f, mul(sh.u, 0.6))) < 0 ? -1 : 1)
+      // Hacia dentro; con el brazo en cruz, hacia delante: la palma mira al suelo.
+      : lerp(mul(med, o.under ? -1 : 1), sh.f, step(0.8, 0.98, Math.abs(dot(hd, med)))));
     const turned = hands === 'glove' ? pose.roll?.[s === 'l' ? 0 : 1] ?? 0 : 0, thumb = spin(flat(thumbTo, hd), hd, turned * D * -k), palm = mul(cross(hd, thumb), k);
-    const arm = put(`arm${s}`, 'arm', limb(S, E, H, LEN.arm, 0.04, k, shoulder, inner, flat(palm, fore), 0.1, 0.72));
+    // El lado de la palma se saca del pulgar, que no cambia al doblar la muñeca: así el antebrazo no da la vuelta con la mano muy doblada.
+    const across = sub(thumb, mul(fore, dot(thumb, fore))), inside = Math.hypot(...across) > 0.3 ? mul(cross(fore, unit(across)), k) : flat(palm, fore);
+    const arm = put(`arm${s}`, 'arm', limb(S, E, H, LEN.arm, 0.04, k, shoulder, inner, inside, 0.1, 0.72));
     const up1 = Math.max(0, over - Math.min(depth(S, E), depth(E, H))), zu = depth(S, E) + up1, zf = depth(E, H) + up1, zh = Math.max(zf, depth(H) + up1) + 0.004;
     zHand[s] = zh;
     draw(`ua${s}`, zu, arm, { to: LEN.arm + 0.03, limb: s, holes: [gap(add(S, mul(unit(sub(lerp(j.neck, j.pelvis, 0.22), S)), 0.052)), 0.062)] });

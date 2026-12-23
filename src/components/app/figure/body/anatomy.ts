@@ -5,7 +5,7 @@ import { buildPart, type MuscleDef, type Part, type PartDef, type Ring, type UV 
 
 export type MuscleId =
   | 'pec' | 'abs' | 'obliques' | 'serratus' | 'lats' | 'traps' | 'rhomboids' | 'erectors' | 'glutes' | 'glute-med'
-  | 'delt-front' | 'delt-side' | 'delt-rear' | 'biceps' | 'brachialis' | 'triceps' | 'forearm'
+  | 'delt-front' | 'delt-side' | 'delt-rear' | 'biceps' | 'brachialis' | 'triceps' | 'forearm' | 'wrist-flexors' | 'wrist-extensors'
   | 'quads' | 'adductors' | 'hamstrings' | 'hip-flexors' | 'calves' | 'tibialis' | 'neck';
 
 /** Largo de cada hueso, igual que en el esqueleto. */
@@ -35,12 +35,12 @@ const ARM: PartDef = {
       { id: 'triceps', h: 0.004, w: 0.012, fib: 3, soft: true, pts: [[150, 0.82], [184, 0.79], [214, 0.82], [208, 0.94], [184, 0.98], [160, 0.94]] },
     ]),
     ...bone(LEN.arm, LEN.fore, [
-      { id: 'forearm', h: 0.012, w: 0.022, fib: 3, pts: [[62, -0.18], [92, -0.16], [106, 0.1], [94, 0.32], [76, 0.55], [58, 0.62], [46, 0.42], [38, 0.17], [46, 0.0]] },
-      { id: 'forearm', soft: true, h: 0.007, w: 0.02, fib: 4, pts: [[-58, 0.06], [-10, 0.1], [34, 0.2], [42, 0.44], [28, 0.72], [4, 0.88], [-22, 0.8], [-22, 0.42], [-48, 0.2]] },
-      { id: 'forearm', soft: true, h: 0.007, w: 0.02, fib: 3, pts: [[-98, 0.04], [-66, 0.07], [-30, 0.3], [-30, 0.7], [-60, 0.86], [-92, 0.62], [-106, 0.3]] },
-      { id: 'forearm', soft: true, h: 0.007, w: 0.018, fib: 3, pts: [[104, 0.02], [120, 0.06], [116, 0.3], [122, 0.62], [100, 0.72], [82, 0.56], [96, 0.3]] },
-      { id: 'forearm', h: 0.007, w: 0.018, fib: 4, pts: [[126, 0.05], [158, 0.08], [174, 0.3], [166, 0.62], [150, 0.84], [130, 0.82], [122, 0.55], [118, 0.28]] },
-      { id: 'forearm', soft: true, h: 0.006, w: 0.018, fib: 3, pts: [[182, 0.08], [216, 0.08], [232, 0.3], [216, 0.66], [186, 0.82], [172, 0.62], [180, 0.3]] },
+      { id: 'wrist-extensors', h: 0.012, w: 0.022, fib: 3, pts: [[62, -0.18], [92, -0.16], [106, 0.1], [94, 0.32], [76, 0.55], [58, 0.62], [46, 0.42], [38, 0.17], [46, 0.0]] },
+      { id: 'wrist-flexors', soft: true, h: 0.007, w: 0.02, fib: 4, pts: [[-58, 0.06], [-10, 0.1], [34, 0.2], [42, 0.44], [28, 0.72], [4, 0.88], [-22, 0.8], [-22, 0.42], [-48, 0.2]] },
+      { id: 'wrist-flexors', soft: true, h: 0.007, w: 0.02, fib: 3, pts: [[-98, 0.04], [-66, 0.07], [-30, 0.3], [-30, 0.7], [-60, 0.86], [-92, 0.62], [-106, 0.3]] },
+      { id: 'wrist-extensors', soft: true, h: 0.007, w: 0.018, fib: 3, pts: [[104, 0.02], [120, 0.06], [116, 0.3], [122, 0.62], [100, 0.72], [82, 0.56], [96, 0.3]] },
+      { id: 'wrist-extensors', h: 0.007, w: 0.018, fib: 4, pts: [[126, 0.05], [158, 0.08], [174, 0.3], [166, 0.62], [150, 0.84], [130, 0.82], [122, 0.55], [118, 0.28]] },
+      { id: 'wrist-extensors', soft: true, h: 0.006, w: 0.018, fib: 3, pts: [[182, 0.08], [216, 0.08], [232, 0.3], [216, 0.66], [186, 0.82], [172, 0.62], [180, 0.3]] },
     ]),
   ],
 };

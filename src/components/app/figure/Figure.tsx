@@ -81,7 +81,7 @@ function Still({ base, moves, camera = CAM, view = VIEW, label, at, scene, rest 
       pictures.set(moves, known);
       let out = known.get(key);
       if (!out) {
-        const { steps, total } = timeline(base, moves, 1, rest), box = typeof view === 'string' ? fitView(steps, total, camera, scene, at, view === 'fit' ? undefined : view, path ? marksOf({ steps, total, moves, camera }) : undefined) : view, b = boxOf(box), flip = flipOf(box, mirror);
+        const { steps, total } = timeline(base, moves, 1, rest), box = typeof view === 'string' ? fitView({ steps, total, camera, scene, hands }, { at, close: view === 'fit' ? undefined : view, also: path ? marksOf({ steps, total, moves, camera }) : undefined }) : view, b = boxOf(box), flip = flipOf(box, mirror);
         const { pieces } = compose({ steps, total, moves, camera, scene, hands: hands ?? (boxing ? 'glove' : 'fist'), under, work, path, lite: true, shade: 's' }, at);
         out = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.join(' ')}" width="${b[2] / 10}" height="${b[3] / 10}">${STILL_DEFS}<g${flip ? ` transform="${flip}"` : ''}>${markup(pieces)}</g></svg>`], { type: 'image/svg+xml' }));
         known.set(key, out);
@@ -99,7 +99,7 @@ function Moving({ base, moves, camera = CAM, speed = 1, playing = true, start = 
   const root = useRef<SVGGElement>(null), svg = useRef<SVGSVGElement>(null);
   const state = useRef({ painter: null as Painter | null, t: start, move: -2, seen: true, cost: 0, soft: false });
   const plan = useMemo(() => timeline(base, moves, 1, rest), [base, moves, rest]);
-  const box = useMemo(() => (typeof view === 'string' ? fitView(plan.steps, plan.total, camera, scene, undefined, undefined, path ? marksOf({ ...plan, moves, camera }) : undefined) : view), [view, plan, camera, scene, moves, path]);
+  const box = useMemo(() => (typeof view === 'string' ? fitView({ ...plan, camera, scene, hands }, { also: path ? marksOf({ ...plan, moves, camera }) : undefined }) : view), [view, plan, camera, scene, hands, moves, path]);
   const shot = useMemo<Shot>(() => ({ ...plan, moves, camera, scene, ground, work, under, path, hands: hands ?? (boxing ? 'glove' : 'fist'), alive: boxing, shade, memo: memo() }), [plan, moves, camera, scene, ground, work, under, path, hands, boxing, shade]);
 
   const easy = useMemo<Shot>(() => ({ ...shot, soft: true, memo: memo() }), [shot]);

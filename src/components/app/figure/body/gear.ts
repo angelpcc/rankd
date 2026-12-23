@@ -204,6 +204,12 @@ function draw(g: Thing, j: Joints, item: V3 | undefined, S: ReturnType<typeof so
       put('', deep(c) - 0.12, t);
       break;
     }
+    case 'mat': {
+      // Dos capas: el canto, que asoma por debajo, y la tela con su costura.
+      const x = g.x ?? 0, w = (g.wide ?? 0.62) / 2, side = (y: number, m: number) => `${line(...([[-1, 0], [1, 0], [1, 1], [-1, 1]] as const).map(([k, i]) => P([x + k * (w - m), y, g.z[i] + (i ? -m : m)])))}Z`;
+      put('', -9, [{ d: side(-0.012, 0.012), c: '#8d929d', w: 0.024 }, { d: side(-0.012, 0.012), c: '#8d929d' }, { d: side(0, 0.012), c: '#b4b9c4', w: 0.022 }, { d: side(0, 0.012), c: '#b4b9c4' }, ...(lite ? [] : [{ d: side(0, 0.03), c: '#9aa0ac', w: 0.004 }])]);
+      break;
+    }
     case 'wall': {
       const f = g.from ?? -0.7, to = g.to ?? 0.7, h = g.h ?? 2.1;
       const q = ([[f, 0], [to, 0], [to, h], [f, h]] as const).map(([u, y]) => P(g.axis === 'z' ? [u, y, g.at] : [g.at, y, u]));

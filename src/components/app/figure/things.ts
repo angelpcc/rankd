@@ -58,6 +58,8 @@ export type Thing =
   | { t: 'box'; at: V3; size: V3; step?: boolean }
   /** Una pared: 'z' de frente al muñeco, 'x' a un lado. */
   | { t: 'wall'; axis: 'x' | 'z'; at: number; from?: number; to?: number; h?: number }
+  /** Una esterilla en el suelo, de `z[0]` a `z[1]`. */
+  | { t: 'mat'; z: [number, number]; x?: number; wide?: number }
   /** Barra entre las dos manos. Sin discos = un palo o la barra de una polea; `bent`: con las puntas caídas. */
   | { t: 'bar'; plates?: number; half?: number; bent?: boolean }
   /** Mancuerna: 'x' = palmas atrás o delante; 'n' = palmas enfrentadas;
@@ -79,6 +81,7 @@ export const on = (part: Part, off?: V3): Spot => ({ on: part, off });
 /** Pegado a un hueso y girando con él: un rodillo en el tobillo. */
 export const along = (part: 'lf' | 'rf' | 'lh' | 'rh', back: number, front: number): Spot => ({ on: part, bone: [back, front] });
 export const box = (at: V3, size: V3, step = false): Thing => ({ t: 'box', at, size, step });
+export const mat = (z0: number, z1: number, wide = 0.62, x = 0): Thing => ({ t: 'mat', z: [z0, z1], wide, x });
 export const wall = (axis: 'x' | 'z', at: number, more: { from?: number; to?: number; h?: number } = {}): Thing => ({ t: 'wall', axis, at, ...more });
 
 /** No se mueve con el cuerpo: se dibuja una sola vez. */
@@ -87,7 +90,7 @@ export function fixed(g: Thing): boolean {
     case 'frame': case 'beam': case 'pad': case 'roller': case 'deck': case 'tire': case 'grip': return Array.isArray(g.a) && Array.isArray(g.b);
     case 'wheel': case 'plates': case 'disc': return Array.isArray(g.at);
     case 'wire': return g.pts.every(Array.isArray);
-    case 'box': case 'wall': case 'towel': return true;
+    case 'box': case 'wall': case 'towel': case 'mat': return true;
     default: return false;
   }
 }
@@ -100,6 +103,7 @@ export function reachOf(g: Thing): [Spot, number][] {
     case 'hammer': return [[{ on: 'item' }, 0.12]];
     case 'mine': return [[g.from, 0.05]];
     case 'bar': return g.plates ? [-1, 1].map((k): [Spot, number] => [{ on: 'hands', off: [k * (g.half ?? 0.62), 0, 0] }, g.plates! + 0.02]) : [];
+    case 'mat': return [-1, 1].flatMap((k) => g.z.map((z): [Spot, number] => [[(g.x ?? 0) + (k * (g.wide ?? 0.62)) / 2, 0, z], 0.02]));
     case 'box': return [-1, 1].flatMap((i) => [-1, 1].flatMap((k) => [0, 1].map((h): [Spot, number] => [[g.at[0] + (i * g.size[0]) / 2, g.at[1] + h * g.size[1], g.at[2] + (k * g.size[2]) / 2], 0.02])));
     default: return [];
   }

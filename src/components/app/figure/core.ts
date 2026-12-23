@@ -86,22 +86,22 @@ const abWheel: ExAnim = {
 const birdDog: ExAnim = {
   base: ALL_FOURS, camera: FLOOR, rest: 0,
   moves: [
-    { id: 'bird-dog', dur: 0.8, hold: 0.5, keys: [{ lh: [-0.18, 0.6, 0.94], le: [-1, -0.3, 0], rf: [0.11, 0.54, -0.98], rt: [0, -0.5, -1] }, {}] },
-    { id: 'bird-dog', dur: 0.8, hold: 0.2, keys: [{ rh: [0.18, 0.6, 0.94], re: [1, -0.3, 0], lf: [-0.11, 0.54, -0.98], lt: [0, -0.5, -1] }, {}] },
+    { id: 'bird-dog', dur: 0.8, hold: 0.5, keys: [{ lh: [-0.18, 0.7, 0.94], le: [-1, -0.3, 0], rf: [0.11, 0.54, -0.98], rt: [0, -0.5, -1] }, {}] },
+    { id: 'bird-dog', dur: 0.8, hold: 0.2, keys: [{ rh: [0.18, 0.7, 0.94], re: [1, -0.3, 0], lf: [-0.11, 0.54, -0.98], lt: [0, -0.5, -1] }, {}] },
   ],
 };
 // El oso: rodillas a un palmo del suelo, mano y pie contrarios a la vez.
 const bear = (s: number): Partial<Pose> => ({ rh: [0.18, 0.06, 0.4 + 0.12 * s], lh: [-0.18, 0.06, 0.4 - 0.12 * s] });
-const BEAR_WALK = walk(at({ ...ALL_FOURS, drop: 0.41, root: [0, 0, -0.1], lean: [87, 0], toes: [-55, -55], lt: undefined, rt: undefined, ...feet([0.12, 0.17, -0.42], [0, -1, 0.8]) }), { step: 0.12, lift: 0.07, dur: 0.36, x: 0.12, z: -0.46, y: 0.16 });
+const BEAR_WALK = walk(at({ ...ALL_FOURS, drop: 0.41, root: [0, 0, -0.1], lean: [75, 0], toes: [-55, -55], lt: undefined, rt: undefined, ...feet([0.12, 0.17, -0.42], [0, -1, 0.8]) }), { step: 0.12, lift: 0.07, dur: 0.36, x: 0.12, z: -0.46, y: 0.16 });
 const bearCrawl: ExAnim = {
   ...BEAR_WALK, camera: { yaw: -72, pitch: 10 }, base: { ...BEAR_WALK.base, ...bear(1) },
   moves: [{ ...BEAR_WALK.moves[0], keys: BEAR_WALK.moves[0].keys.map((k, i) => ({ ...k, ...[bear(1), { rh: [0.18, 0.06, 0.4], lh: [-0.18, 0.15, 0.4] }, bear(-1), { rh: [0.18, 0.15, 0.4], lh: [-0.18, 0.06, 0.4] }][i] } as Partial<Pose>)) }],
 };
 
 // ── Colgado de la barra ──
-const HANG = at({ drop: -0.27, lh: [-0.27, 2.24, 0], rh: [0.27, 2.24, 0], le: [-0.5, -1, 0], re: [0.5, -1, 0], ...legs(2, 1, 6) });
-const kneeRaise: ExAnim = { base: HANG, camera: { yaw: -74, pitch: 4 }, scene: PULL_BAR, moves: [rep('knee-raise', { drop: -0.28, root: [0, 0, 0.14], lean: [-16, 0], arch: [0.04, 0.03], nod: [14, 0], ...legs(118, 1, 112) }, 0.9, 0.2)] };
-const hangingRaise: ExAnim = { base: HANG, camera: { yaw: -74, pitch: 4 }, scene: PULL_BAR, moves: [rep('leg-raise', { drop: -0.28, root: [0, 0, 0.14], lean: [-16, 0], arch: [0.03, 0.02], nod: [12, 0], ...legs(100, 1, 4) }, 1, 0.2)] };
+const HANG = at({ drop: -0.215, lh: [-0.27, 2.24, 0], rh: [0.27, 2.24, 0], le: [-0.5, -1, 0], re: [0.5, -1, 0], ...legs(2, 1, 6) });
+const kneeRaise: ExAnim = { base: HANG, camera: { yaw: -74, pitch: 4 }, scene: PULL_BAR, moves: [rep('knee-raise', { drop: -0.225, root: [0, 0, 0.14], lean: [-16, 0], arch: [0.04, 0.03], nod: [14, 0], ...legs(118, 1, 112) }, 0.9, 0.2)] };
+const hangingRaise: ExAnim = { base: HANG, camera: { yaw: -74, pitch: 4 }, scene: PULL_BAR, moves: [rep('leg-raise', { drop: -0.225, root: [0, 0, 0.14], lean: [-16, 0], arch: [0.03, 0.02], nod: [12, 0], ...legs(100, 1, 4) }, 1, 0.2)] };
 
 // ── Poleas y máquinas ──
 const cableCrunch = geared({

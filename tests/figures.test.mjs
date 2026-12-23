@@ -29,6 +29,19 @@ test('every figure is used by some exercise', () => {
 test('every mobility movement has a figure', () => {
   assert.deepEqual(MOBILITY.filter((m) => !mobilityAnim(m.id)).map((m) => m.id), []);
 });
+test('every mobility movement lights up its main muscles', () => {
+  assert.deepEqual(MOBILITY.filter((m) => !Object.values(mobilityAnim(m.id)?.work ?? {}).includes(2)).map((m) => m.id), []);
+});
+test('every stretch holds its final position', () => {
+  // En la mitad del tiempo, por lo menos, casi no se mueve.
+  const lively = MOBILITY.filter((m) => m.kind === 'stretch').filter((m) => {
+    const a = mobilityAnim(m.id), line = timeline(a.base, a.moves, 1, a.rest), n = 80;
+    const at = Array.from({ length: n + 1 }, (_, i) => solve(poseAt(line.steps, line.total, Math.min(line.total - 1e-3, (line.total * i) / n)).pose));
+    const slow = at.slice(1).filter((j, i) => ['neck', 'lh', 'rh', 'lk', 'rk'].every((k) => Math.hypot(...j[k].map((v, c) => v - at[i][k][c])) / (line.total / n) < 0.09)).length;
+    return slow < n / 2;
+  });
+  assert.deepEqual(lively.map((m) => m.id), []);
+});
 test('no figure breaks or sinks into the floor', () => {
   const bad = [];
   for (const [id, a] of Object.entries({ ...EXERCISE_ANIMS, ...MOBILITY_ANIMS })) {

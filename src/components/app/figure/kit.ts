@@ -81,6 +81,16 @@ export const rep = (id: string, down: Partial<Pose>, dur = 0.9, hold = 0.15): Mo
 /** Quieto, respirando: para lo que se aguanta. */
 export const still = (id: string, a: Partial<Pose>, b: Partial<Pose>, dur = 1.6): Move[] => [{ id, dur, keys: [a, b] }];
 
+/**
+ * Un estiramiento: entra despacio, se queda respirando en la posición final (al soltar el aire
+ * cede un poco más: `deep`) y sale igual de despacio. `via`: por dónde pasa al ir y al volver, si no va en línea recta.
+ */
+export const stretch = (id: string, end: Partial<Pose>, deep: Partial<Pose>, into = 1.5, via?: Partial<Pose>): Pick<ExAnim, 'moves' | 'rest' | 'peak'> => {
+  const far = { ...end, ...deep };
+  if (via) return { rest: 0.1, peak: 1, moves: [{ id, dur: into / 2, flow: true, keys: [via, end] }, { id, dur: 1.6, keys: [far, end, far] }, { id, dur: into / 2, flow: true, keys: [via, {}] }] };
+  return { rest: 0.4, peak: 1, moves: [{ id, dur: 1.6, times: [into], back: into, keys: [end, far, end, far] }] };
+};
+
 /** Dónde queda el tobillo si la punta del pie se apoya en (alto, delante) con el talón a `pitch` grados. */
 export const onToes = (x: number, y: number, z: number, pitch: number): V3 => {
   const a = ((pitch - 21) * Math.PI) / 180;
@@ -98,7 +108,7 @@ export function flip(p: Partial<Pose>): Partial<Pose> {
     ...p, yaw: p.yaw && -p.yaw, hip: p.hip && -p.hip, look: p.look && -p.look,
     lean: p.lean && [p.lean[0], -p.lean[1]], nod: p.nod && [p.nod[0], -p.nod[1]],
     lh: hand(p.rh, 'r'), rh: hand(p.lh, 'l'), le: x(p.re), re: x(p.le), lf: leg(p.rf, 'r'), rf: leg(p.lf, 'l'), lk: x(p.rk), rk: x(p.lk),
-    lt: x(p.rt), rt: x(p.lt), lw: x(p.rw), rw: x(p.lw), root: x(p.root), item: x(p.item), feet: swap(p.feet), toes: swap(p.toes),
+    lt: x(p.rt), rt: x(p.lt), lw: x(p.rw), rw: x(p.lw), lthumb: x(p.rthumb), rthumb: x(p.lthumb), root: x(p.root), item: x(p.item), feet: swap(p.feet), toes: swap(p.toes),
     legs: p.legs === 'angle-l' ? 'angle-r' : p.legs === 'angle-r' ? 'angle-l' : p.legs, arms: p.arms === 'angle-l' ? 'angle-r' : p.arms === 'angle-r' ? 'angle-l' : p.arms,
   };
   return Object.fromEntries(Object.entries(all).filter(([, v]) => v !== undefined)) as Partial<Pose>;
@@ -148,7 +158,7 @@ export const NEUTRAL: Thing[] = [{ t: 'db', at: 'lh', grip: 'n' }, { t: 'db', at
 export const WINGS: Thing[] = [{ t: 'db', at: 'lh', grip: 'z' }, { t: 'db', at: 'rh', grip: 'z' }];
 /** Colgado y quieto, soltando la espalda. */
 export const HANG_STILL: ExAnim = {
-  base: at({ drop: -0.27, lh: [-0.24, 2.24, 0], rh: [0.24, 2.24, 0], le: [-0.5, -1, 0], re: [0.5, -1, 0], ...legs(4, 1, 38) }), camera: { yaw: -66, pitch: 4 }, scene: PULL_BAR, rest: 0,
+  base: at({ drop: -0.215, lh: [-0.24, 2.24, 0], rh: [0.24, 2.24, 0], le: [-0.5, -1, 0], re: [0.5, -1, 0], ...legs(4, 1, 38) }), camera: { yaw: -66, pitch: 4 }, scene: PULL_BAR, rest: 0,
   moves: [{ id: 'hang', dur: 1.5, keys: [{ ...legs(9, 1, 28) }, { ...legs(4, 1, 38) }] }],
 };
 /** Sentado en el asiento de una máquina, con los pies en el suelo. */
@@ -161,7 +171,17 @@ export const ON_BACK = at({ drop: 0.83, lean: [-90, 0], root: [0, 0, 0.05], lh: 
 export const KNEELING = torso({ drop: 0.43, ...feet([0.12, 0.08, -0.44], [0, -1, 0.5]), lt: [0, -0.3, -1], rt: [0, -0.3, -1] });
 /** De rodillas: el cuerpo entero cae recto girando sobre las rodillas. */
 export const kneelFall = (deg: number): Partial<Pose> => { const a = (deg * Math.PI) / 180; return { drop: 0.95 - (0.07 + 0.455 * Math.cos(a)), root: [0, 0, 0.455 * Math.sin(a)], lean: [deg, 0] }; };
+/**
+ * A cuatro patas, con las rodillas y las manos clavadas en el suelo: el muslo a `deg` grados (+ = hacia
+ * delante) y el tronco donde lo dejan unos brazos estirados. `arm`: del hombro a la muñeca; `hand`: lo adelantadas que van.
+ */
+export function fours(deg = 0, arm = 0.575, hand = 0.4): Pick<Pose, 'drop' | 'root' | 'lean' | 'lh' | 'rh'> {
+  const a = (deg * Math.PI) / 180, py = 0.07 + 0.455 * Math.cos(a), pz = -0.1 + 0.455 * Math.sin(a);
+  // El cuello queda a medio metro de la cadera y a un brazo de la mano (más lo que cuelga el hombro).
+  const dy = 0.09 - py, dz = hand - pz, d = Math.hypot(dy, dz), k = (0.25 - arm * arm + d * d) / (2 * d), h = Math.sqrt(Math.max(0, 0.25 - k * k));
+  return { drop: 0.95 - py, root: [0, 0, pz], lean: [(Math.atan2(dz * k - dy * h, dy * k + dz * h) * 180) / Math.PI, 0], lh: [-0.18, 0.06, hand], rh: [0.18, 0.06, hand] };
+}
 /** A cuatro patas. */
-export const ALL_FOURS = at({ drop: 0.43, root: [0, 0, -0.1], lean: [86, 0], lh: [-0.18, 0.06, 0.36], rh: [0.18, 0.06, 0.36], le: [-0.3, 0, -1], re: [0.3, 0, -1], ...feet([0.11, 0.07, -0.54], [0, -1, 0.5]), lt: [0, -0.3, -1], rt: [0, -0.3, -1], lw: [0, -0.1, 1], rw: [0, -0.1, 1], nod: [-14, 0] });
+export const ALL_FOURS = at({ ...fours(), le: [-0.3, 0, -1], re: [0.3, 0, -1], ...feet([0.11, 0.07, -0.54], [0, -1, 0.5]), lt: [0, -0.3, -1], rt: [0, -0.3, -1], lw: [0, -0.1, 1], rw: [0, -0.1, 1], nod: [-6, 0] });
 /** Una dirección corta y clara para manos y pies. */
 export const dir = (x: number, y: number, z: number): V3 => unit([x, y, z]);
