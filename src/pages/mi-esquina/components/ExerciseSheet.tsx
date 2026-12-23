@@ -55,7 +55,7 @@ export default function ExerciseSheet({ profile, name, group, onClose }: Props) 
   };
 
   return (
-    <FullSheet title={title} onClose={onClose} head={(
+    <FullSheet title={title} onClose={onClose} at={tab} head={(
       <Tabs<Tab> value={tab} onChange={setTab} items={[{ id: 'summary', label: t('ap_ex_tab_summary') }, { id: 'history', label: t('mc_str_tab_history') }, { id: 'how', label: t('ap_ex_tab_how') }]} />
     )}>
       {tab === 'summary' && (

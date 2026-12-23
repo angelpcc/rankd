@@ -7,6 +7,8 @@ interface Props {
   onClose: () => void;
   /** Lo que se queda fijo bajo el título: las pestañas. */
   head?: ReactNode;
+  /** Qué pestaña se ve: al cambiar, la pantalla empieza otra vez desde arriba. */
+  at?: string;
   children: ReactNode;
 }
 
@@ -15,7 +17,7 @@ interface Props {
  * ejercicio, una rutina. Cuelga de <body> por lo mismo que BottomSheet: dentro
  * de un ancestro con `transform`, `position: fixed` deja de ser la pantalla.
  */
-export default function FullSheet({ title, onClose, head, children }: Props) {
+export default function FullSheet({ title, onClose, head, at, children }: Props) {
   const { t } = useTranslation();
   const box = useRef<HTMLDivElement>(null);
 
@@ -38,7 +40,7 @@ export default function FullSheet({ title, onClose, head, children }: Props) {
         <h1>{title}</h1>
       </header>
       {head}
-      <main className="ap-full-main">{children}</main>
+      <main key={at} className="ap-full-main">{children}</main>
     </div>
   ), document.body);
 }
