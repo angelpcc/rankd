@@ -1,7 +1,8 @@
 // Abdomen, oblicuos y cuello.
-import { ALL_FOURS, arms, at, CHAIR, feet, flip, KNEELING, legs, ON_BACK, onToes, PULL_BAR, rep, rope, SEATED, SIDE, still, torso, walk, type ExAnim } from './kit';
+import { ALL_FOURS, arms, at, feet, flip, geared, KNEELING, legs, ON_BACK, onToes, rep, SEATED, SIDE, still, torso, walk, type ExAnim } from './kit';
+import { crunchMachine, oneHand, post, PULL_BAR, rope } from './machines';
 import type { Camera, Move, Pose, V3 } from './rig';
-import { cable, frame, on, type Thing } from './things';
+import { on } from './things';
 
 const FLOOR: Camera = { yaw: -82, pitch: 9 };
 
@@ -71,7 +72,7 @@ const climbers: ExAnim = {
   moves: [{ id: 'climbers', dur: 0.26, loop: true, keys: [
     { rf: [0.1, 0.24, 0.02], rk: [0, -0.4, 1], toes: [-60, -40] }, { rf: [0.1, 0.38, -0.34], lf: [-0.1, 0.38, -0.34], toes: [-60, -60] },
     { lf: [-0.1, 0.24, 0.02], lk: [0, -0.4, 1], toes: [-40, -60] }, { rf: [0.1, 0.38, -0.34], lf: [-0.1, 0.38, -0.34], toes: [-60, -60] },
-  ] }],
+  ] }], peak: 2,
 };
 const sidePlank: ExAnim = {
   base: at({ axis: 'body', drop: 0.59, lean: [0, 73.5], rh: [0.5, 0.04, 0.27], re: [0, -1, 0], rw: [0, 0, 1], lh: [0.36, 1.24, 0], le: [0.3, 0, -1], ...feet([0, 0, 0], [0, 0, 1]), lf: [-0.86, 0.17, 0.01], rf: [-0.86, 0.07, -0.02], lt: [0, 0.1, 1], rt: [0, 0.1, 1] }), camera: { yaw: 14, pitch: 7 },
@@ -103,33 +104,33 @@ const kneeRaise: ExAnim = { base: HANG, camera: { yaw: -74, pitch: 4 }, scene: P
 const hangingRaise: ExAnim = { base: HANG, camera: { yaw: -74, pitch: 4 }, scene: PULL_BAR, moves: [rep('leg-raise', { drop: -0.28, root: [0, 0, 0.14], lean: [-16, 0], arch: [0.03, 0.02], nod: [12, 0], ...legs(100, 1, 4) }, 1, 0.2)] };
 
 // ── Poleas y máquinas ──
-const cableCrunch: ExAnim = {
-  base: { ...KNEELING, root: [0, 0, -0.06], lean: [14, 0], nod: [8, 0], ...arms([0.11, 0.16, 0.12], [0.5, -1, 0.7]) }, camera: SIDE, scene: rope([0, 2.1, 0.5], [0, 0.12, 0.06]),
+const cableCrunch = geared({
+  base: { ...KNEELING, root: [0, 0, -0.06], lean: [14, 0], nod: [8, 0], ...arms([0.11, 0.16, 0.12], [0.5, -1, 0.7]) },
   moves: [rep('crunch', { lean: [72, 0], arch: [0.06, 0.1], nod: [34, 0] }, 0.9, 0.3)], peak: -1,
-};
-const machineCrunch: ExAnim = {
-  base: { ...SEATED, lean: [-8, 0], ...arms([0.17, 0.14, 0.12], [0.5, -1, 0.7]) }, camera: SIDE,
-  scene: [...CHAIR, frame([0.3, 0.72, 0], on('rh', [0.1, 0.02, -0.02]), 0.045), frame([-0.3, 0.72, 0], on('lh', [-0.1, 0.02, -0.02]), 0.045), { t: 'disc', at: [0.14, 0.2, 0.56], r: 0.055, front: true }],
+}, (base) => rope(base, [0, 0.98], 1.7, [0, 0.12, 0.06], 1.8));
+const machineCrunch = geared({
+  base: { ...SEATED, lean: [-8, 0], ...arms([0.17, 0.14, 0.12], [0.5, -1, 0.7]) },
   moves: [rep('crunch', { lean: [42, 0], arch: [0.05, 0.08], nod: [20, 0] }, 0.9, 0.3)], peak: -1,
-};
-const POST = (y: number): Thing[] => [frame([-1.15, 0, 0.12], [-1.15, 2.15, 0.12], 0.05), cable([-1.15, y, 0.12], on('hands'))];
+}, crunchMachine);
+/** De lado a la polea, con las dos manos en el agarre. */
+const beside = (y: number, a: ExAnim) => geared(a, (base) => oneHand(base, [-1.18, 0.12], y, 'rh', [0, 1, 0]));
 const STANCE = { ...feet([0.2, 0.07, 0]), drop: 0.03, feet: [10, 10] as [number, number] };
-const pallof: ExAnim = {
-  base: torso({ ...STANCE, ...arms([0.03, -0.2, 0.17], [1, -0.7, 0]) }), camera: { yaw: -34, pitch: 8 }, scene: POST(1.28),
+const pallof = beside(1.28, {
+  base: torso({ ...STANCE, ...arms([0.03, -0.2, 0.17], [1, -0.7, 0]) }),
   moves: [rep('pallof', arms([0.03, -0.17, 0.52], [1, -0.7, 0]), 0.8, 0.7)],
-};
-const chop: ExAnim = {
-  base: torso({ ...STANCE, yaw: -42, hip: -12, lean: [-2, -4], ...arms([0.03, 0.3, 0.44], [1, -0.5, 0]) }), camera: { yaw: -14, pitch: 6 }, scene: POST(2.1),
+});
+const chop = beside(1.98, {
+  base: torso({ ...STANCE, yaw: -42, hip: -12, lean: [-2, -4], ...arms([0.03, 0.3, 0.44], [1, -0.5, 0]) }), camera: { yaw: -14, pitch: 6 },
   moves: [rep('chop', { yaw: 46, hip: 16, drop: 0.12, lean: [20, 4], ...arms([0.03, -0.42, 0.38], [1, -0.4, 0]) }, 0.8, 0.25)],
-};
-const lift: ExAnim = {
-  base: torso({ ...STANCE, yaw: -44, hip: -14, drop: 0.14, lean: [20, -4], ...arms([0.03, -0.44, 0.36], [1, -0.4, 0]) }), camera: { yaw: -14, pitch: 6 }, scene: POST(0.12),
+});
+const lift = beside(0.13, {
+  base: torso({ ...STANCE, yaw: -44, hip: -14, drop: 0.14, lean: [20, -4], ...arms([0.03, -0.44, 0.36], [1, -0.4, 0]) }), camera: { yaw: -14, pitch: 6 },
   moves: [rep('lift', { yaw: 44, hip: 14, drop: 0.0, lean: [-2, 4], ...arms([0.03, 0.3, 0.44], [1, -0.5, 0]) }, 0.8, 0.25)],
-};
-const cableTwist: ExAnim = {
-  base: torso({ ...STANCE, yaw: -40, ...arms([0.03, -0.12, 0.53], [1, -0.6, 0]) }), camera: { yaw: -20, pitch: 12 }, scene: POST(1.32),
+});
+const cableTwist = beside(1.32, {
+  base: torso({ ...STANCE, yaw: -40, ...arms([0.03, -0.12, 0.53], [1, -0.6, 0]) }), camera: { yaw: -20, pitch: 12 },
   moves: [rep('cable-twist', { yaw: 52, hip: 8 }, 0.8, 0.25)],
-};
+});
 // La barra describe un arco de cadera a cadera pasando por arriba.
 const mineSide = (s: number): Partial<Pose> => ({ yaw: 48 * s, hip: 26 * s, drop: 0.06, lean: [10, 4 * s], ...arms([0.05, -0.4, 0.38], [1, -0.3, 0]), toes: s > 0 ? [-34, 0] : [0, -34], ...feet([0.2, 0.07, 0]), ...(s > 0 ? { lf: onToes(-0.2, 0.02, 0.13, -34) } : { rf: onToes(0.2, 0.02, 0.13, -34) }) });
 const MINE_TOP: Partial<Pose> = { yaw: 0, hip: 0, drop: 0, lean: [4, 0], ...arms([0.05, 0.02, 0.54], [1, -0.5, 0]), toes: [0, 0] };
@@ -151,7 +152,7 @@ const neckIso: ExAnim = { base: torso({}), camera: NECK_CAM, view: CLOSE, rest: 
 const neckSide: ExAnim = { base: torso({}), camera: { yaw: -12, pitch: 5 }, view: CLOSE, rest: 0.4, moves: [push(TEMPLE, 1.8), REST, push(flip(TEMPLE), 1.8)] };
 const neckBand: ExAnim = {
   base: torso({ nod: [-16, 0], lh: [-0.21, -0.5, 0.08], rh: [0.21, -0.5, 0.08], le: [-1, 0.2, -0.3], re: [1, 0.2, -0.3] }), camera: { yaw: -80, pitch: 5 }, view: [-0.72, -1.95, 1.34, 1.02],
-  scene: [frame([0, 0, -0.95], [0, 2.1, -0.95], 0.05), { t: 'band', a: [0, 1.68, -0.95], b: on('head', [0.08, 0.03, -0.06]) }, { t: 'band', a: on('head', [0.1, 0.03, -0.07]), b: on('head', [0.07, 0.03, 0.1]) }],
+  scene: [...post(0, -0.95, 2.1), { t: 'band', a: [0, 1.68, -0.92], b: on('head', [0.08, 0.03, -0.06]) }, { t: 'band', a: on('head', [0.1, 0.03, -0.07]), b: on('head', [0.07, 0.03, 0.1]) }],
   moves: [rep('neck', { nod: [30, 0] }, 1.2, 0.35)],
 };
 // Puente: el peso va a los hombros y las manos; la coronilla solo acompaña.

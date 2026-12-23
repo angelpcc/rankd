@@ -2,7 +2,8 @@
 import { arms, armUp, at, BARBELL, DUMBBELLS, feet, held, NEUTRAL, onToes, SIDE, torso, walk, type ExAnim } from './kit';
 import type { Move, Pose, V3 } from './rig';
 import { GUARD, strikeMoves } from './strikes';
-import { frame, on, wall, type Thing } from './things';
+import { post, sled, sledPoles } from './machines';
+import { frame, on, wall, wire, type Thing } from './things';
 
 // ── Barra: cargada, tirón, arrancada ──
 // La barra sube pegada al cuerpo; todas las posturas dicen dónde está la barra.
@@ -87,17 +88,16 @@ const wallBall: ExAnim = {
 };
 
 // ── Trineo, neumático y mazo ──
-const SLED = (z: number): Thing[] => [frame([-0.24, 0.06, z], [-0.24, 0.06, z + 0.85], 0.06), frame([0.24, 0.06, z], [0.24, 0.06, z + 0.85], 0.06), frame([-0.24, 0.24, z + 0.42], [0.24, 0.24, z + 0.42], 0.05), { t: 'disc', at: [0.2, 0.26, z + 0.42], r: 0.19 }];
 const PUSH_WALK = walk(at({ drop: 0.16, root: [0, 0, -0.26], lean: [52, 0], nod: [-22, 0], ...arms([0.24, 0.92, 0.7], [0.4, -1, 0]), toes: [-38, -38] }), { step: 0.24, lift: 0.1, dur: 0.3, z: -0.62, y: 0.13 });
 const sledPush: ExAnim = {
   ...PUSH_WALK, camera: { yaw: -80, pitch: 8 },
-  scene: [frame([-0.24, 0.06, 0.74], [-0.24, 1.04, 0.74], 0.05), frame([0.24, 0.06, 0.74], [0.24, 1.04, 0.74], 0.05), ...SLED(0.66)],
+  scene: [...sledPoles(0.74), ...sled(0.68)],
 };
 // Tira del trineo andando hacia atrás, con los brazos estirados.
 const DRAG = walk(at({ drop: 0.16, root: [0, 0, -0.14], lean: [-14, 0], ...arms([0.12, 1.0, 0.24], [0.4, -1, -0.2]), toes: [0, 0] }), { step: 0.2, lift: 0.07, dur: 0.38, z: 0.06 });
 const sledDrag: ExAnim = {
   ...DRAG, camera: { yaw: -80, pitch: 8 }, ground: -DRAG.ground!, moves: [{ ...DRAG.moves[0], keys: [...DRAG.moves[0].keys].reverse() }],
-  scene: [frame([0, 0.2, 1.24], on('lh'), 0.022), frame([0, 0.2, 1.24], on('rh'), 0.022), ...SLED(1.2)],
+  scene: [wire([-0.2, 0.1, 1.24], on('lh')), wire([0.2, 0.1, 1.24], on('rh')), { t: 'grip', a: on('lh', [-0.06, 0, 0]), b: on('lh', [0.06, 0, 0]) }, { t: 'grip', a: on('rh', [-0.06, 0, 0]), b: on('rh', [0.06, 0, 0]) }, ...sled(1.2)],
 };
 // El neumático gira sobre su borde lejano. `item` es el borde que se levanta.
 const FAR: V3 = [0, 0.13, 1.5];
@@ -124,7 +124,7 @@ const sledgehammer: ExAnim = {
     { drop: 0.08, lean: [20, 0], lh: [-0.03, 1.36, 0.6], rh: [0.03, 1.46, 0.62], le: [-0.8, -0.4, 0], re: [0.8, -0.4, 0], item: [0, 1.46, 1.16] }, HIT,
   ] }],
 };
-const bandPunch: ExAnim = { base: GUARD, camera: { yaw: -58, pitch: 8 }, scene: [frame([0.3, 0, -1.15], [0.3, 1.9, -1.15], 0.05), { t: 'band', a: [0.3, 1.32, -1.15], b: on('rh') }], rest: 0.4, moves: strikeMoves(['2']) };
+const bandPunch: ExAnim = { base: GUARD, camera: { yaw: -58, pitch: 8 }, scene: [...post(0.3, -1.15), { t: 'band', a: [0.3, 1.32, -1.12], b: on('rh') }], rest: 0.4, moves: strikeMoves(['2']) };
 const shadow: ExAnim = { base: GUARD, scene: DUMBBELLS, moves: strikeMoves(['1', '2', '3', '2']) };
 
 // ── Pesa rusa ──

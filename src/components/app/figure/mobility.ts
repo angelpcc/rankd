@@ -1,7 +1,8 @@
 // Movilidad y estiramientos para el muñeco: los 46 de la biblioteca.
-import { ALL_FOURS, arms, at, feet, flip, FRONT, HANG_STILL, kneelFall, KNEELING, ON_BACK, onToes, rep, SEAT, SEATED, SIDE, still, THREE, torso, walk, type ExAnim } from './kit';
+import { ALL_FOURS, arms, at, feet, flip, FRONT, HANG_STILL, kneelFall, KNEELING, ON_BACK, onToes, rep, SEATED, SIDE, still, THREE, torso, walk, type ExAnim } from './kit';
 import { solve, type Camera, type Pose, type V3 } from './rig';
-import { frame, wall } from './things';
+import { post, SEAT } from './machines';
+import { beam, wall, type Thing } from './things';
 
 const armCircles: ExAnim = {
   base: at({ lh: [-0.74, 1.42, 0.06], rh: [0.74, 1.42, 0.06], le: [0, -1, 0], re: [0, -1, 0] }), camera: THREE, rest: 0,
@@ -38,7 +39,7 @@ const deepSquat: ExAnim = {
 };
 const legSwings: ExAnim = {
   base: at({ lh: [-0.2, 0.86, 0.04], rh: [0.4, 1.3, 0.05], re: [1, 0, 0] }), camera: SIDE, rest: 0,
-  scene: [frame([0.55, 0, 0.1], [0.55, 2, 0.1], 0.05)],
+  scene: post(0.55, 0.1, 1.9),
   moves: [{ id: 'leg-swings', dur: 0.5, keys: [{ rf: [0.12, 0.42, 0.62], rk: [0, 0.2, 1] }, { rf: [0.12, 0.3, -0.5], rk: [0, -0.2, 1] }] }],
 };
 const hamstringLower: ExAnim = {
@@ -130,9 +131,10 @@ const wallRotation: ExAnim = {
   base: torso({ rh: [0.05, -0.34, 0.24], re: [0, -1, 0], lh: [-0.21, -0.5, 0.08], le: [-1, 0.2, -0.3] }), camera: { yaw: 24, pitch: 12 }, scene: [wall('x', 0.44, { from: -0.45, to: 0.75 })],
   moves: [rep('wall-rotation', { rh: [0.34, -0.34, 0.25], re: [0, -1, 0] }, 0.9, 0.9)],
 };
+const DOOR: Thing[] = ([[[0.56, 0, 0.05], [0.56, 2.14, 0.05]], [[-0.62, 0, 0.05], [-0.62, 2.14, 0.05]], [[-0.66, 2.1, 0.05], [0.6, 2.1, 0.05]]] as const).map(([a, b]) => beam([...a], [...b], 0.09, 0.11, { wood: true }));
 const doorway: ExAnim = {
   base: torso({ hands: 'world', rh: [0.47, 1.68, 0.06], re: [1, -1, 0], rw: [0, 1, 0.1], lh: [-0.24, 0.87, 0.06], le: [0, 0, -1], rf: [0.12, 0.07, 0.26], lf: [-0.12, 0.07, -0.18], root: [0, 0, 0.02] }), camera: { yaw: -34, pitch: 7 },
-  scene: [frame([0.56, 0, 0.05], [0.56, 2.1, 0.05], 0.09), frame([0.56, 2.1, 0.05], [-0.62, 2.1, 0.05], 0.09), frame([-0.62, 2.1, 0.05], [-0.62, 0, 0.05], 0.09)], rest: 0,
+  scene: DOOR, rest: 0,
   moves: still('doorway', { yaw: -30, hip: -14, root: [0, 0, 0.15], lh: [-0.26, 0.87, 0.0] }, { yaw: 0, hip: 0, root: [0, 0, 0.02] }, 1.8),
 };
 

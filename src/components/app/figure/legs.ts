@@ -1,7 +1,8 @@
 // Piernas y glúteo.
-import { arms, at, BARBELL, CHAIR, DUMBBELLS, feet, flip, kneelFall, KNEELING, legs, NEUTRAL, ON_BACK, onToes, rep, SEAT, SEATED, SIDE, torso, walk, type ExAnim } from './kit';
+import { arms, at, BARBELL, DUMBBELLS, feet, flip, geared, kneelFall, KNEELING, legs, NEUTRAL, ON_BACK, onToes, rep, SEATED, SIDE, torso, walk, type ExAnim } from './kit';
+import { calfMachine, crossBench, curlMachine, extensionMachine, flatPress, hackSquat, hipMachine, legPress as legPressStation, lyingCurlMachine, NORDIC, pulley, seatedCalfMachine, smith, thrustMachine as thrustStation } from './machines';
 import type { Pose, V3 } from './rig';
-import { along, box, cable, frame, on, pad, wall, type Thing } from './things';
+import { beam, box, frame, on, wall, type Thing } from './things';
 
 // ── Sentadillas ──
 const WIDE = { ...feet([0.17, 0.07, 0], [0.35, 0, 1]), feet: [18, 18] as [number, number] };
@@ -12,14 +13,13 @@ const UPRIGHT: Partial<Pose> = { drop: 0.48, root: [0, 0, -0.12], lean: [22, 0],
 const frontSquat: ExAnim = { base: torso({ ...WIDE, ...arms([0.21, 0.0, 0.14], [0.2, -0.4, 1]) }), scene: [BARBELL], camera: SIDE, moves: [rep('squat', UPRIGHT, 1)] };
 const goblet: ExAnim = { base: torso({ ...WIDE, ...arms([0.04, -0.14, 0.2], [0.6, -1, 0.1]) }), scene: [{ t: 'db', at: 'hands', grip: 'y' }], camera: { yaw: -56, pitch: 6 }, moves: [rep('squat', UPRIGHT, 1)] };
 const smithSquat: ExAnim = {
-  base: torso({ ...feet([0.17, 0.07, 0.16], [0.3, 0, 1]), feet: [14, 14], ...BACK_BAR }), camera: { yaw: -68, pitch: 6 },
-  scene: [frame([-0.52, 0, -0.09], [-0.52, 2, -0.09], 0.04), frame([0.52, 0, -0.09], [0.52, 2, -0.09], 0.04), BARBELL], moves: [rep('squat', { drop: 0.46, root: [0, 0, -0.08], lean: [8, 0] }, 1)],
+  base: torso({ ...feet([0.17, 0.07, 0.16], [0.3, 0, 1]), feet: [14, 14], ...BACK_BAR }),
+  scene: smith(-0.09, 1.95), moves: [rep('squat', { drop: 0.46, root: [0, 0, -0.08], lean: [8, 0] }, 1)],
 };
 /** La hack: espalda contra un respaldo inclinado que sube y baja por sus guías. */
 const hackBack = (h: number): Partial<Pose> => ({ drop: 0.95 - (0.3 + 0.866 * h), root: [0, 0, 0.12 - 0.5 * h] });
 const hack: ExAnim = {
-  base: torso({ ...hackBack(0.64), lean: [-30, 0], ...feet([0.15, 0.16, 0.36], [0.2, 1, 1]), lt: [-0.15, 0.4, 1], rt: [0.15, 0.4, 1], ...arms([0.24, -0.02, 0.12], [0.5, -1, 0.3]) }), camera: SIDE,
-  scene: [frame([0, 0.12, 0.05], [0, 1.65, -0.83], 0.05), frame([0, 0.12, 0.05], [0, 0.03, -0.9], 0.05), frame([0, 1.45, -0.72], [0, 0.03, -0.9], 0.05), frame([0, 0.02, 0.24], [0, 0.17, 0.62], 0.07), pad(on('pelvis', [0, -0.12, -0.08]), on('neck', [0, 0.1, -0.2]), 0.08), { t: 'disc', at: on('neck', [0.2, 0.02, -0.2]), r: 0.14 }],
+  base: torso({ ...hackBack(0.64), lean: [-30, 0], ...feet([0.15, 0.16, 0.36], [0.2, 1, 1]), lt: [-0.15, 0.4, 1], rt: [0.15, 0.4, 1], ...arms([0.24, -0.02, 0.12], [0.5, -1, 0.3]) }), scene: hackSquat(),
   moves: [rep('squat', hackBack(0.2), 1)],
 };
 const thruster: ExAnim = {
@@ -53,7 +53,7 @@ const lunge = lungeOf({}, NEUTRAL);
 const lungeBar = lungeOf(BACK_BAR, [BARBELL]);
 const REAR = { lf: [-0.1, 0.07, 0.36] as V3, rf: [0.1, 0.53, -0.52] as V3, rt: [0, -0.35, -1] as V3, rk: [0, -0.5, 1] as V3 };
 const bulgarianOf = (load: Partial<Pose>, scene: Thing[]): ExAnim => ({
-  base: torso({ ...REAR, drop: 0.03, root: [0, 0, 0.1], lean: [6, 0], ...load }), scene: [box([0, 0, -0.72], [0.8, 0.44, 0.36]), ...scene], camera: { yaw: -80, pitch: 6 },
+  base: torso({ ...REAR, drop: 0.03, root: [0, 0, 0.1], lean: [6, 0], ...load }), scene: [...crossBench(-0.64, 0.45, 0.44), ...scene], camera: { yaw: -80, pitch: 6 },
   moves: [rep('lunge', { drop: 0.42, root: [0, 0, 0.02], lean: [16, 0] }, 0.9)],
 });
 const bulgarian = bulgarianOf({}, NEUTRAL);
@@ -104,69 +104,56 @@ const bridge: ExAnim = {
 const THRUST: Partial<Pose> = { drop: 0.45, root: [0, 0, 0.02], lean: [-90, 0], nod: [26, 0] };
 const hipThrust: ExAnim = {
   base: torso({ drop: 0.72, root: [0, 0, 0.02], lean: [-54, 0], nod: [16, 0], ...arms([0.24, -0.5, 0.15], [1, 0.2, 0]), ...feet([0.15, 0.07, 0.46], [0, 1, 0.3]) }), camera: { yaw: -80, pitch: 8 },
-  scene: [box([0, 0, -0.56], [0.95, 0.4, 0.34]), BARBELL], moves: [rep('hip-thrust', { ...THRUST, ...arms([0.24, -0.52, 0.13], [1, 0.2, 0]) }, 0.8, 0.35)],
+  scene: [...crossBench(-0.55, 0.41), BARBELL], moves: [rep('hip-thrust', { ...THRUST, ...arms([0.24, -0.52, 0.13], [1, 0.2, 0]) }, 0.8, 0.35)],
 };
 const thrustMachine: ExAnim = {
   ...hipThrust, base: { ...hipThrust.base, ...arms([0.26, -0.45, 0.02], [1, 0, -0.5]) },
-  scene: [box([0, 0, -0.56], [0.8, 0.4, 0.34]), pad(on('pelvis', [-0.24, 0.17, 0.03]), on('pelvis', [0.24, 0.17, 0.03]), 0.12, true), frame(on('pelvis', [0.34, 0.17, 0.03]), [0.34, 0.32, -0.74], 0.045), frame([0.34, 0.03, -0.74], [0.34, 0.32, -0.74], 0.05)],
+  scene: thrustStation(),
   moves: [rep('hip-thrust', { ...THRUST, ...arms([0.26, -0.45, 0.02], [1, 0, -0.5]) }, 0.8, 0.35)],
 };
-const gluteCable: ExAnim = {
-  base: torso({ legs: 'angle-r', drop: -0.02, root: [0, 0, -0.04], lean: [16, 0], ...arms([0.17, -0.18, 0.48], [0.6, -1, 0]), lf: [-0.1, 0.07, 0], rf: [14, 0, 10] }), camera: SIDE,
-  scene: [frame([0, 0, 0.66], [0, 1.9, 0.66], 0.07), frame([-0.17, 1.24, 0.62], [0.17, 1.24, 0.62], 0.04), cable([0.1, 0.1, 0.62], on('rf'))],
-  moves: [rep('kickback', { lean: [26, 0], rf: [-36, 0, 6], ...arms([0.17, -0.1, 0.45], [0.6, -1, 0]) }, 0.8, 0.35)],
-};
+const gluteCable = geared({
+  base: torso({ legs: 'angle-r', drop: -0.02, root: [0, 0, -0.04], lean: [16, 0], hands: 'world', ...arms([0.17, 1.24, 0.59], [0.6, -1, 0]), lf: [-0.1, 0.07, 0], rf: [14, 0, 10] }),
+  moves: [rep('kickback', { lean: [26, 0], rf: [-36, 0, 6] }, 0.8, 0.35)],
+}, (base) => [...pulley(base, [0, 0.86], 0.13, on('rf')), { t: 'cuff', at: 'rf' }, ...[-0.2, 0.2].map((x) => beam([x, 1.24, 0.84], [x, 1.24, 0.62], 0.045)), { t: 'grip', a: [-0.27, 1.24, 0.6], b: [0.27, 1.24, 0.6] }]);
 
 // ── Prensas ──
-const RECLINE: Thing[] = [pad([0, 0.34, -0.12], [0, 0.72, -0.62], 0.09), pad([0, 0.33, -0.08], [0, 0.35, 0.16], 0.08), frame([0, 0.04, -0.66], [0, 0.04, 1.02], 0.06), frame([0, 0.6, -0.5], [0, 0.04, -0.6], 0.05), frame([0, 0.32, 0.02], [0, 0.04, 0.02], 0.05)];
 const press45 = (d: number): V3 => [0.13, 0.46 + 0.707 * d, 0.707 * d];
 const LEG_PRESS = torso({ drop: 0.49, lean: [-52, 0], nod: [22, 0], ...arms([0.27, -0.44, 0.08], [1, 0, -0.6]), ...feet(press45(0.88), [0.15, 1, -0.7]), lt: [-0.1, 1, -1], rt: [0.1, 1, -1] });
 const legPress: ExAnim = {
-  base: LEG_PRESS, camera: SIDE,
-  scene: [...RECLINE, frame([0, 0.3, 0.5], [0, 1.12, 1.32], 0.05), frame([0, 1.04, 1.24], [0, 0.04, 1.0], 0.05), pad(on('feet', [0, -0.03, 0.16]), on('feet', [0, 0.27, -0.14]), 0.05), { t: 'disc', at: on('feet', [0, 0.18, 0.12]), r: 0.13 }],
+  base: LEG_PRESS, scene: legPressStation('feet'),
   moves: [rep('leg-press', feet(press45(0.52), [0.15, 1, -0.7]), 1, 0.1)],
 };
-// Gemelos en la prensa: solo se mueve el tobillo, y con él la plataforma.
-const calfPress: ExAnim = {
-  base: { ...LEG_PRESS, ...feet(press45(0.87), [0.15, 1, -0.7]), lt: [0, 0.5, -0.87], rt: [0, 0.5, -0.87] }, camera: SIDE,
-  scene: [...RECLINE, frame([0, 0.3, 0.5], [0, 1.12, 1.32], 0.05), frame([0, 1.04, 1.24], [0, 0.04, 1.0], 0.05), pad(on('toes', [0, 0.02, 0.05]), on('toes', [0, 0.28, -0.21]), 0.05), { t: 'disc', at: on('toes', [0, 0.2, 0.05]), r: 0.13 }],
-  moves: [rep('calf-press', { lt: [0, 0.98, 0.15], rt: [0, 0.98, 0.15] }, 0.7, 0.4)],
+// Gemelos en la prensa: solo se mueve el tobillo, y con él la plataforma, siempre por sus raíles.
+const calfAt = (deg: number, slide: number): Partial<Pose> => {
+  const c = Math.cos((deg * Math.PI) / 180) * 0.707, s = Math.sin((deg * Math.PI) / 180) * 0.707, t: V3 = [0, c + s, s - c], [x, y, z] = press45(0.86);
+  return { ...feet([x, y + slide, z - slide], [0.15, 1, -0.7]), lt: t, rt: t };
 };
-const horizontalPress: ExAnim = {
-  base: { ...SEATED, lean: [-14, 0], ...arms([0.26, -0.44, 0.1], [1, 0, -0.6]), ...feet([0.13, 0.66, 0.86], [0.15, 1, 0]), lt: [-0.08, 1, 0], rt: [0.08, 1, 0] }, camera: SIDE,
-  scene: [...CHAIR, frame([0, 0.04, -0.4], [0, 0.04, 1.2], 0.06), frame(on('feet', [0, 0.05, 0.12]), [0, 0.04, 1.15], 0.05), pad(on('feet', [0, -0.1, 0.1]), on('feet', [0, 0.26, 0.1]), 0.05)],
+const calfPress: ExAnim = { base: { ...LEG_PRESS, ...calfAt(-24, 0) }, scene: legPressStation('toes'), moves: [rep('calf-press', calfAt(48, 0.023), 0.7, 0.4)] };
+const horizontalPress = geared({
+  base: { ...SEATED, lean: [-14, 0], ...arms([0.26, -0.44, 0.1], [1, 0, -0.6]), ...feet([0.13, 0.66, 0.86], [0.15, 1, 0]), lt: [-0.08, 1, 0], rt: [0.08, 1, 0] },
   moves: [rep('leg-press', feet([0.13, 0.66, 0.5], [0.15, 1, 0]), 1, 0.1)],
-};
+}, flatPress);
 
 // ── Máquinas de una articulación ──
-const HIGH_SEAT: Thing[] = [frame([0, 0.52, 0.05], [0, 0.03, 0.05], 0.07), pad([0, 0.55, -0.1], [0, 0.55, 0.32], 0.09), pad([0, 0.72, -0.2], [0, 1.24, -0.3], 0.08)];
 const HIGH_SIT = torso({ drop: 0.28, lean: [-10, 0], ...arms([0.27, -0.46, 0.08], [1, 0, -0.6]) });
-/** El rodillo, unido por su brazo al eje de la rodilla. */
-const roller = (front: number): Thing[] => [frame([0.24, 0.65, 0.46], along('rf', 0.07, front), 0.04), { t: 'disc', at: along('rf', 0.07, front), r: 0.06, front: true }];
-const legExtension: ExAnim = { base: { ...HIGH_SIT, ...legs(88, 3, 92) }, camera: SIDE, scene: [...HIGH_SEAT, ...roller(0.1)], moves: [rep('leg-extension', legs(88, 3, 4), 0.8, 0.35)] };
-const seatedCurl: ExAnim = { base: { ...HIGH_SIT, ...legs(88, 3, 8) }, camera: SIDE, scene: [...HIGH_SEAT, ...roller(-0.1), { t: 'disc', at: [0.2, 0.81, 0.34], r: 0.06, front: true }, frame([0.2, 0.81, 0.34], [0.2, 0.55, 0.34], 0.03)], moves: [rep('leg-curl', legs(88, 3, 98), 0.8, 0.35)] };
-const lyingCurl: ExAnim = {
-  base: at({ drop: 0.33, root: [0, 0, -0.05], lean: [88, 0], nod: [-24, 0], lh: [-0.2, 0.36, 0.56], rh: [0.2, 0.36, 0.56], le: [-1, -0.4, 0.4], re: [1, -0.4, 0.4], ...legs(-88, 3, 6) }), camera: SIDE,
-  scene: [frame([0, 0.46, 0.36], [0, 0.03, 0.36], 0.05), frame([0, 0.46, -0.34], [0, 0.03, -0.34], 0.05), pad([0, 0.47, -0.42], [0, 0.47, 0.6], 0.1), frame([0.24, 0.6, -0.51], along('rf', 0.07, -0.1), 0.04), { t: 'disc', at: along('rf', 0.07, -0.1), r: 0.06, front: true }],
+const legExtension = geared({ base: { ...HIGH_SIT, ...legs(88, 3, 92) }, moves: [rep('leg-extension', legs(88, 3, 4), 0.8, 0.35)] }, extensionMachine);
+const seatedCurl = geared({ base: { ...HIGH_SIT, ...legs(88, 3, 8) }, camera: SIDE, moves: [rep('leg-curl', legs(88, 3, 98), 0.8, 0.35)] }, curlMachine);
+const lyingCurl = geared({
+  base: at({ drop: 0.33, root: [0, 0, -0.05], lean: [88, 0], nod: [-24, 0], lh: [-0.2, 0.36, 0.56], rh: [0.2, 0.36, 0.56], le: [-1, -0.4, 0.4], re: [1, -0.4, 0.4], ...legs(-88, 3, 6) }),
   moves: [rep('leg-curl', legs(-88, 3, 112), 0.8, 0.3)],
-};
+}, lyingCurlMachine);
 const nordic: ExAnim = {
   base: { ...KNEELING, ...kneelFall(3), ...arms([0.2, -0.16, 0.26], [0.6, -1, 0]) }, camera: SIDE,
-  scene: [pad([-0.3, 0.19, -0.42], [0.3, 0.19, -0.42], 0.1, true), frame([0.3, 0.19, -0.42], [0.3, 0.02, -0.42], 0.04)],
+  scene: NORDIC,
   moves: [{ id: 'nordic', dur: 1, times: [1.7, 0.35], keys: [{ ...kneelFall(56), ...arms([0.2, -0.08, 0.3], [0.6, -1, 0]) }, { ...kneelFall(76), ...arms([0.22, -0.02, 0.28], [0.8, -0.6, -0.4]) }] }, { id: 'nordic', dur: 0.5, flow: true, keys: [kneelFall(40), kneelFall(3)] }],
 };
 
 // ── Gemelos y tibial ──
 const heel = (p: number): Partial<Pose> => { const f = onToes(0.11, 0.2, 0.12, p); return { ...feet(f), toes: [p, p], drop: 0.95 - (f[1] + 0.9) }; };
-const calfRaise: ExAnim = {
-  base: torso({ ...heel(16), ...arms([0.25, 0.04, 0.1], [0.5, -1, 0.3]) }), camera: { yaw: -82, pitch: 6 },
-  scene: [box([0, 0, 0.2], [0.55, 0.17, 0.26]), pad(on('ls', [0, 0.11, -0.03]), on('ls', [0, 0.11, 0.08]), 0.08, true), pad(on('rs', [0, 0.11, -0.03]), on('rs', [0, 0.11, 0.08]), 0.08, true), frame(on('neck', [0, 0.07, -0.05]), [0, 1.62, -0.8], 0.05), frame([0, 0, -0.8], [0, 1.95, -0.8], 0.07)],
-  moves: [rep('calf-raise', heel(-42), 0.8, 0.5)],
-};
+const calfRaise = geared({ base: torso({ ...heel(16), ...arms([0.25, 0.04, 0.1], [0.5, -1, 0.3]) }), moves: [rep('calf-raise', heel(-42), 0.8, 0.5)] }, calfMachine);
 const seatedHeel = (p: number): Partial<Pose> => ({ ...feet(onToes(0.12, 0.14, 0.52, p), [0, 1, 1]), toes: [p, p] });
 const seatedCalf: ExAnim = {
-  base: { ...SEATED, lean: [4, 0], drop: 0.38, ...seatedHeel(16), ...arms([0.13, -0.42, 0.34], [0.6, -1, 0]) }, camera: SIDE,
-  scene: [...SEAT, box([0, 0, 0.6], [0.55, 0.11, 0.24]), pad(on('lk', [0, 0.11, -0.06]), on('rk', [0, 0.11, -0.06]), 0.11, true), frame(on('knees', [0, 0.12, -0.02]), [0, 0.5, 1.05], 0.05), frame([0, 0.03, 1.05], [0, 0.5, 1.05], 0.06), { t: 'disc', at: [0, 0.55, 0.88], r: 0.13 }],
+  base: { ...SEATED, lean: [4, 0], drop: 0.38, ...seatedHeel(16), ...arms([0.13, -0.42, 0.34], [0.6, -1, 0]) }, scene: seatedCalfMachine(),
   moves: [rep('calf-raise', seatedHeel(-34), 0.8, 0.5)],
 };
 const tibialis: ExAnim = {
@@ -175,18 +162,12 @@ const tibialis: ExAnim = {
 };
 
 // ── Abrir y cerrar las piernas ──
-const hipMachine = (open: number, shut: number, outside: boolean, first: 'open' | 'shut'): ExAnim => {
-  const k = outside ? 0.11 : -0.11;
+const hips = (from: number, to: number, outside: boolean, z: number): ExAnim => {
   const sit = (o: number): Partial<Pose> => legs(86, o, 82);
-  const [a, b] = first === 'open' ? [open, shut] : [shut, open];
-  return {
-    base: { ...HIGH_SIT, ...sit(a) }, camera: { yaw: -18, pitch: 20 },
-    scene: [...HIGH_SEAT, pad(on('lk', [-k, 0.03, -0.1]), on('lk', [-k, 0.03, 0.03]), 0.09, true), pad(on('rk', [k, 0.03, -0.1]), on('rk', [k, 0.03, 0.03]), 0.09, true)],
-    moves: [rep('hips', sit(b), 0.9, 0.35)],
-  };
+  return geared({ base: { ...HIGH_SIT, ...sit(from) }, camera: { yaw: -18, pitch: 20 }, moves: [rep('hips', sit(to), 0.9, 0.35)] }, (base) => hipMachine(base, outside, z));
 };
-const abductor = hipMachine(38, 2, true, 'shut');
-const adductor = hipMachine(38, 2, false, 'open');
+const abductor = hips(2, 38, true, 1.0);
+const adductor = hips(38, 7, false, -0.72);
 
 // ── Saltos ──
 const LOAD: Partial<Pose> = { drop: 0.32, root: [0, 0, -0.12], lean: [38, 0], ...arms([0.24, -0.5, -0.24]) };

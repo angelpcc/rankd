@@ -46,6 +46,12 @@ export interface Pose {
    * −90 = atrás. 'angle-l' y 'angle-r', solo esa pierna.
    */
   legs?: 'angle' | 'angle-l' | 'angle-r';
+  /**
+   * Lo mismo con los brazos, contado desde el tronco (pide `hands: 'torso'`): `lh` y `rh` son
+   * [hacia delante, hacia fuera, codo doblado] y `le` y `re`, hacia dónde cierra el codo. Así el
+   * codo se queda clavado y solo gira, que es como se hace un curl o una extensión.
+   */
+  arms?: 'angle' | 'angle-l' | 'angle-r';
   /** 'body' = hombros y cadera giran alrededor de la espalda: tumbado o de lado. */
   axis?: 'body';
   /** Cuello, en grados: [barbilla hacia el pecho, oreja hacia el hombro derecho]. */
@@ -143,6 +149,9 @@ export const backOf = (p: Pose): V3 => mul(axesOf(p).fwd, -1);
 /** Hacia dónde dobla cada codo y cada rodilla: dice cómo está girado el hueso. */
 export interface Bends { le: V3; re: V3; lk: V3; rk: V3 }
 
+/** Cuánto se recoge el hombro, en metros, con el brazo en cruz. */
+const TUCK = 0.026;
+
 export const solve = (p: Pose): Joints => skeleton(p).joints;
 
 export function skeleton(p: Pose): { joints: Joints; bends: Bends } {
@@ -163,13 +172,21 @@ export function skeleton(p: Pose): { joints: Joints; bends: Bends } {
   // Las manos van con la cabeza: al esquivar, la guardia se mueve con ella.
   const shift = p.hands === 'world' ? [0, 0, 0] as V3 : p.hands === 'neck' || torso ? neck : sub(neck, NECK0);
   const own = (v: V3) => (torso ? turn(v, p.yaw) : v);
+  // Al estirarse, el hombro acompaña a la mano; pero hacia un lado no: se saldría del tronco.
+  const line = unit(sub(rs0, ls0));
   const reach = (s: V3, h: V3): V3 => {
-    const d = sub(h, s), l = len(d), k = Math.max(0, Math.min(1, (l / (BODY.upperArm + BODY.forearm) - 0.8) / 0.2));
-    return add(s, mul(d, (0.055 * k * k * (3 - 2 * k) * Math.max(0.1, 0.55 + 0.45 * (dot(d, sp) / Math.max(1e-6, l)))) / Math.max(1e-6, l)));
+    const d = sub(h, s), l = Math.max(1e-6, len(d)), k = Math.max(0, Math.min(1, (l / (BODY.upperArm + BODY.forearm) - 0.8) / 0.2)), side = Math.abs(dot(d, line)) / l;
+    return add(s, mul(d, (0.055 * k * k * (3 - 2 * k) * Math.max(0.1, 0.55 + 0.45 * (dot(d, sp) / l)) * (1 - side)) / l));
   };
-  const goalL = add(own(p.lh), shift), goalR = add(own(p.rh), shift), ls = reach(ls0, goalL), rs = reach(rs0, goalR);
-  const [le, lh, nle] = ik(ls, goalL, BODY.upperArm, BODY.forearm, own(p.le));
-  const [re, rh, nre] = ik(rs, goalR, BODY.upperArm, BODY.forearm, own(p.re));
+  // Con el codo abierto hacia fuera, el hombro se recoge hacia el cuello, y no se despega.
+  const tuck = (s: V3, e: V3, k: 1 | -1): V3 => { const out = Math.max(0, (dot(sub(e, s), line) * k) / BODY.upperArm); return add(s, mul(line, -k * TUCK * out * out)); };
+  const arm = (s0: V3, h: V3, elbow: V3, k: 1 | -1): [V3, V3, V3, V3] => {
+    if (p.arms !== 'angle' && p.arms !== (k > 0 ? 'angle-r' : 'angle-l')) { const goal = add(own(h), shift), s1 = reach(s0, goal), s = tuck(s1, ik(s1, goal, BODY.upperArm, BODY.forearm, own(elbow))[0], k); return [s, ...ik(s, goal, BODY.upperArm, BODY.forearm, own(elbow))]; }
+    const f = h[0] * D, o = h[1] * D, b = h[2] * D, d = own([k * Math.sin(o), -Math.cos(o) * Math.cos(f), Math.cos(o) * Math.sin(f)]);
+    const to = own(elbow), u = unit(sub(to, mul(d, dot(to, d)))), s1 = reach(s0, add(s0, mul(d, 0.93 * (BODY.upperArm + BODY.forearm)))), s = tuck(s1, add(s1, mul(d, BODY.upperArm)), k), e = add(s, mul(d, BODY.upperArm));
+    return [s, e, add(e, add(mul(d, BODY.forearm * Math.cos(b)), mul(u, BODY.forearm * Math.sin(b)))), mul(u, -1)];
+  };
+  const [ls, le, lh, nle] = arm(ls0, p.lh, p.le, -1), [rs, re, rh, nre] = arm(rs0, p.rh, p.re, 1);
   const leg = (hip: V3, f: V3, knee: V3, side: 'l' | 'r'): [V3, V3, V3] => {
     if (p.legs !== 'angle' && p.legs !== `angle-${side}`) return ik(hip, f, BODY.thigh, BODY.shin, knee);
     const dir = (deg: number) => rotY([0, -Math.cos(deg * D), Math.sin(deg * D)], f[1]);
@@ -227,7 +244,7 @@ function blend(ps: Pose[], w: number[]): Pose {
   // Con la mano pegada al tronco, el brazo gira desde el hombro: se mezclan por
   // separado hacia dónde apunta y cuánto se estira.
   const arm = (f: (p: Pose) => V3, sx: number): V3 => {
-    if (last.hands !== 'torso') return v3(f);
+    if (last.hands !== 'torso' || last.arms === 'angle' || last.arms === (sx > 0 ? 'angle-r' : 'angle-l')) return v3(f);
     const from: V3 = [sx * BODY.shoulder, BODY.hang, 0], d = (p: Pose) => sub(f(p), from);
     const way = ps.reduce<V3>((t, p, i) => add(t, mul(unit(d(p)), w[i])), [0, 0, 0]);
     return add(from, mul(unit(way), num((p) => len(d(p)))));
@@ -240,7 +257,7 @@ function blend(ps: Pose[], w: number[]): Pose {
     nod: pair((p) => p.nod ?? [0, 0]), look: num((p) => p.look ?? 0), chin: num((p) => p.chin ?? 0),
     shrug: num((p) => p.shrug ?? 0), arch: pair((p) => p.arch ?? [0, 0]),
     toes: some((p) => p.toes, pair), lt: some((p) => p.lt, v3), rt: some((p) => p.rt, v3), lw: some((p) => p.lw, v3), rw: some((p) => p.rw, v3), item: some((p) => p.item, v3),
-    thumb: last.thumb, hands: last.hands, axis: last.axis, legs: last.legs,
+    thumb: last.thumb, hands: last.hands, axis: last.axis, legs: last.legs, arms: last.arms,
   };
 }
 
