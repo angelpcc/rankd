@@ -23,6 +23,10 @@ export interface SkinOptions {
   was?: Work; glow?: number;
   /** Dibujo sencillo, para una miniatura. */
   lite?: boolean;
+  /** Menos tonos y sin fibras: para un móvil que va justo. */
+  soft?: boolean;
+  /** En una animación: lo dibujado en el fotograma anterior. */
+  memo?: Memo;
   hands?: Hands; /** El pulgar hacia fuera: agarre por debajo (curl). */ under?: boolean; hair?: boolean; /** Lo que hay alrededor y en las manos. */ scene?: Thing[];
 }
 
@@ -102,14 +106,36 @@ function viewOf(cam: Camera): View {
   return { x: [c, 0, s], y: [-s * sp, -cp, c * sp], z: [-s * cp, sp, c * cp] };
 }
 
-const pool = new Map<string, Placed>();
+/** Una parte ya colocada. `at`: dónde estaba cada anillo; `turn` cambia cada vez que se mueve. */
+interface Set3 extends Placed { at: Float32Array; turn: number }
+/**
+ * Lo del fotograma anterior: en un curl solo se mueven los brazos, así que el
+ * resto del cuerpo se aprovecha tal cual. Uno por figura y por cámara.
+ */
+export interface Memo { parts: Map<string, Set3>; drawn: Map<string, { turn: number; holes: string; glow: number; work?: Work; was?: Work; edge: Trace[]; rest: Trace[] }> }
+export const memo = (): Memo => ({ parts: new Map(), drawn: new Map() });
+/** Menos de un cuarto de milímetro no se ve: cuenta como quieto. */
+const STILL = 2.5e-4;
+
+const pool = new Map<string, Set3>();
+let turns = 0;
 /** Coloca una parte: proyecta cada punto y calcula cuánta luz le da. */
-function place(key: string, part: Part, frame: FrameAt, view: View, light: V3): Placed {
-  let s = pool.get(key);
-  if (!s || s.part !== part) { const k = part.n * part.m; s = { part, x: new Float32Array(k), y: new Float32Array(k), face: new Float32Array(k), light: new Float32Array(k) }; pool.set(key, s); }
-  const { n, m, pos, nor, cave, y: ys } = part;
+function place(key: string, part: Part, frame: FrameAt, view: View, light: V3, old?: Memo): Set3 {
+  const from = old?.parts ?? pool;
+  let s = from.get(key), moved = !old;
+  if (!s || s.part !== part) { const k = part.n * part.m; s = { part, x: new Float32Array(k), y: new Float32Array(k), face: new Float32Array(k), light: new Float32Array(k), at: new Float32Array(part.m * 12).fill(99), turn: 0 }; from.set(key, s); }
+  const { n, m, pos, nor, cave, y: ys } = part, { at } = s, rows: Frame[] = [];
+  for (let i = 0, q = 0; i < m; i++) {
+    const now = frame(ys[i]);
+    rows.push(now);
+    if (moved) continue;
+    for (const v of [now.o, now.r, now.u, now.f]) for (let k = 0; k < 3; k++, q++) if (Math.abs(v[k] - at[q]) > STILL) moved = true;
+  }
+  if (!moved) return s;
+  s.turn = ++turns;
   for (let i = 0; i < m; i++) {
-    const { o, r, u, f } = frame(ys[i]);
+    const { o, r, u, f } = rows[i];
+    at.set(o, i * 12); at.set(r, i * 12 + 3); at.set(u, i * 12 + 6); at.set(f, i * 12 + 9);
     const ox = dot(o, view.x), oy = dot(o, view.y), rx = dot(r, view.x), ry = dot(r, view.y), rz = dot(r, view.z), fx = dot(f, view.x), fy = dot(f, view.y), fz = dot(f, view.z), uz = dot(u, view.z);
     const rl = dot(r, light), ul = dot(u, light), fl = dot(f, light);
     for (let j = 0, q = i * n; j < n; j++, q++) {
@@ -160,18 +186,23 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
   const { joints: j, bends: bend } = skeleton(pose), view = viewOf(camera);
   const light = unit(add(add(mul(view.x, 0.45), mul(view.y, -0.62)), mul(view.z, 0.62)));
   const depth = (...ps: V3[]) => ps.reduce((t, p) => t + dot(p, view.z), 0) / ps.length;
-  const pieces: Piece[] = [], lite = !!o.lite, tones = (r: Ramp) => (lite ? LITE.get(r) ?? r : r), glow = o.glow ?? 1;
+  const pieces: Piece[] = [], lite = !!o.lite, few = lite || !!o.soft, tones = (r: Ramp) => (few ? LITE.get(r) ?? r : r), glow = o.glow ?? 1;
   rough(lite);
 
   /** Pinta una parte, o un trozo de ella (de la altura `from` a la `to`). */
   /** `bare`: de qué altura en adelante hay piel; las líneas de los músculos no se pintan sobre la ropa. */
-  const draw = (key: string, z: number, s: Placed, { from = -9, to = 9, base = SKIN, extra = [], bare = -9, limb, holes }: { from?: number; to?: number; base?: Ramp; extra?: Patch[]; bare?: number; limb?: 'l' | 'r'; holes?: Hole[] } = {}) => {
-    const { part } = s, traces: Trace[] = [];
+  const draw = (key: string, z: number, s: Set3, { from = -9, to = 9, base = SKIN, extra = [], bare = -9, limb, holes }: { from?: number; to?: number; base?: Ramp; extra?: Patch[]; bare?: number; limb?: 'l' | 'r'; holes?: Hole[] } = {}) => {
+    const old = o.memo?.drawn.get(key), at = holes ? holes.flat().map((v) => Math.round(v * 1000)).join() : '';
+    const same = !!old && old.turn === s.turn && old.glow === glow && old.work === o.work && old.was === o.was;
+    if (same && old.holes === at) { pieces.push({ key, z, traces: [...old.edge, ...old.rest] }); return; }
+    const { part } = s, line: Trace[] = [], traces: Trace[] = [];
     let r0 = 0, r1 = part.m - 1;
     while (r0 < r1 && part.y[r0] < from) r0++;
     while (r1 > r0 && part.y[r1] > to) r1--;
     const rows: Rows = [r0, r1], e = edge(s, rows, holes);
-    if (e) traces.push({ d: e, c: '#2b2b34', w: lite ? 0.013 : 0.0075, o: 0.85 });
+    if (e) line.push({ d: e, c: '#2b2b34', w: lite ? 0.013 : 0.0075, o: 0.85 });
+    // Si la parte está quieta y solo ha cambiado por dónde sigue la de al lado, basta con el perfil.
+    if (same) { old.holes = at; old.edge = line; pieces.push({ key, z, traces: [...line, ...old.rest] }); return; }
     const put2 = (d: string, c: string) => { traces.push({ d, c }); };
     // `r2`: dónde acaba la ropa.
     let r2 = r0;
@@ -193,10 +224,11 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
         if (r2 < r1) shadeZone(s, zone, tones(k === 2 ? RED : SOFT), [r2 > r0 ? r2 : z0, z1], put3);
       }
     }
-    const skinRows: Rows = [r2, r1], fib = lite ? '' : strokes(s, part.fibres, 0.2, skinRows), cre = strokes(s, part.creases, 0.1, skinRows);
+    const skinRows: Rows = [r2, r1], fib = few ? '' : strokes(s, part.fibres, 0.2, skinRows), cre = strokes(s, part.creases, 0.1, skinRows);
     if (fib) traces.push({ d: fib, c: '#24242c', w: 0.0024, o: 0.15 });
     if (cre) traces.push({ d: cre, c: '#1d1d25', w: lite ? 0.007 : 0.0042, o: 0.4 });
-    pieces.push({ key, z, traces });
+    o.memo?.drawn.set(key, { turn: s.turn, holes: at, glow, work: o.work, was: o.was, edge: line, rest: traces });
+    pieces.push({ key, z, traces: [...line, ...traces] });
   };
 
   // Tronco: la cadera gira por un lado y los hombros por otro; en medio, la torsión.
@@ -219,7 +251,7 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
     const u = unit(add(up, mul(f, -slope)));
     return { o: add(add(j.pelvis, mul(up, y)), mul(f, -off)), r, u, f: cross(r, u) };
   };
-  const put = (key: string, id: Shape, frame: FrameAt) => place(key, shape(id), frame, view, light);
+  const put = (key: string, id: Shape, frame: FrameAt) => place(key, shape(id), frame, view, light, o.memo);
   /** Un hueco redondo en la línea del perfil: ahí la piel sigue en otra pieza. */
   const gap = (p: V3, r: number): Hole => [dot(p, view.x), dot(p, view.y), r];
   const sock = (s: 'l' | 'r') => gap(add(j[`${s}s`], mul(up, -0.02)), 0.085);

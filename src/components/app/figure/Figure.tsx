@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { compose, SHADE, type Shot } from './body/compose';
 import { markup, Painter } from './body/draw';
-import type { Hands, Work } from './body/skin';
+import { memo, type Hands, type Work } from './body/skin';
 import { UNIT } from './body/trace';
 import { fitView, type View } from './fit';
 import { timeline, type Camera, type Move, type Pose } from './rig';
@@ -97,10 +97,12 @@ function Still({ base, moves, camera = CAM, view = VIEW, label, at, scene, rest 
 function Moving({ base, moves, camera = CAM, speed = 1, playing = true, start = 0, onMove, view = VIEW, label, scene, ground, rest = 1, boxing = false, hands, under, work, mirror, path }: Props) {
   const shade = useId();
   const root = useRef<SVGGElement>(null), svg = useRef<SVGSVGElement>(null);
-  const state = useRef<{ painter: Painter | null; t: number; move: number; seen: boolean }>({ painter: null, t: start, move: -2, seen: true });
+  const state = useRef({ painter: null as Painter | null, t: start, move: -2, seen: true, cost: 0, soft: false });
   const plan = useMemo(() => timeline(base, moves, 1, rest), [base, moves, rest]);
   const box = useMemo(() => (typeof view === 'string' ? fitView(plan.steps, plan.total, camera, scene) : view), [view, plan, camera, scene]);
-  const shot = useMemo<Shot>(() => ({ ...plan, moves, camera, scene, ground, work, under, path, hands: hands ?? (boxing ? 'glove' : 'fist'), alive: boxing, shade }), [plan, moves, camera, scene, ground, work, under, path, hands, boxing, shade]);
+  const shot = useMemo<Shot>(() => ({ ...plan, moves, camera, scene, ground, work, under, path, hands: hands ?? (boxing ? 'glove' : 'fist'), alive: boxing, shade, memo: memo() }), [plan, moves, camera, scene, ground, work, under, path, hands, boxing, shade]);
+
+  const easy = useMemo<Shot>(() => ({ ...shot, soft: true, memo: memo() }), [shot]);
 
   // Los trazos se crean una vez; luego solo cambia su dibujo.
   useLayoutEffect(() => {
@@ -115,7 +117,7 @@ function Moving({ base, moves, camera = CAM, speed = 1, playing = true, start = 
   useLayoutEffect(() => {
     const s = state.current;
     const paint = () => {
-      const { pieces, move } = compose(shot, s.t);
+      const { pieces, move } = compose(s.soft ? easy : shot, s.t);
       s.painter?.paint(pieces);
       if (move !== s.move) { s.move = move; onMove?.(move); }
     };
@@ -123,16 +125,24 @@ function Moving({ base, moves, camera = CAM, speed = 1, playing = true, start = 
     if (!playing) return;
     let raf = 0, last = performance.now();
     const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      // En una pantalla de 120 imágenes por segundo basta con la mitad: igual de suave y menos batería.
+      if (now - last < 10) return;
       // Si la pestaña estuvo oculta, no salta de golpe.
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      if (!s.seen) return;
       // La cámara lenta frena el movimiento, no la espera entre una vez y otra.
-      if (s.seen) { s.t += dt / (s.move < 0 ? 1 : speed); paint(); }
-      raf = requestAnimationFrame(tick);
+      s.t += dt / (s.move < 0 ? 1 : speed);
+      const t0 = performance.now();
+      paint();
+      // Si el móvil va ahogado más de medio segundo seguido, sigue con un sombreado más sencillo.
+      s.cost += (performance.now() - t0 - s.cost) * 0.05;
+      if (s.cost > 14) s.soft = true;
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [shot, playing, speed, onMove]);
+  }, [shot, easy, playing, speed, onMove]);
 
   // Fuera de la pantalla no gasta batería.
   useEffect(() => {

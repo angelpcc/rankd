@@ -3,7 +3,7 @@
 // las imágenes quietas.
 import { poseAt, project, solve, type Camera, type Joints, type Move, type Step, type V3 } from '../rig';
 import { reachOf, spotAt, type Thing } from '../things';
-import { skin, type Hands, type Piece, type Trace, type Work } from './skin';
+import { skin, type Hands, type Memo, type Piece, type Trace, type Work } from './skin';
 import { oval } from './solids';
 import { UNIT } from './trace';
 
@@ -19,8 +19,12 @@ export interface Shot {
   path?: boolean;
   /** Dibujo sencillo, para una miniatura. */
   lite?: boolean;
+  /** Menos tonos, para un móvil que va justo. */
+  soft?: boolean;
   /** Respira mientras espera en guardia. */
   alive?: boolean;
+  /** En una animación, para no repetir lo que no se mueve (ver Memo). */
+  memo?: Memo;
   /** Nombre del degradado de la sombra en el SVG (ver SHADE). */
   shade: string;
 }
@@ -103,7 +107,7 @@ export function compose(s: Shot, time: number): { pieces: Piece[]; move: number 
   } else work = s.work;
 
   const p = s.alive ? { ...pose, drop: pose.drop + 0.006 * (1 - Math.cos(time * 6.6)) } : pose;
-  const { pieces, joints: j } = skin(p, s.camera, { work, was, glow, hands: s.hands, under: s.under, scene: s.scene, lite: s.lite });
+  const { pieces, joints: j } = skin(p, s.camera, { work, was, glow, hands: s.hands, under: s.under, scene: s.scene, lite: s.lite, soft: s.soft, memo: s.memo });
   const back: Piece[] = [{ key: 'shadow', z: -8, traces: shadow(j, s.scene, pose.item, s.camera, s.shade) }];
   if (s.ground) {
     const go = s.ground;
