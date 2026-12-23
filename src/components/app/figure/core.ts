@@ -12,7 +12,7 @@ const crunch: ExAnim = { base: LIE, camera: FLOOR, moves: [rep('crunch', { lean:
 const FLAT = torso({ ...ON_BACK, hands: 'torso', drop: 0.83, root: [0, 0, 0] });
 const situpBall: ExAnim = {
   base: { ...FLAT, ...feet([0.14, 0.07, 0.48], [0, 1, 0.3]), ...arms([0.08, -0.22, 0.22], [1, -0.8, 0]) }, camera: FLOOR, scene: [{ t: 'ball', at: on('hands', [0, 0.03, 0]), r: 0.12 }],
-  moves: [rep('situp', { lean: [2, 0], arch: [0.02, 0.03] }, 1, 0.2)],
+  moves: [rep('situp', { lean: [2, 0], arch: [0.02, 0.03] }, 1, 0.2)], peak: -1,
 };
 const vUp: ExAnim = {
   base: { ...FLAT, ...legs(90, 1, 2), ...arms([0.16, 0.5, 0.04], [1, 0, 0.2]) }, camera: FLOOR,
@@ -105,12 +105,12 @@ const hangingRaise: ExAnim = { base: HANG, camera: { yaw: -74, pitch: 4 }, scene
 // ── Poleas y máquinas ──
 const cableCrunch: ExAnim = {
   base: { ...KNEELING, root: [0, 0, -0.06], lean: [14, 0], nod: [8, 0], ...arms([0.11, 0.16, 0.12], [0.5, -1, 0.7]) }, camera: SIDE, scene: rope([0, 2.1, 0.5], [0, 0.12, 0.06]),
-  moves: [rep('crunch', { lean: [72, 0], arch: [0.06, 0.1], nod: [34, 0] }, 0.9, 0.3)],
+  moves: [rep('crunch', { lean: [72, 0], arch: [0.06, 0.1], nod: [34, 0] }, 0.9, 0.3)], peak: -1,
 };
 const machineCrunch: ExAnim = {
   base: { ...SEATED, lean: [-8, 0], ...arms([0.17, 0.14, 0.12], [0.5, -1, 0.7]) }, camera: SIDE,
   scene: [...CHAIR, frame([0.3, 0.72, 0], on('rh', [0.1, 0.02, -0.02]), 0.045), frame([-0.3, 0.72, 0], on('lh', [-0.1, 0.02, -0.02]), 0.045), { t: 'disc', at: [0.14, 0.2, 0.56], r: 0.055, front: true }],
-  moves: [rep('crunch', { lean: [42, 0], arch: [0.05, 0.08], nod: [20, 0] }, 0.9, 0.3)],
+  moves: [rep('crunch', { lean: [42, 0], arch: [0.05, 0.08], nod: [20, 0] }, 0.9, 0.3)], peak: -1,
 };
 const POST = (y: number): Thing[] => [frame([-1.15, 0, 0.12], [-1.15, 2.15, 0.12], 0.05), cable([-1.15, y, 0.12], on('hands'))];
 const STANCE = { ...feet([0.2, 0.07, 0]), drop: 0.03, feet: [10, 10] as [number, number] };

@@ -14,7 +14,45 @@ const ALL = { ...PULL, ...PUSH, ...LEGS, ...CORE, ...POWER };
 export type ExAnimId = keyof typeof ALL;
 /** Con las palmas hacia arriba. */
 const UNDER = new Set<string>(['chinup', 'curl', 'curlDumbbells', 'cableCurl', 'inclineCurl', 'spiderCurl', 'concentration', 'preacherCurl'] satisfies ExAnimId[]);
-export const EXERCISE_ANIMS = Object.fromEntries(Object.entries(ALL).map(([id, a]) => [id, UNDER.has(id) ? { ...a, under: true } : a])) as Record<ExAnimId, ExAnim>;
+/**
+ * Desde dónde se mira cada uno, si no vale la cámara de su dibujo: el ángulo
+ * que enseña a la vez el músculo que trabaja y el movimiento. La espalda y el
+ * glúteo, desde atrás; el pecho, el bíceps y el abdomen, de frente.
+ */
+const SEEN: [yaw: number, pitch: number, ids: ExAnimId[]][] = [
+  [-150, 7, ['pullup', 'widePullup', 'chinup', 'towelPullup', 'assistedPullup', 'pulldown', 'closePulldown', 'onePulldown', 'bandRotation', 'cableRotationOut']],
+  [-150, 12, ['shrugBar', 'shrugDumbbells', 'shrugMachine', 'cableRearFly', 'yRaise']],
+  [-140, 14, ['row', 'dumbbellRow', 'tBarRow', 'smithRow', 'oneRow', 'chestRow', 'bentFly', 'rearDeck', 'facePull']],
+  [-138, 7, ['seatedRow', 'wideRow', 'machineRow', 'ropeClimb', 'hang']],
+  [-125, 8, ['cablePullover', 'machinePullover', 'calfRaise', 'carry', 'suitcase']],
+  [-128, 13, ['abductor', 'sumo', 'wrestlerBridge']],
+  [126, 14, ['oneArmRow']],
+  [-118, 10, ['hyper', 'pushdown', 'ropePushdown', 'onePushdown', 'dipMachine', 'overheadCable', 'benchDips', 'kickback', 'gluteCable', 'nordic', 'seatedCalf', 'rdlDumbbells']],
+  [-114, 18, ['lyingCurl']],
+  [-112, 8, ['deadlift', 'deadliftRow', 'rdl', 'oneLegRdl', 'lunge', 'lungeBar', 'walkingLunge', 'stepUp', 'bulgarian', 'bulgarianBar', 'hipThrust', 'thrustMachine', 'bridge', 'cleanPull', 'swing']],
+  [-84, 6, ['inclineCurl']],
+  [-66, 20, ['legRaise', 'hollow', 'deadBug', 'skullBar', 'skullDumbbells']],
+  [-66, 13, ['legPress', 'horizontalPress', 'calfPress', 'birdDog']],
+  [-104, 8, ['climbers']],
+  [-62, 8, ['squat', 'frontSquat', 'smithSquat', 'hack', 'pistol', 'hinduSquat', 'wallSit', 'legExtension', 'tibialis', 'plank', 'shoulderTap', 'abWheel', 'curlDumbbells', 'pikePushup', 'clean', 'cleanPress', 'snatch', 'thruster', 'wallBall', 'devilPress',
+    'manMaker', 'burpee', 'sprawl', 'bearCrawl', 'boxJump', 'jump', 'broadJump', 'depthJump', 'jumpLunge', 'ballSlam', 'sledgehammer', 'tireFlip']],
+  [-62, 15, ['dumbbellPullover', 'situpBall']],
+  [-58, 19, ['crunch', 'vUp']],
+  [-58, 9, ['machineCrunch', 'cableCrunch']],
+  [-52, 10, ['front', 'cableFront', 'bandPunch']],
+  [-44, 24, ['bench', 'benchDumbbells', 'closeBench', 'smithBench', 'declineBench']],
+  [-40, 10, ['chestMachine', 'inclineMachine', 'declineMachine', 'cablePress', 'chestThrow', 'ropeCurl', 'cableCurl', 'kneeRaise']],
+  [-36, 14, ['preacherCurl', 'preacherMachine']],
+  [-34, 8, ['dips', 'assistedDips', 'pushup', 'diamondPushup', 'plyoPushup', 'clapPushup', 'hinduPushup', 'ohp', 'ohpDumbbells', 'arnold', 'shoulderMachine', 'smithOhp', 'curl', 'hammerCurl', 'spiderCurl', 'hangingRaise']],
+  [-34, 20, ['inclineBench', 'inclineDumbbells', 'inclineFly', 'fly']],
+  [-30, 16, ['uprightRow', 'cableUprightRow']],
+  [-40, 6, ['neckBand']],
+  [-24, 5, ['declinePushup']],
+  [-24, 11, ['lateral', 'cableLateral', 'oneCableLateral', 'machineLateral', 'peckDeck']],
+  [42, 7, ['landminePress']],
+];
+const CAMERA = new Map<string, ExAnim['camera']>(SEEN.flatMap(([yaw, pitch, ids]) => ids.map((id) => [id, { yaw, pitch }] as const)));
+export const EXERCISE_ANIMS = Object.fromEntries(Object.entries<ExAnim>(ALL).map(([id, a]) => [id, { ...a, camera: CAMERA.get(id) ?? a.camera, under: UNDER.has(id) }])) as Record<ExAnimId, ExAnim>;
 
 const NAMES: Record<ExAnimId, string | string[]> = {
   // Espalda

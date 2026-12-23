@@ -16,7 +16,7 @@ export interface ExAnim {
   rest?: number;
   /** Avanza: el suelo pasa por debajo, en metros por segundo. */
   ground?: number;
-  /** Qué postura del primer movimiento lo explica mejor (para una imagen quieta). */
+  /** Qué postura del primer movimiento lo explica mejor, para una imagen quieta (-1: la de partida). */
   peak?: number;
   /** Manos abiertas o cerradas. Sin decirlo, lo dice el material. */
   hands?: Hands;
