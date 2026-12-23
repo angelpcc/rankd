@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Profile } from '@/lib/supabase';
 import BottomSheet from '@/components/base/BottomSheet';
@@ -20,7 +20,7 @@ interface Props {
   isPro?: boolean;
 }
 
-/** Biblioteca de ejercicios: primero los grupos; dentro, una lista corta; cada ficha, con su muñeco. */
+/** Biblioteca de ejercicios: primero los grupos; dentro, una lista corta; cada ficha, con su figura. */
 export default function ExerciseLibrary({ profile, isPro = false }: Props) {
   const { t, i18n } = useTranslation();
   const lang: 'es' | 'en' = i18n.language === 'en' ? 'en' : 'es';
@@ -41,7 +41,10 @@ export default function ExerciseLibrary({ profile, isPro = false }: Props) {
 
   const zones = focusesForGroup(group);
   const active = [focus !== 'all', equipment !== 'all', pattern !== 'all', unilateralOnly, fighterOnly].filter(Boolean).length;
-  const pickGroup = (g: MuscleGroup | 'all') => { setGroup(g); setFocus('all'); setLimit(PAGE); };
+  // Un grupo se abre desde su primer ejercicio; al volver, los grupos siguen donde estaban.
+  const back = useRef(0);
+  const pickGroup = (g: MuscleGroup | 'all') => { if (group === 'all') back.current = window.scrollY; setGroup(g); setFocus('all'); setLimit(PAGE); };
+  useLayoutEffect(() => { window.scrollTo(0, group === 'all' ? back.current : 0); }, [group]);
   const clear = () => { pickGroup('all'); setEquipment('all'); setPattern('all'); setUnilateralOnly(false); setFighterOnly(false); setQ(''); };
   const about = (e: LibExercise) => [t(`mc_str_mg_${e.group}`), e.equipment && t(`mc_eq_${e.equipment}`)].filter(Boolean).join(' · ');
   // Dentro de un grupo ya se sabe el músculo: solo el material.
