@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import FigureStage from '@/components/app/figure/FigureStage';
 import { useGuard } from '@/components/app/figure/guard';
-import { comboShot, GUARD, strikeMoves, strikeShot, strikeWork } from '@/components/app/figure/strikes';
+import { comboCamera, GUARD, strikeMoves, strikeWork } from '@/components/app/figure/strikes';
 import type { Move } from '@/components/app/figure/rig';
 
 /**
@@ -16,10 +16,10 @@ export default function ComboStage({ tokens, compact, children }: { tokens: stri
   // Solo los golpes que el muñeco sabe hacer, recordando cuál era cada uno.
   const known = useMemo(() => key.split('-').filter(Boolean).map((tok, i) => ({ i, tok, move: strikeMoves([tok])[0] })).filter((x): x is { i: number; tok: string; move: Move } => !!x.move), [key]);
   const anim = useMemo(() => {
-    const single = known.length === 1;
-    const shot = single ? strikeShot(key) : comboShot(known.map((x) => x.tok));
-    return { base: GUARD, moves: known.map((x) => x.move), rest: single ? 0.55 : 1, camera: shot.camera, view: shot.view };
-  }, [known, key]);
+    // Quieto (con «reducir movimiento»), enseña el impacto del primero.
+    const first = known[0]?.move;
+    return { base: GUARD, moves: known.map((x) => x.move), rest: known.length === 1 ? 0.55 : 1, camera: comboCamera(known.map((x) => x.tok)), peak: first && (first.hit ?? first.keys.length - 1) };
+  }, [known]);
   const work = useMemo(() => known.map((x) => strikeWork(x.tok)), [known]);
   const [now, setNow] = useState(-1);
   return (

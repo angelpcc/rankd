@@ -287,7 +287,7 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
     const thumbTo = hands === 'glove' ? lerp(unit(add(mul(sh.u, 0.5), mul(sh.f, -1))), med, reach) : pose.thumb && s === 'r' ? pose.thumb
       // El pulgar va con el mango: hacia dentro (o hacia fuera, por debajo); con las palmas enfrentadas, arriba y al frente.
       : handle && Math.abs(along) < 0.6 ? mul(handle, dot(handle, add(sh.f, mul(sh.u, 0.6))) < 0 ? -1 : 1) : mul(med, o.under ? -1 : 1);
-    const thumb = flat(thumbTo, hd), palm = mul(cross(hd, thumb), k);
+    const turned = hands === 'glove' ? pose.roll?.[s === 'l' ? 0 : 1] ?? 0 : 0, thumb = spin(flat(thumbTo, hd), hd, turned * D * -k), palm = mul(cross(hd, thumb), k);
     const arm = put(`arm${s}`, 'arm', limb(S, E, H, LEN.arm, 0.04, k, shoulder, inner, flat(palm, fore), 0.1, 0.72));
     const up1 = Math.max(0, over - Math.min(depth(S, E), depth(E, H))), zu = depth(S, E) + up1, zf = depth(E, H) + up1, zh = Math.max(zf, depth(H) + up1) + 0.004;
     zHand[s] = zh;

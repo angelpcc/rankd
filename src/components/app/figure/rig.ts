@@ -72,6 +72,8 @@ export interface Pose {
   lw?: V3; rw?: V3;
   /** Hacia dónde queda el pulgar derecho: distingue palma arriba de palma abajo. */
   thumb?: V3;
+  /** Con guantes: cuánto gira cada puño hacia fuera, en grados. 90 = la palma mira hacia ti, como en un uppercut. */
+  roll?: [number, number];
   /** El balón, la cabeza del mazo o el borde del neumático, cuando no va en las manos. */
   item?: V3;
 }
@@ -255,7 +257,7 @@ function blend(ps: Pose[], w: number[]): Pose {
     lf: v3((p) => p.lf), rf: v3((p) => p.rf), lk: v3((p) => p.lk), rk: v3((p) => p.rk),
     root: v3((p) => p.root ?? [0, 0, 0]), feet: pair((p) => p.feet ?? [0, 0]),
     nod: pair((p) => p.nod ?? [0, 0]), look: num((p) => p.look ?? 0), chin: num((p) => p.chin ?? 0),
-    shrug: num((p) => p.shrug ?? 0), arch: pair((p) => p.arch ?? [0, 0]),
+    shrug: num((p) => p.shrug ?? 0), arch: pair((p) => p.arch ?? [0, 0]), roll: pair((p) => p.roll ?? [0, 0]),
     toes: some((p) => p.toes, pair), lt: some((p) => p.lt, v3), rt: some((p) => p.rt, v3), lw: some((p) => p.lw, v3), rw: some((p) => p.rw, v3), item: some((p) => p.item, v3),
     thumb: last.thumb, hands: last.hands, axis: last.axis, legs: last.legs, arms: last.arms,
   };
@@ -286,6 +288,8 @@ export interface Move {
   back?: number;
   /** Qué parte hace el recorrido: el puño, el pie o la rodilla que golpea, o la cabeza al esquivar. */
   mark?: 'lh' | 'rh' | 'lf' | 'rf' | 'le' | 'rk' | 'head';
+  /** Qué postura es el impacto, si después recoge (una patada, un rodillazo). Sin decirlo, la última. */
+  hit?: number;
   /** Defensa: dibuja un escudo delante de los guantes. */
   shield?: boolean;
 }

@@ -50,7 +50,8 @@ function shadow(j: Joints, scene: Thing[] | undefined, item: V3 | undefined, cam
 
 /** El camino de la parte que golpea, de la guardia al impacto. */
 const routes = new WeakMap<Step[], Map<string, V3[]>>();
-function route(s: Shot, i: number): V3[] | null {
+type Path = Pick<Shot, 'steps' | 'total' | 'moves' | 'camera'>;
+function route(s: Path, i: number): V3[] | null {
   const mark = s.moves[i]?.mark;
   if (!mark) return null;
   let m = routes.get(s.steps);
@@ -58,20 +59,39 @@ function route(s: Shot, i: number): V3[] | null {
   const key = `${i}|${s.camera.yaw}|${s.camera.pitch}`;
   let pts = m.get(key);
   if (!pts) {
-    const own = s.steps.filter((x) => x.move === i), t0 = own[0].t0, t1 = own[s.moves[i].keys.length - 1].t1;
-    m.set(key, pts = Array.from({ length: 25 }, (_, k) => project(solve(poseAt(s.steps, s.total, t0 + ((t1 - t0) * k) / 24 - 1e-4).pose)[mark], s.camera)));
+    const own = s.steps.filter((x) => x.move === i), t0 = own[0].t0, t1 = own[s.moves[i].hit ?? s.moves[i].keys.length - 1].t1;
+    // El de la cabeza, por encima de ella: si no, lo tapan los guantes.
+    const over = mark === 'head' ? 0.23 : 0;
+    m.set(key, pts = Array.from({ length: 25 }, (_, k) => { const p = project(solve(poseAt(s.steps, s.total, t0 + ((t1 - t0) * k) / 24 - 1e-4).pose)[mark], s.camera); return [p[0], p[1] - over, p[2]]; }));
   }
   return pts;
 }
-function way(pts: V3[]): Trace[] {
-  // La flecha mira hacia donde llega el golpe: se compara con 20 cm antes, no
-  // con el instante anterior, que está casi en el mismo sitio.
+/** La punta de la flecha y hacia dónde mira: se compara con 20 cm antes, no con el instante anterior, que está casi en el mismo sitio. */
+function aim(pts: V3[], far = 0.26) {
   const end = pts[pts.length - 1], prev = [...pts].reverse().find((p) => Math.hypot(p[0] - end[0], p[1] - end[1]) > 0.2) ?? pts[0];
   const dx = end[0] - prev[0], dy = end[1] - prev[1], l = Math.max(1e-6, Math.hypot(dx, dy)), u = [dx / l, dy / l];
-  const tip = [end[0] + u[0] * 0.26, end[1] + u[1] * 0.26], b = [end[0] + u[0] * 0.17, end[1] + u[1] * 0.17];
+  return { u, tip: [end[0] + u[0] * far, end[1] + u[1] * far, 0] as V3 };
+}
+/** Lo que sobresale del guante no pasa de la cabeza ni de la rodilla. */
+const REACH: Partial<Record<keyof Joints, number>> = { head: 0.12, rk: 0.2 };
+/** El escudo de una defensa, delante de los guantes. */
+const shieldAt = (j: Joints, cam: Camera): [number, number] => { const a = project(j.lh, cam), b = project(j.rh, cam); return [Math.min(a[0], b[0]) - 0.22, (a[1] + b[1]) / 2 - 0.05]; };
+/** Hasta dónde llega el dibujo de un golpe suelto (su recorrido con la flecha, o su escudo): tiene que caber en el encuadre. */
+export function marksOf(s: Path): V3[] | undefined {
+  const m = s.moves[0], pts = route(s, 0);
+  if (pts) return [...pts, aim(pts, REACH[m.mark!]).tip];
+  if (!m?.shield) return undefined;
+  const [x, y] = shieldAt(solve({ ...s.steps[0].from, ...m.keys[0] }), s.camera);
+  return [[x - 0.02, y - 0.2, 0]];
+}
+function way(pts: V3[], far?: number): Trace[] {
+  // Punta de flecha con muesca: se ve hacia dónde mira aunque sea pequeña.
+  const { u, tip } = aim(pts, far), at = (back: number, side: number) => `${n(tip[0] - u[0] * back - u[1] * side)} ${n(tip[1] - u[1] * back + u[0] * side)}`;
+  const head = `M${at(0, 0)}L${at(0.14, 0.062)}L${at(0.1, 0)}L${at(0.14, -0.062)}Z`;
   return [
     { d: `M${pts.map((p) => `${n(p[0])} ${n(p[1])}`).join('L')}`, c: INK, w: 0.02, o: 0.75, dash: '1 100' },
-    { d: `M${n(tip[0])} ${n(tip[1])}L${n(b[0] - u[1] * 0.055)} ${n(b[1] + u[0] * 0.055)}L${n(b[0] + u[1] * 0.055)} ${n(b[1] - u[0] * 0.055)}Z`, c: INK },
+    // Con un borde claro, para que se vea también encima del cuerpo.
+    { d: head, c: '#f1f0ec', w: 0.03 }, { d: head, c: INK },
   ];
 }
 
@@ -117,10 +137,10 @@ export function compose(s: Shot, time: number): { pieces: Piece[]; move: number 
     }) });
   }
   const m = move < 0 ? undefined : s.moves[move], front: Piece[] = [];
-  if (s.path) { const pts = route(s, s.moves.length === 1 ? 0 : move); if (pts) front.push({ key: 'way', z: 50, traces: way(pts) }); }
+  if (s.path) { const pts = route(s, s.moves.length === 1 ? 0 : move); if (pts) front.push({ key: 'way', z: 50, traces: way(pts, REACH[s.moves[Math.max(0, move)]?.mark ?? 'lh']) }); }
   else if (m?.mark && s.hands === 'glove') { const tr = trail(s, t, move, m.mark); if (tr.length) back.push({ key: 'trail', z: -7, traces: tr }); }
   if (m?.shield) {
-    const a = project(j.lh, s.camera), b = project(j.rh, s.camera), x = Math.min(a[0], b[0]) - 0.22, y = (a[1] + b[1]) / 2 - 0.05;
+    const [x, y] = shieldAt(j, s.camera);
     front.push({ key: 'shield', z: 51, traces: [{ d: `M${n(x + 0.05)} ${n(y - 0.24)}Q${n(x - 0.09)} ${n(y)} ${n(x + 0.05)} ${n(y + 0.24)}`, c: INK, w: 0.03, o: 0.8 }] });
   }
   // La pared va detrás de todo; la sombra, sobre el suelo y bajo lo demás.

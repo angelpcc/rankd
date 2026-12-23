@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { BlockHead } from '@/components/app/ui';
 import Figure from '@/components/app/figure/Figure';
 import { setGuard, useGuard } from '@/components/app/figure/guard';
-import { GUARD, impactAt, strikeMoves, strikeThumb, strikeWork } from '@/components/app/figure/strikes';
+import { GUARD, impactAt, strikeCamera, strikeMoves, strikeWork } from '@/components/app/figure/strikes';
 import { comboSpeech, rinconUid, tokenKey, type RinconCombo, type RinconConfig } from '../../lib/rincon';
 import { BuildSheet, ViewSheet } from './ComboSheet';
 import StrikeSheet from './StrikeSheet';
@@ -72,7 +72,7 @@ export default function CombosScreen({ config, combos, draft, onDraft, onSaveCus
         return (
           <li key={tok}>
             <button type="button" className="cb-cell" onClick={() => setStrike(tok)}>
-              <span className="cb-fig" aria-hidden><Figure base={GUARD} moves={s.anim} at={s.at} boxing path work={strikeWork(tok)} mirror={guard === 'zurda'} {...strikeThumb(tok)} /></span>
+              <span className="cb-fig" aria-hidden><Figure base={GUARD} moves={s.anim} at={s.at} boxing path work={strikeWork(tok)} mirror={guard === 'zurda'} camera={strikeCamera(tok)} view={s.anim[0].mark?.startsWith('r') && s.anim[0].mark !== 'rh' ? 'body' : 'top'} /></span>
               <span className="cb-name">{/^\d$/.test(tok) && <b>{tok}</b>}{name}</span>
             </button>
             <button type="button" className="cb-plus" aria-label={`${t('ap_tm_demo_add')}: ${name}`} onClick={() => add(tok)}><i aria-hidden className="ri-add-line" /></button>
