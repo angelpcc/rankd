@@ -12,6 +12,9 @@
 // La primera vez que se hace un ejercicio NO es marca: sin histórico previo no
 // se ha batido nada.
 
+import type { TFunction } from 'i18next';
+import { fmtDecimal } from '@/lib/formatNumber';
+import { desdeKg, type WeightUnit } from '@/lib/units';
 import type { TrackingMode, WeightMode } from './exercises';
 
 export type PRKind = 'weight' | 'reps_at_weight' | 'volume' | 'time' | 'distance';
@@ -49,6 +52,14 @@ export interface PRHit {
   prev: number;
   /** Solo en `reps_at_weight`: el peso al que se batieron las repeticiones. */
   atWeight?: number;
+}
+
+/** Una marca contada con palabras, en la unidad de cada uno. */
+export function prText(p: PRHit, t: TFunction, u: WeightUnit): string {
+  const kg = (n = 0) => fmtDecimal(desdeKg(n, u), 2);
+  if (p.kind === 'weight') return t('mc_pr_weight', { v: kg(p.value), prev: kg(p.prev), u });
+  if (p.kind === 'reps_at_weight') return t('mc_pr_reps', { v: p.value, prev: p.prev, w: kg(p.atWeight), u });
+  return p.kind === 'volume' ? t('mc_pr_volume') : t(p.kind === 'time' ? 'mc_pr_time' : 'mc_pr_distance', { v: p.value });
 }
 
 /** Clave "fecha|ejercicio" para localizar las marcas de una sesión concreta. */

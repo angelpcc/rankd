@@ -35,10 +35,6 @@
 .st-tips li + li { margin-top: 8px; }
 .st-tips i { flex: none; font-size: 18px; }
 
-.st-metric { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
-.st-metric > span { font: 600 14px/1.3 var(--font-ui); color: var(--body); }
-.st-metric > select { width: auto; max-width: 62%; }
-
 .st-mob + .st-mob { box-shadow: inset 0 1px 0 var(--line); }
 .st-mob summary { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 16px; list-style: none; cursor: pointer; }
 .st-mob summary::-webkit-details-marker { display: none; }
@@ -84,15 +80,15 @@
 
 /* Biblioteca: portada por grupos, cabecera del grupo y filas cortas. */
 .xl-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.xl-group { display: flex; flex-direction: column; align-items: flex-start; padding: 10px 14px 14px; border-radius: var(--r-card); background: var(--panel); text-align: left; cursor: pointer; }
+.xl-group { display: flex; flex-direction: column; align-items: flex-start; padding: 0 0 12px; overflow: hidden; border-radius: var(--r-card); background: var(--panel); text-align: left; cursor: pointer; }
 .xl-group:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .xl-group:active { background: var(--raised); }
-.xl-fig { display: block; width: 100%; height: 104px; margin-bottom: 6px; }
-.xl-group strong { font: 600 16px/1.25 var(--font-ui); color: var(--text); }
-.xl-group small { font-size: 13px; color: var(--muted); }
+.xl-fig { display: block; width: 100%; height: 128px; margin-bottom: 10px; background: var(--stage); }
+.xl-group strong { padding-inline: 14px; font: 600 16px/1.25 var(--font-ui); color: var(--text); }
+.xl-group small { padding-inline: 14px; font-size: 13px; color: var(--muted); }
 .xl-head { display: flex; align-items: center; gap: 6px; margin: 4px 0 10px -8px; }
 .xl-head .ap-h2 { flex: 1; margin: 0; }
-.xl-row { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 16px; text-align: left; cursor: pointer; }
+.xl-row { width: 100%; min-height: 72px; display: flex; align-items: center; gap: 14px; padding: 8px 14px; text-align: left; cursor: pointer; }
 .xl-row + .xl-row { box-shadow: inset 0 1px 0 var(--line); }
 .xl-row > i { flex: none; font-size: 21px; color: var(--muted); }
 .xl-row:active { background: var(--raised); }
