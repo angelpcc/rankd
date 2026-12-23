@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { BlockHead } from '@/components/app/ui';
 import Figure from '@/components/app/figure/Figure';
 import { setGuard, useGuard } from '@/components/app/figure/guard';
-import { GUARD, strikeMoves, strikeThumb } from '@/components/app/figure/strikes';
+import { GUARD, impactAt, strikeMoves, strikeThumb, strikeWork } from '@/components/app/figure/strikes';
 import { comboSpeech, rinconUid, tokenKey, type RinconCombo, type RinconConfig } from '../../lib/rincon';
 import { BuildSheet, ViewSheet } from './ComboSheet';
 import StrikeSheet from './StrikeSheet';
@@ -29,7 +29,7 @@ const stills = new Map<string, { anim: ReturnType<typeof strikeMoves>; at: numbe
 /** La imagen quieta de un golpe: el momento del impacto. */
 const still = (tok: string) => {
   let s = stills.get(tok);
-  if (!s) { const anim = strikeMoves([tok]); s = { anim, at: 0.5 + anim[0].keys.length * anim[0].dur - 0.001 }; stills.set(tok, s); }
+  if (!s) { const anim = strikeMoves([tok]); s = { anim, at: impactAt(anim[0]) }; stills.set(tok, s); }
   return s;
 };
 
@@ -72,7 +72,7 @@ export default function CombosScreen({ config, combos, draft, onDraft, onSaveCus
         return (
           <li key={tok}>
             <button type="button" className="cb-cell" onClick={() => setStrike(tok)}>
-              <span className="cb-fig" aria-hidden><Figure base={GUARD} moves={s.anim} at={s.at} boxing path mirror={guard === 'zurda'} {...strikeThumb(tok)} /></span>
+              <span className="cb-fig" aria-hidden><Figure base={GUARD} moves={s.anim} at={s.at} boxing path work={strikeWork(tok)} mirror={guard === 'zurda'} {...strikeThumb(tok)} /></span>
               <span className="cb-name">{/^\d$/.test(tok) && <b>{tok}</b>}{name}</span>
             </button>
             <button type="button" className="cb-plus" aria-label={`${t('ap_tm_demo_add')}: ${name}`} onClick={() => add(tok)}><i aria-hidden className="ri-add-line" /></button>
