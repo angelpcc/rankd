@@ -65,9 +65,19 @@ const butterfly: ExAnim = {
   moves: still('butterfly', { lean: [22, 0], lk: [-1, 0.05, 0.2], rk: [1, 0.05, 0.2] }, { lean: [12, 0], lk: [-1, 0.25, 0.2], rk: [1, 0.25, 0.2] }),
 };
 const hipFlexor: ExAnim = {
-  base: at({ drop: 0.45, lean: [-4, 0], lf: [-0.12, 0.07, 0.48], rf: [0.12, 0.07, -0.62], rk: [0, -1, 0.3], rt: [0, -0.3, -1], hands: 'neck', lh: [-0.2, -0.5, 0.2], rh: [0.2, -0.5, 0.15], le: [-1, 0, 0], re: [1, 0, 0] }),
-  camera: SIDE, rest: 0,
-  moves: still('hip-flexor', { root: [0, 0, 0.08], lean: [-8, 0] }, { root: [0, 0, 0], lean: [-4, 0] }),
+  // Rodilla de atrás en el suelo. Primero mete la pelvis, luego avanza, y ahí se
+  // queda respirando: en cada respiración cede un poco más. Vuelve despacio.
+  base: at({ drop: 0.43, lean: [3, 0], arch: [-0.014, 0], lf: [-0.12, 0.07, 0.45], rf: [0.12, 0.068, -0.44], lk: [0, 0.4, 1], rk: [0, -1, 0.16], rt: [0, -0.29, -1], hands: 'world', lh: [-0.18, 0.62, 0.36], rh: [-0.03, 0.63, 0.35], le: [-1, -0.3, -0.35], re: [1, -0.3, -0.45] }),
+  camera: { yaw: -72, pitch: 9 }, rest: 0.5, hands: 'open', peak: 1, work: { 'hip-flexors-r': 2, 'quads-r': 2, 'glutes-r': 1 },
+  moves: [{
+    id: 'hip-flexor', flow: true, dur: 1.5, times: [0.8, 1.5, 1.5, 1.5], back: 1.4,
+    keys: [
+      { lean: [-1, 0], arch: [0.012, 0] },
+      { lean: [-4, 0], arch: [0.012, 0], root: [0, 0, 0.13], drop: 0.462, lh: [-0.18, 0.6, 0.45], rh: [-0.03, 0.61, 0.44] },
+      { lean: [-6, 0], arch: [0.012, 0], root: [0, 0, 0.128], drop: 0.456, lh: [-0.18, 0.605, 0.45], rh: [-0.03, 0.615, 0.44] },
+      { lean: [-4, 0], arch: [0.012, 0], root: [0, 0, 0.145], drop: 0.468, lh: [-0.18, 0.595, 0.46], rh: [-0.03, 0.605, 0.45] },
+    ],
+  }],
 };
 const standingHamstring: ExAnim = {
   base: at({ lf: [-0.12, 0.07, 0.48], lk: [0, 1, 1], rf: [0.12, 0.07, -0.06], rk: [0, 0, 1], drop: 0.08, lean: [30, 0], hands: 'world', lh: [-0.16, 0.62, 0.3], rh: [0.16, 0.62, 0.3], le: [-1, 0, 0], re: [1, 0, 0] }),
