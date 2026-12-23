@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { fmtDecimal } from '@/lib/formatNumber';
 import { initialsOf } from '@/lib/initials';
 import { Backdrop } from './Tiles';
+import { keepInView } from './keepInView';
 
 // Piezas que se repiten en todas las pantallas de la app.
 
@@ -92,8 +93,7 @@ export function Switch<T extends string>({ items, value, onChange, label }: {
     <div className="ap-switch" role="tablist" aria-label={label}>
       {items.map((x) => (
         <button key={x.id} type="button" role="tab" aria-selected={x.id === value}
-          ref={(el) => { if (el && x.id === value) { const p = el.parentElement!; if (el.offsetLeft < p.scrollLeft || el.offsetLeft + el.offsetWidth > p.scrollLeft + p.clientWidth) p.scrollLeft = el.offsetLeft - 16; } }}
-          onClick={() => onChange(x.id)}>{x.label}</button>
+          ref={x.id === value ? keepInView : undefined} onClick={() => onChange(x.id)}>{x.label}</button>
       ))}
     </div>
   );
@@ -104,7 +104,7 @@ export function Tabs<T extends string>({ items, value, onChange }: { items: { id
   return (
     <div className="ap-tabs" role="tablist">
       {items.map((x) => (
-        <button key={x.id} type="button" role="tab" aria-selected={x.id === value} onClick={() => onChange(x.id)}>{x.label}</button>
+        <button key={x.id} type="button" role="tab" aria-selected={x.id === value} ref={x.id === value ? keepInView : undefined} onClick={() => onChange(x.id)}>{x.label}</button>
       ))}
     </div>
   );

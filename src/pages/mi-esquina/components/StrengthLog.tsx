@@ -51,7 +51,7 @@ const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 const searchNorm = (s: string) => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 /** Un entreno = un día y, si hubo varios ese día, su franja. */
-interface Session { key: string; date: string; slot: SessionSlot | null; rows: StrengthSet[]; groups: GroupKey[]; exercises: string[]; volume: number }
+interface Session { key: string; date: string; slot: SessionSlot | null; rows: StrengthSet[]; groups: GroupKey[]; exercises: string[]; sets: number }
 
 /** Registrar fuerza y ver lo registrado. Se guarda una fila por serie. */
 export default function StrengthLog({ profile, showToast, view, onPlan, onLogged, initialDate }: Props) {
@@ -123,8 +123,7 @@ export default function StrengthLog({ profile, showToast, view, onPlan, onLogged
       return {
         key, date: list[0].session_date, slot: list[0].session_slot || null, rows: list,
         groups: ORDER.filter((g) => gs.has(g)), exercises: [...new Set(list.map((r) => r.exercise))],
-        // Los kilos solo tienen sentido en series de repeticiones con peso.
-        volume: Math.round(list.reduce((a, r) => ((r.tracking_mode && r.tracking_mode !== 'reps') || r.weight_mode === 'bodyweight' ? a : a + Number(r.weight_kg) * r.reps), 0)),
+        sets: list.filter((r) => !r.drop_step || r.drop_step === 1).length,
       };
     }).sort((a, b) => b.date.localeCompare(a.date) || SLOT_ORDER.indexOf(b.slot) - SLOT_ORDER.indexOf(a.slot));
   }, [rows, groupOfRow]);
@@ -377,7 +376,7 @@ export default function StrengthLog({ profile, showToast, view, onPlan, onLogged
       {opened && (
         <StrengthSessionSheet unit={unit} onClose={() => setOpenKey(null)} onRepeat={() => repeat(opened)} onEdit={() => edit(opened)} onDelete={() => remove(opened)}
           title={names(opened.groups)}
-          sub={[new Date(`${opened.date}T12:00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }), opened.slot && t(`mc_str_slot_${opened.slot}`), opened.volume > 0 && t('ap_str_volume', { kg: opened.volume.toLocaleString(locale) })].filter(Boolean).join(' · ')}
+          sub={[new Date(`${opened.date}T12:00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }), opened.slot && t(`mc_str_slot_${opened.slot}`), t('ap_ex_sets', { count: opened.sets })].filter(Boolean).join(' · ')}
           exercises={opened.exercises.map((ex) => {
             const sets = opened.rows.filter((r) => r.exercise === ex).sort((a, b) => a.set_number - b.set_number);
             return {
@@ -437,7 +436,7 @@ export default function StrengthLog({ profile, showToast, view, onPlan, onLogged
                 <span className="ap-day-date" style={{ padding: 0 }}><span>{new Date(`${s.date}T12:00:00`).toLocaleDateString(locale, { weekday: 'short' }).replace('.', '')}</span><strong>{Number(s.date.slice(8))}</strong></span>
                 <span className="ap-item-text">
                   <span>{names(s.groups)}</span>
-                  <small>{[s.slot && t(`mc_str_slot_${s.slot}`), t('mc_str_ex_count', { count: s.exercises.length }), s.volume > 0 && `${s.volume.toLocaleString(locale)} kg`].filter(Boolean).join(' · ')}</small>
+                  <small>{[s.slot && t(`mc_str_slot_${s.slot}`), t('mc_str_ex_count', { count: s.exercises.length }), t('ap_ex_sets', { count: s.sets })].filter(Boolean).join(' · ')}</small>
                 </span>
                 {s.exercises.some((ex) => prs.get(prKey(s.date, ex))?.length) && <i className="ri-trophy-line" role="img" aria-label={t('mc_pr_badge')} style={{ fontSize: 18, color: 'var(--gold)' }} />}
                 <i aria-hidden className="ri-arrow-right-s-line" />

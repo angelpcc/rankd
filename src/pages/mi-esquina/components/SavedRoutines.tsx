@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, type Profile } from '@/lib/supabase';
-import BottomSheet from '@/components/base/BottomSheet';
 import { BlockHead, Item } from '@/components/app/ui';
 import RoutineRunner from './RoutineRunner';
 import {
   deleteRoutine, loadRoutines, saveRoutineSession, touchRoutine,
   type LoggedSet, type Routine, type RoutineDay,
 } from '../lib/routines';
+
+// Lleva la figura de los ejercicios: se descarga al abrir una.
+const RoutineView = lazy(() => import('./RoutineView'));
 
 interface Props {
   profile: Profile;
@@ -23,6 +25,8 @@ export default function SavedRoutines({ profile, showToast, onChanged }: Props) 
   const [open, setOpen] = useState<Routine | null>(null);
   const [runner, setRunner] = useState<{ routine: Routine; day: RoutineDay } | null>(null);
   const [saving, setSaving] = useState(false);
+  // Al terminar un entreno se vuelve a la rutina, ya con él en la gráfica.
+  const [done, setDone] = useState(0);
 
   const load = useCallback(async () => setItems((await loadRoutines(profile.id)).routines), [profile.id]);
   useEffect(() => { void load(); }, [load]);
@@ -55,6 +59,7 @@ export default function SavedRoutines({ profile, showToast, onChanged }: Props) 
     if (!res.ok) { showToast(t('error_save'), 'error'); return; }
     void touchRoutine(profile.id, runner.routine);
     setRunner(null);
+    setDone((n) => n + 1);
     showToast(t('mc_sr_logged'));
     onChanged?.();
     void load();
@@ -70,17 +75,9 @@ export default function SavedRoutines({ profile, showToast, onChanged }: Props) 
       </div>
 
       {open && (
-        <BottomSheet open onClose={() => setOpen(null)} title={open.name}
-          footer={<button type="button" className="rk-nav-btn w-full" onClick={() => remove(open)}>{t('ap_delete')}</button>}>
-          <p className="ap-legend">{t('ap_pl_train_day')}</p>
-          <div className="ap-list ap-list--raised">
-            {open.days.map((d) => (
-              <Item key={d.id} icon="ri-play-line" label={d.name} disabled={d.exercises.length === 0}
-                hint={d.exercises.length > 0 ? d.exercises.map((e) => e.name).join(', ') : t('mc_sr_no_exercises')}
-                onClick={() => { setRunner({ routine: open, day: d }); setOpen(null); }} />
-            ))}
-          </div>
-        </BottomSheet>
+        <Suspense fallback={null}>
+          <RoutineView profile={profile} routine={open} version={done} onClose={() => setOpen(null)} onStart={(day) => setRunner({ routine: open, day })} onDelete={() => remove(open)} />
+        </Suspense>
       )}
       {runner && (
         <RoutineRunner profile={profile} routine={runner.routine} day={runner.day} saving={saving}

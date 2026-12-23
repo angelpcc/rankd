@@ -1,39 +1,15 @@
-/* El muñeco animado. */
-.fig { display: block; width: 100%; height: 100%; overflow: visible; }
-.fig-floor { fill: rgba(255, 255, 255, 0.06); }
-.fig-edge { fill: #101013; stroke: #101013; stroke-linejoin: round; }
-/* El recorrido del golpe */
-.fig-way { fill: none; stroke: #ff6257; stroke-linecap: round; stroke-dasharray: 0.001 0.052; opacity: 0.95; }
-.fig-shield { fill: none; stroke: #fff; stroke-linecap: round; opacity: 0.85; }
-.fig-tip { fill: #ff6257; }
-.fig-done { fill: none; stroke: #ff6257; stroke-linecap: round; stroke-linejoin: round; opacity: 0.45; }
-.fig-trail { stroke: #ff6257; stroke-linecap: round; fill: none; }
-.fig-bar { stroke: #8e8e98; stroke-linecap: round; }
-.fig-plate { fill: #2c2c33; stroke: #6c6c76; }
-.fig-scene { stroke: #4a4a54; stroke-linecap: round; }
-.fig-scene-edge { stroke: #101013; stroke-linecap: round; }
-.fig-pad { stroke: #5b5b67; stroke-linecap: round; }
-.fig-cable { stroke: #a9a9b3; stroke-linecap: round; }
-.fig-rope { fill: none; stroke: #6c6c76; stroke-linecap: round; }
-.fig-band { stroke: #ff6257; stroke-linecap: round; }
-.fig-tire { stroke: #26262c; }
-.fig-tire-edge { stroke: #6c6c76; }
-.fig-tread { stroke: #45454f; stroke-dasharray: 0.03 0.06; }
-.fig-head { stroke: #4a4a54; }
-.fig-ball { fill: #8a4b32; stroke: #101013; }
-.fig-seam { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-linecap: round; }
-.fig-box { fill: #2b2b32; stroke: #4a4a54; stroke-linejoin: round; }
-.fig-box-top { fill: #3a3a43; stroke: #5b5b67; stroke-linejoin: round; }
-.fig-wall { fill: rgba(255, 255, 255, 0.05); stroke: #3a3a43; stroke-linejoin: round; }
-.fig-tick { stroke: rgba(255, 255, 255, 0.16); stroke-linecap: round; }
+/* La figura animada: ocupa el hueco que le den, sin deformarse. */
+.fig { display: block; width: 100%; height: 100%; object-fit: contain; overflow: visible; }
 
-/* El escenario: fondo con un foco suave, pausa y cámara lenta. */
-.fs-stage { position: relative; height: min(44dvh, 330px); border-radius: var(--r-card); background: radial-gradient(70% 60% at 50% 62%, rgba(255, 255, 255, 0.07), transparent 70%), #101013; overflow: hidden; }
-.fs-stage[data-compact] { height: min(31dvh, 240px); }
-.fs-stage .fig { position: absolute; inset: 14px 10px 52px; width: calc(100% - 20px); height: calc(100% - 66px); }
-/* De pie cabe entre los dos botones: puede ocupar todo el alto. */
-.fs-stage[data-boxing] .fig { inset: 10px 10px 14px; height: calc(100% - 24px); }
-.fs-play, .fs-speed { position: absolute; bottom: 8px; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: #fff; cursor: pointer; }
-.fs-play { left: 8px; width: 40px; justify-content: center; font-size: 20px; }
-.fs-speed { right: 8px; padding: 0 14px; font-size: 14px; }
-.fs-speed[aria-pressed='true'] { background: #fff; color: var(--ink); }
+/* El escenario: claro, para que se lean los músculos, con pausa y cámara lenta. */
+.fs-stage { position: relative; height: min(46dvh, 372px); border-radius: var(--r-card); background: var(--stage); overflow: hidden; }
+.fs-stage[data-compact] { height: min(38dvh, 300px); }
+.fs-stage > .fig { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); }
+.fs-stage > video, .fs-stage > .fs-photo { width: 100%; height: 100%; object-fit: contain; }
+.fs-play, .fs-speed { position: absolute; right: 10px; min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; background: rgba(11, 11, 13, 0.08); color: var(--ink); cursor: pointer; }
+.fs-play { top: 10px; width: var(--tap); background: rgba(11, 11, 13, 0.82); color: #fff; font-size: 21px; }
+.fs-speed { top: 10px; right: auto; left: 10px; padding: 0 14px; font: 600 14px/1 var(--font-ui); }
+.fs-speed[aria-pressed='true'] { background: var(--ink); color: #fff; }
+
+/* Miniatura redonda de un ejercicio. */
+.fig-dot { flex: none; display: block; width: 60px; height: 60px; border-radius: 50%; background: var(--stage); overflow: hidden; }

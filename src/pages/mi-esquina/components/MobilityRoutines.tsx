@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BottomSheet from '@/components/base/BottomSheet';
+import { keepInView } from '@/components/app/keepInView';
 import { BlockHead, Item, Switch } from '@/components/app/ui';
 import FigureStage from '@/components/app/figure/FigureStage';
 import { mobilityAnim } from '@/components/app/figure/mobility';
@@ -50,7 +51,7 @@ export default function MobilityRoutines() {
     <>
       <Switch<MobilityKind> value={kind} onChange={setKind} items={[{ id: 'mobility', label: t('ap_str_before') }, { id: 'stretch', label: t('ap_str_after') }]} />
       <div className="ap-chips ap-chips--row" role="group" aria-label={t('mc_mob_zone')}>
-        {zones.map((z) => <button key={z} type="button" aria-pressed={zone === z} onClick={() => setPicked((p) => ({ ...p, [kind]: z }))}>{t(`mc_mob_zone_${z}`)}</button>)}
+        {zones.map((z) => <button key={z} type="button" ref={zone === z ? keepInView : undefined} aria-pressed={zone === z} onClick={() => setPicked((p) => ({ ...p, [kind]: z }))}>{t(`mc_mob_zone_${z}`)}</button>)}
       </div>
       {list(items)}
       <div className="mt-4">{doneButton(key)}</div>

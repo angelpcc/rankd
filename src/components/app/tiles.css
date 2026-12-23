@@ -3,10 +3,11 @@
 .ti-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
 .ti-photo { position: relative; width: 100%; min-height: 104px; display: flex; align-items: flex-end; overflow: hidden; border-radius: var(--r-card); background: var(--panel); text-align: left; cursor: pointer; }
-.ti-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; filter: grayscale(0.45) brightness(0.92); }
-.ti-photo img ~ .ti-text { background: linear-gradient(transparent, rgba(8, 8, 10, 0.88)); }
-.ti-art { position: absolute; inset: -4px 0 18px 42%; }
-.ti-art ~ .ti-text { background: linear-gradient(transparent, var(--panel) 62%); }
+.ti-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; filter: grayscale(0.45) brightness(0.92); }
+.ti-photo > img ~ .ti-text { background: linear-gradient(transparent, rgba(8, 8, 10, 0.88)); }
+.ti-art { position: absolute; inset: 0; background: var(--stage); }
+.ti-art .fig { object-position: 100% 0; }
+.ti-art ~ .ti-text { background: linear-gradient(transparent, rgba(8, 8, 10, 0.8) 52%, rgba(8, 8, 10, 0.92)); }
 .ti-text { position: relative; width: 100%; padding: 28px 12px 11px; }
 .ti-text b { display: block; font: 600 15px/1.25 var(--font-ui); color: #fff; }
 .ti-text small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.3; color: rgba(255, 255, 255, 0.72); }
