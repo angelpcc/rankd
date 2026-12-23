@@ -9,7 +9,7 @@ import { libExerciseOf, type MuscleGroup } from '../lib/exercises';
 import { workOf } from '../lib/muscles';
 
 /** El ejercicio que representa a cada grupo en la portada de la biblioteca. */
-const FACE: Record<MuscleGroup, ExAnimId> = { back: 'pullup', chest: 'bench', shoulders: 'ohp', biceps: 'curl', triceps: 'dips', legs: 'squat', core: 'plank', power: 'jump', full_body: 'snatch' };
+const FACE: Record<MuscleGroup, ExAnimId> = { back: 'pullup', chest: 'bench', shoulders: 'ohp', biceps: 'curl', triceps: 'benchDips', legs: 'squat', core: 'plank', power: 'jump', full_body: 'snatch' };
 
 /** Lo que se trabaja de cintura para arriba se ve mejor de cerca. */
 const near = (g?: MuscleGroup | null) => (g === 'legs' || g === 'power' || g === 'full_body' ? 'body' : 'top');
