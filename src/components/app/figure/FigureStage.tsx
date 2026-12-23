@@ -38,7 +38,7 @@ export default function FigureStage({ anim, label, compact, onMove, boxing, mirr
   const [playing, setPlaying] = useState(!calm);
   return (
     <Stage compact={compact} playing={playing} onPlaying={setPlaying} slow={slow} onSlow={setSlow}>
-      <Figure base={anim.base} moves={anim.moves} camera={anim.camera} scene={anim.scene} ground={anim.ground} view={anim.view ?? (boxing ? undefined : 'fit')} rest={anim.rest}
+      <Figure base={anim.base} moves={anim.moves} camera={anim.camera} scene={anim.scene} ground={anim.ground} view={anim.view ?? (boxing ? undefined : 'fit')} rest={anim.rest ?? (boxing ? undefined : 0.35)}
         speed={slow ? 2.6 : 1} playing={playing} start={calm ? peakAt(anim) : 0} onMove={onMove} label={label} boxing={boxing} mirror={mirror}
         hands={boxing ? 'glove' : handsOf(anim)} under={anim.under} work={work ?? anim.work} path={boxing && anim.moves.length === 1} />
     </Stage>

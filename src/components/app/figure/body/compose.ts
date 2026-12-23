@@ -2,9 +2,9 @@
 // suelo y, en los golpes, por dónde pasa el puño. Lo usan igual la animación y
 // las imágenes quietas.
 import { poseAt, project, solve, type Camera, type Joints, type Move, type Step, type V3 } from '../rig';
-import { spotAt, type Thing } from '../things';
-import { oval } from './gear';
+import { reachOf, spotAt, type Thing } from '../things';
 import { skin, type Hands, type Piece, type Trace, type Work } from './skin';
+import { oval } from './solids';
 import { UNIT } from './trace';
 
 export interface Shot {
@@ -37,7 +37,7 @@ function shadow(j: Joints, scene: Thing[] | undefined, item: V3 | undefined, cam
   let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
   const see = (v: V3, r: number) => { const q = project([v[0], 0, v[2]], cam); x0 = Math.min(x0, q[0] - r); x1 = Math.max(x1, q[0] + r); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); };
   (Object.values(j) as V3[]).forEach((v) => { if (v[1] < 0.42) see(v, 0.12); });
-  scene?.forEach((g) => { if (g.t === 'frame' || g.t === 'pad') [g.a, g.b].forEach((s) => { const v = spotAt(s, j, item); if (v[1] < 0.1) see(v, 0.08); }); });
+  scene?.forEach((g) => { if (g.t !== 'box') reachOf(g).forEach(([s]) => { const v = spotAt(s, j, item); if (v[1] < 0.1) see(v, 0.08); }); });
   const air = x1 < x0;
   if (air) see(j.pelvis, 0.2);
   const c: V3 = [(x0 + x1) / 2, (y0 + y1) / 2, 0], rx = (x1 - x0) / 2 + 0.1, ry = (y1 - y0) / 2 + 0.075;

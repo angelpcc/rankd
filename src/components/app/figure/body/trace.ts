@@ -18,6 +18,8 @@ export interface Placed { part: Part; x: Float32Array; y: Float32Array; face: Fl
 export type Rows = [first: number, last: number];
 /** Una zona fija de la piel: dentro donde `mask` > 0. Guarda qué casillas toca. */
 export interface Zone { mask: Float32Array; cells: Int32Array; verts: Int32Array }
+/** Un hueco redondo en pantalla, en metros: [x, y, radio]. */
+export type Hole = [x: number, y: number, r: number];
 /** Una escala de tonos, de la sombra a la luz: `at` dice desde cuánta luz va cada uno. */
 export interface Ramp { c: string[]; at: number[] }
 
@@ -156,7 +158,7 @@ export function shade(s: Placed, { c, at }: Ramp, [r0, r1]: Rows, put: (d: strin
   }
 }
 
-/** Pinta solo una zona: un músculo que trabaja, el pantalón, la suela. */
+/** Pinta solo una zona: un músculo que trabaja, el pantalón, la suela. Llega justo hasta el corte, para que dos trozos seguidos casen. */
 export function shadeZone(s: Placed, z: Zone, { c, at }: Ramp, [r0, r1]: Rows, put: (d: string, c: string) => void) {
   const { mask, cells, verts } = z, { light } = s;
   for (let k = 0; k < at.length; k++) {
@@ -164,7 +166,7 @@ export function shadeZone(s: Placed, z: Zone, { c, at }: Ramp, [r0, r1]: Rows, p
     let any = false;
     for (let q = 0; q < verts.length; q++) { const v = verts[q], a = mask[v] * 40, b = light[v] - cut; field[v] = a < b ? a : b; if (field[v] > 0) any = true; }
     if (!any) return;
-    join(s, cells, cells.length, field, 0, r0, r1, (at.length - 1 - k) * 0.12);
+    join(s, cells, cells.length, field, 0, r0, r1, 0);
     const d = loops(s.part.n);
     if (d) put(d, c[k]);
   }
@@ -182,10 +184,11 @@ function open(k: number): string {
   return out;
 }
 
-/** El perfil de la parte, menos donde sigue otra: las tapas y el corte. */
-export function edge(s: Placed, [r0, r1]: Rows): string {
+/** El perfil de la parte, menos donde sigue otra: las tapas, el corte y los huecos. */
+export function edge(s: Placed, [r0, r1]: Rows, holes: Hole[] = []): string {
   const { cap, m, n } = s.part;
   const shut = (r: number) => cap[r] === 1 || (r0 > 0 && r <= r0) || (r1 < m - 1 && r >= r1);
+  const off = (i: number) => shut(ROW[i]) || holes.some(([x, y, r]) => (X[i] - x * UNIT) ** 2 + (Y[i] - y * UNIT) ** 2 < (r * UNIT) ** 2);
   sift(s, [0], r0, r1);
   join(s, lists[0], sizes[0], s.light, 0, r0, r1, 0);
   let out = '';
@@ -193,12 +196,12 @@ export function edge(s: Placed, [r0, r1]: Rows): string {
     if (!take(starts[q], n)) continue;
     // Empieza donde se interrumpe, para no partir una línea por la mitad.
     let from = 0;
-    for (let i = 0; i < size; i++) if (shut(ROW[i])) { from = i; break; }
+    for (let i = 0; i < size; i++) if (off(i)) { from = i; break; }
     let k = 0;
     const end = () => { if (k > 2) out += open(k); k = 0; };
     for (let p = 0; p <= size; p++) {
       const i = (from + p) % size;
-      if (shut(ROW[i])) { end(); continue; }
+      if (off(i)) { end(); continue; }
       if (k && Math.abs(X[i] - EX[k - 1]) + Math.abs(Y[i] - EY[k - 1]) < NEAR) continue;
       EX[k] = X[i]; EY[k++] = Y[i];
     }

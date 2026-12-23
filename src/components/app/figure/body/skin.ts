@@ -6,7 +6,7 @@ import type { Thing } from '../things';
 import { LEN, shape, type MuscleId, type Shape } from './anatomy';
 import { gearPieces, handleOf } from './gear';
 import type { Part } from './surface';
-import { edge, rough, shade, shadeZone, strokes, zoneOf, type Placed, type Ramp, type Rows, type Zone } from './trace';
+import { edge, rough, shade, shadeZone, strokes, zoneOf, type Hole, type Placed, type Ramp, type Rows, type Zone } from './trace';
 
 /** Un trazo: relleno o línea. `c` es el color, `w` el grosor de la línea. */
 export interface Trace { d: string; c: string; w?: number; o?: number; /** Punta recta, no redonda. */ flat?: boolean; dash?: string }
@@ -32,14 +32,20 @@ const SKIN: Ramp = { at: AT, c: ['#54555e', '#7c7e88', '#9fa1aa', '#babcc3', '#d
 const RED: Ramp = { at: AT, c: ['#5c0c08', '#8d140d', '#b81d14', '#d92d20', '#ee4c3a', '#fb7966'] };
 const SOFT: Ramp = { at: AT, c: ['#712c27', '#a1463d', '#c5645a', '#da8479', '#e8a298', '#f3c3bb'] };
 const CLOTH: Ramp = { at: [0, 0.36, 0.56, 0.8], c: ['#16161b', '#25252c', '#383841', '#4d4d59'] };
-const FADE: Ramp = { at: [0, 0.36, 0.6, 0.84], c: ['#3f4049', '#5a5b65', '#74757f', '#8a8b95'] };
+const BAND: Ramp = { at: [0, 0.36, 0.56, 0.8], c: ['#24242b', '#3a3a43', '#51515b', '#686873'] };
+const FADE: Ramp = { at: [0, 0.36, 0.6, 0.84], c: ['#45464f', '#65666f', '#84858f', '#9b9ca5'] };
+// Un músculo que trabaja debajo del pantalón: se ve a través de la tela.
+const RED_IN: Ramp = { at: AT, c: ['#2a0e11', '#5c1512', '#931f18', '#bb2c21', '#d24434', '#de6251'] };
+const SOFT_IN: Ramp = { at: AT, c: ['#2c1c20', '#583335', '#82504d', '#a06862', '#b67d76', '#c4918a'] };
 const WHITE: Ramp = { at: [0, 0.4, 0.68], c: ['#8b8c95', '#c9cacf', '#f4f4f5'] };
 
 /** La misma escala con menos tonos: el primero, el último y alguno en medio. */
 const thin = ({ c, at }: Ramp): Ramp => { const keep = c.map((_, i) => i).filter((i) => i !== 1 && i !== 4); return c.length < 6 ? { c, at } : { c: keep.map((i) => c[i]), at: keep.map((i) => at[i]) }; };
-const LITE = new Map([SKIN, RED, SOFT].map((r) => [r, thin(r)] as const));
+const LITE = new Map([SKIN, RED, SOFT, RED_IN, SOFT_IN].map((r) => [r, thin(r)] as const));
 
 const D = Math.PI / 180;
+/** El pantalón: hasta dónde sube en la cintura y hasta dónde baja por el muslo. */
+const WAIST = 0.055, HEM = 0.13;
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const mul = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
@@ -56,6 +62,13 @@ const angle = (a: V3, b: V3, axis: V3) => Math.atan2(dot(cross(a, b), axis), dot
 function swing(v: V3, from: V3, to: V3): V3 {
   const x = cross(from, to), s = Math.hypot(...x), c = dot(from, to);
   return s < 1e-6 ? v : spin(v, mul(x, 1 / s), Math.atan2(s, c));
+}
+
+/** Dónde empieza el pelo en cada ángulo: frente, entradas, patilla, oreja y nuca. */
+const HAIRLINE: [number, number][] = [[0, 0.064], [22, 0.066], [40, 0.071], [54, 0.06], [66, 0.036], [73, 0.006], [79, -0.012], [84, -0.008], [90, 0.034], [104, 0.036], [114, 0.008], [130, -0.03], [150, -0.046], [180, -0.05]];
+function hairline(deg: number): number {
+  const a = Math.min(deg, 360 - deg), i = Math.max(1, HAIRLINE.findIndex(([d]) => d >= a)), [d0, y0] = HAIRLINE[i - 1], [d1, y1] = HAIRLINE[i];
+  return y0 + (y1 - y0) * step(d0, d1, a);
 }
 
 /** Los ejes de una parte a cierta altura: dónde está, hacia fuera, a lo largo y hacia delante. */
@@ -152,14 +165,17 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
 
   /** Pinta una parte, o un trozo de ella (de la altura `from` a la `to`). */
   /** `bare`: de qué altura en adelante hay piel; las líneas de los músculos no se pintan sobre la ropa. */
-  const draw = (key: string, z: number, s: Placed, { from = -9, to = 9, base = SKIN, extra = [], bare = -9, limb }: { from?: number; to?: number; base?: Ramp; extra?: Patch[]; bare?: number; limb?: 'l' | 'r' } = {}) => {
+  const draw = (key: string, z: number, s: Placed, { from = -9, to = 9, base = SKIN, extra = [], bare = -9, limb, holes }: { from?: number; to?: number; base?: Ramp; extra?: Patch[]; bare?: number; limb?: 'l' | 'r'; holes?: Hole[] } = {}) => {
     const { part } = s, traces: Trace[] = [];
     let r0 = 0, r1 = part.m - 1;
     while (r0 < r1 && part.y[r0] < from) r0++;
     while (r1 > r0 && part.y[r1] > to) r1--;
-    const rows: Rows = [r0, r1], e = edge(s, rows);
-    if (e) traces.push({ d: e, c: '#26262e', w: lite ? 0.015 : 0.0105, o: 0.85 });
+    const rows: Rows = [r0, r1], e = edge(s, rows, holes);
+    if (e) traces.push({ d: e, c: '#2b2b34', w: lite ? 0.013 : 0.0075, o: 0.85 });
     const put2 = (d: string, c: string) => { traces.push({ d, c }); };
+    // `r2`: dónde acaba la ropa.
+    let r2 = r0;
+    while (r2 < r1 && part.y[r2] < bare) r2++;
     // Bajo la ropa no se pinta piel: ni asoma por las uniones ni pesa.
     let rb = r0;
     while (rb < r1 && part.y[rb + 1] < bare - 0.03) rb++;
@@ -167,12 +183,18 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
     extra.forEach((x) => shadeZone(s, x.zone, x.ramp, rows, put2));
     for (const [work, much] of [[o.was, 1 - glow], [o.work, glow]] as const) {
       if (much < 0.03) continue;
-      for (const k of [1, 2] as const) { const zone = working(part, work, k, limb); if (zone) shadeZone(s, zone, tones(k === 2 ? RED : SOFT), rows, much > 0.97 ? put2 : (d, c) => { traces.push({ d, c, o: Math.round(much * 20) / 20 }); }); }
+      const put3 = much > 0.97 ? put2 : (d: string, c: string) => { traces.push({ d, c, o: Math.round(much * 20) / 20 }); };
+      for (const k of [1, 2] as const) {
+        const zone = working(part, work, k, limb);
+        if (!zone) continue;
+        // Una fila de más en cada corte: el rojo sigue en el trozo de al lado y no se estrecha en la unión.
+        const one = part === shape('arm') ? 0 : 1, z0 = Math.max(0, r0 - one), z1 = Math.min(part.m - 1, r1 + one);
+        if (r2 > r0) shadeZone(s, zone, tones(k === 2 ? RED_IN : SOFT_IN), [z0, Math.min(z1, r2 + 1)], put3);
+        if (r2 < r1) shadeZone(s, zone, tones(k === 2 ? RED : SOFT), [r2 > r0 ? r2 : z0, z1], put3);
+      }
     }
-    let r2 = r0;
-    while (r2 < r1 && part.y[r2] < bare) r2++;
     const skinRows: Rows = [r2, r1], fib = lite ? '' : strokes(s, part.fibres, 0.2, skinRows), cre = strokes(s, part.creases, 0.1, skinRows);
-    if (fib) traces.push({ d: fib, c: '#24242c', w: 0.0028, o: 0.2 });
+    if (fib) traces.push({ d: fib, c: '#24242c', w: 0.0024, o: 0.15 });
     if (cre) traces.push({ d: cre, c: '#1d1d25', w: lite ? 0.007 : 0.0042, o: 0.4 });
     pieces.push({ key, z, traces });
   };
@@ -198,18 +220,25 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
     return { o: add(add(j.pelvis, mul(up, y)), mul(f, -off)), r, u, f: cross(r, u) };
   };
   const put = (key: string, id: Shape, frame: FrameAt) => place(key, shape(id), frame, view, light);
+  /** Un hueco redondo en la línea del perfil: ahí la piel sigue en otra pieza. */
+  const gap = (p: V3, r: number): Hole => [dot(p, view.x), dot(p, view.y), r];
+  const sock = (s: 'l' | 'r') => gap(add(j[`${s}s`], mul(up, -0.02)), 0.085);
   /** Una pieza rígida: con sus ejes fijos y contada desde `o`. */
   const stiff = (o: V3, u: V3, f: V3, side: 1 | -1 = 1): FrameAt => { const r = mul(cross(f, u), side); return (y) => ({ o: add(o, mul(u, y)), r, u, f }); };
   const zt = depth(j.pelvis, j.neck), pel = trunk(0), facing = dot(pel.f, view.z);
   // La parte baja de la pelvis va aparte: de frente queda detrás de los muslos, que salen de ella; de lado y de espaldas, con el tronco.
-  const body = put('trunk', 'trunk', trunk), shorts = [patch('shorts', shape('trunk'), CLOTH, (_, y) => 0.085 - y)];
-  draw('trunk', zt, body, { from: 0, bare: 0.085, extra: shorts });
-  draw('hips', Math.min(zt - 0.001, zt - 0.32 * facing), body, { to: 0.03, bare: 0.085, extra: shorts });
-  const line = (deg: number, y: number, side: number) => { const a = Math.min(deg, 360 - deg); return y - (a < 46 ? 0.062 - a * 0.0003 : a < 70 ? 0.048 + (a - 46) * 0.0002 : side + (0.053 - side) * Math.max(0, 1 - (a - 70) / 14) - Math.max(0, a - 118) * 0.0009); };
-  const hair = o.hair === false ? [] : [patch('fade', shape('head'), FADE, (deg, y) => line(deg, y, 0.0)), patch('hair', shape('head'), CLOTH, (deg, y) => line(deg, y, 0.036))];
-  draw('head', Math.max(zt + 0.002, depth(j.head) + 0.01), put('head', 'head', (y) => ({ o: add(add(j.head, mul(hu, y)), mul(hf, 0.012)), r: hr, u: hu, f: hf })), { extra: hair });
+  const body = put('trunk', 'trunk', trunk), shorts = [patch('shorts', shape('trunk'), CLOTH, (_, y) => WAIST - y), patch('band', shape('trunk'), BAND, (_, y) => Math.min(WAIST - y, y - WAIST + 0.024))];
+  draw('trunk', zt, body, { from: 0, bare: WAIST, extra: shorts, holes: [sock('l'), sock('r')] });
+  draw('hips', Math.min(zt - 0.001, zt - 0.32 * facing), body, { to: 0.03, bare: WAIST, extra: shorts });
+  const hair = o.hair === false ? [] : [patch('fade', shape('head'), FADE, (deg, y) => y - hairline(deg)), patch('hair', shape('head'), CLOTH, (deg, y) => y - hairline(deg) - 0.011 - 0.012 * step(60, 90, Math.min(deg, 360 - deg)))];
+  // Tumbado y visto desde los pies, los brazos quedan más cerca que la cabeza: ella va detrás, pero encima del banco.
+  const zh0 = Math.max(zt + 0.002, depth(j.head) + 0.01), arms = Math.min(depth(j.ls, j.le), depth(j.rs, j.re));
+  const under = Math.max(...(o.scene ?? []).map((g) => (g.t === 'pad' && Array.isArray(g.a) && Array.isArray(g.b) ? depth(g.a, g.b) - 0.038 : -9)), -9);
+  draw('head', dot(hu, view.z) < -0.62 ? Math.max(under, Math.min(zt, arms) - 0.002) : zh0, put('head', 'head', (y) => ({ o: add(add(j.head, mul(hu, y)), mul(hf, 0.012)), r: hr, u: hu, f: hf })), { extra: hair });
 
   const sh = trunk(0.42), hands = o.hands ?? 'open', zHand = { l: 0, r: 0 };
+  // En el banco predicador los dos brazos van encima del cojín, también el que queda más lejos.
+  const rest = o.scene?.find((g) => g.t === 'pad' && g.arms) as { a: V3; b: V3 } | undefined, over = rest ? depth(rest.a, rest.b) - 0.03 : -99;
   (['l', 'r'] as const).forEach((s) => {
     const k = s === 'r' ? 1 : -1;
     const S = j[`${s}s`], E = j[`${s}e`], H = j[`${s}h`], hip = j[`${s}hip`], K = j[`${s}k`], F = j[`${s}f`], T = j[`${s}t`];
@@ -228,10 +257,10 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
       : handle && Math.abs(along) < 0.6 ? mul(handle, dot(handle, add(sh.f, mul(sh.u, 0.6))) < 0 ? -1 : 1) : mul(med, o.under ? -1 : 1);
     const thumb = flat(thumbTo, hd), palm = mul(cross(hd, thumb), k);
     const arm = put(`arm${s}`, 'arm', limb(S, E, H, LEN.arm, 0.04, k, shoulder, inner, flat(palm, fore), 0.1, 0.72));
-    const zu = depth(S, E), zf = depth(E, H), zh = Math.max(zf, depth(H)) + 0.004;
+    const up1 = Math.max(0, over - Math.min(depth(S, E), depth(E, H))), zu = depth(S, E) + up1, zf = depth(E, H) + up1, zh = Math.max(zf, depth(H) + up1) + 0.004;
     zHand[s] = zh;
-    draw(`ua${s}`, zu, arm, { to: LEN.arm + 0.03, limb: s });
-    draw(`fa${s}`, zf + 0.001, arm, { limb: s, from: LEN.arm - 0.03, to: hands === 'fist' ? LEN.arm + 0.25 : 9 });
+    draw(`ua${s}`, zu, arm, { to: LEN.arm + 0.03, limb: s, holes: [gap(add(S, mul(unit(sub(lerp(j.neck, j.pelvis, 0.22), S)), 0.052)), 0.062)] });
+    draw(`fa${s}`, zf + 0.001, arm, { limb: s, from: LEN.arm - 0.03, to: hands === 'fist' ? LEN.arm + 0.264 : 9 });
     const side = dot(thumb, view.z) > 0 ? 0.002 : -0.002;
     if (hands === 'glove') {
       const o0 = sub(H, mul(hd, 0.01));
@@ -254,7 +283,7 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
     const out = mul(flat(add(side2, knee), toe), k);
     const leg = put(`leg${s}`, 'leg', limb(hip, K, F, LEN.thigh, 0.055, k, front, bend[`${s}k`], toe, 0.05, 0.6)), zs = depth(K, F) + 0.001;
     // De frente el muslo tapa la entrepierna; de espaldas, el glúteo tapa el muslo.
-    draw(`th${s}`, depth(hip, K) + 0.05 * facing, leg, { limb: s, to: LEN.thigh + 0.04, bare: 0.19, extra: [patch('leg', shape('leg'), CLOTH, (_, y) => 0.19 - y)] });
+    draw(`th${s}`, depth(hip, K) + 0.05 * facing, leg, { limb: s, to: LEN.thigh + 0.04, bare: HEM, extra: [patch('leg', shape('leg'), CLOTH, (_, y) => HEM - y)] });
     const boxing = hands === 'glove';
     draw(`sh${s}`, zs, leg, { limb: s, from: LEN.thigh - 0.04, extra: boxing ? [patch('boot', shape('leg'), CLOTH, (_, y) => y - LEN.thigh - 0.24)] : [] });
     // La suela va 21° por encima de la línea que une el tobillo con la punta.
@@ -262,7 +291,7 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
     draw(`ft${s}`, zs + 0.012, put(`ft${s}`, 'shoe', stiff(F, sole, top, k)), { base: CLOTH, extra: [patch('sole', shape('shoe'), WHITE, (deg) => (Math.abs(deg - 180) < 62 ? 0.01 : -0.01))] });
   });
 
-  if (o.scene) pieces.push(...gearPieces(o.scene, j, pose.item, camera, zHand));
+  if (o.scene) pieces.push(...gearPieces(o.scene, j, pose.item, camera, zHand, lite));
   pieces.sort((a, b) => a.z - b.z);
   return { pieces, joints: j };
 }
