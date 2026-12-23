@@ -16,6 +16,8 @@
   --ink: #0b0b0d;
   --panel: #151518;
   --raised: #202025;
+  /* El escenario claro de la figura: lo único claro de la app. */
+  --stage: radial-gradient(90% 70% at 50% 40%, #f8f7f4, #e3e1db);
   --field: #101013;
   --line: rgba(255, 255, 255, 0.09);
   --line-2: rgba(255, 255, 255, 0.18);

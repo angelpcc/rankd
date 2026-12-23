@@ -8,10 +8,13 @@ import { POWER } from './power';
 import { PULL } from './pull';
 import { PUSH } from './push';
 
-export type { ExAnim } from './kit';
+export { peakAt, type ExAnim } from './kit';
 
-export const EXERCISE_ANIMS = { ...PULL, ...PUSH, ...LEGS, ...CORE, ...POWER };
-export type ExAnimId = keyof typeof EXERCISE_ANIMS;
+const ALL = { ...PULL, ...PUSH, ...LEGS, ...CORE, ...POWER };
+export type ExAnimId = keyof typeof ALL;
+/** Con las palmas hacia arriba. */
+const UNDER = new Set<string>(['chinup', 'curl', 'curlDumbbells', 'cableCurl', 'inclineCurl', 'spiderCurl', 'concentration', 'preacherCurl'] satisfies ExAnimId[]);
+export const EXERCISE_ANIMS = Object.fromEntries(Object.entries(ALL).map(([id, a]) => [id, UNDER.has(id) ? { ...a, under: true } : a])) as Record<ExAnimId, ExAnim>;
 
 const NAMES: Record<ExAnimId, string | string[]> = {
   // Espalda
@@ -55,18 +58,14 @@ const NAMES: Record<ExAnimId, string | string[]> = {
   carry: 'Paseo del granjero', suitcase: 'Paseo maleta', ropeWaves: 'Olas alternas con cuerdas', ropeDouble: 'Olas dobles con cuerdas', ropeSlam: 'Latigazo con cuerdas', ropeCircles: 'Círculos con cuerdas',
 };
 
+/** Comparten dibujo con otro, pero con el agarre al revés. */
+const TURNED = new Map<string, ExAnim>([['curl inverso con barra', { ...EXERCISE_ANIMS.curl, under: false }], ['pressdown agarre inverso', { ...EXERCISE_ANIMS.pushdown, under: true }]]);
+
 const plain = (s: string) => s.trim().toLowerCase();
 const BY_NAME = new Map(Object.entries(NAMES).flatMap(([id, names]) => [names].flat().map((n) => [plain(n), id as ExAnimId] as const)));
 
-/** El instante en que un dibujo está en su postura más clara: para una imagen quieta. */
-export function peakAt({ moves: [m], peak = 0 }: ExAnim): number {
-  if (!m) return 0;
-  const secs = m.keys.slice(0, peak + 1).reduce((t, _, i) => t + (m.times?.[i] ?? m.dur), 0);
-  return (m.loop ? 0 : 0.5) + secs - 0.001;
-}
-
 /** El dibujo de un ejercicio, o null si no lo tiene. */
 export function exerciseAnim(nameEs: string): ExAnim | null {
-  const id = BY_NAME.get(plain(nameEs));
-  return id ? EXERCISE_ANIMS[id] : null;
+  const key = plain(nameEs), id = BY_NAME.get(key);
+  return TURNED.get(key) ?? (id ? EXERCISE_ANIMS[id] : null);
 }

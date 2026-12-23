@@ -1,7 +1,8 @@
 // Piezas para montar un ejercicio: posturas de partida, material y atajos.
+import type { Hands, Work } from './body/skin';
 import { solve, unit, type Camera, type Move, type Pose, type V3 } from './rig';
 import type { View } from './fit';
-import { cable, frame, on, pad, type Thing } from './things';
+import { cable, frame, on, pad, spotAt, type Spot, type Thing } from './things';
 
 export interface ExAnim {
   base: Pose;
@@ -17,6 +18,37 @@ export interface ExAnim {
   ground?: number;
   /** Qué postura del primer movimiento lo explica mejor (para una imagen quieta). */
   peak?: number;
+  /** Manos abiertas o cerradas. Sin decirlo, lo dice el material. */
+  hands?: Hands;
+  /** Agarre por debajo: palmas arriba. */
+  under?: boolean;
+  /** Los músculos que trabajan. */
+  work?: Work;
+}
+
+/** El instante en que un dibujo está en su postura más clara: para una imagen quieta. */
+export function peakAt({ moves: [m], peak = 0 }: ExAnim): number {
+  if (!m) return 0;
+  const secs = m.keys.slice(0, peak + 1).reduce((t, _, i) => t + (m.times?.[i] ?? m.dur), 0);
+  return (m.loop ? 0 : 0.5) + secs - 0.001;
+}
+
+const grips = new WeakMap<ExAnim, Hands>();
+/** Cerradas si agarran algo; abiertas si se apoyan en el suelo o en la pared. */
+export function handsOf(a: ExAnim): Hands {
+  if (a.hands) return a.hands;
+  let out = grips.get(a);
+  if (!out) grips.set(a, out = guess(a));
+  return out;
+}
+function guess({ base, moves, scene = [] }: ExAnim): Hands {
+  const inHand = (s: Spot) => !Array.isArray(s) && (s.on === 'lh' || s.on === 'rh' || s.on === 'hands');
+  if (scene.some((g) => g.t === 'bar' || g.t === 'db' || g.t === 'bell' || g.t === 'hammer' || ((g.t === 'cable' || g.t === 'band' || g.t === 'rope') && (inHand(g.a) || inHand(g.b))))) return 'fist';
+  const js = [base, ...moves.flatMap((m) => m.keys.map((k) => ({ ...base, ...k })))].map(solve);
+  // Agarrado a un hierro fijo: la barra de dominadas, unas paralelas.
+  const near = (h: V3, a: V3, b: V3) => { const d: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], q = Math.max(0, Math.min(1, ((h[0] - a[0]) * d[0] + (h[1] - a[1]) * d[1] + (h[2] - a[2]) * d[2]) / Math.max(1e-6, d[0] ** 2 + d[1] ** 2 + d[2] ** 2))); return Math.hypot(h[0] - a[0] - d[0] * q, h[1] - a[1] - d[1] * q, h[2] - a[2] - d[2] * q) < 0.07; };
+  if (js.some((j) => scene.some((g) => g.t === 'frame' && near(j.rh, spotAt(g.a, j), spotAt(g.b, j))))) return 'fist';
+  return js.some((j) => Math.min(j.lh[1], j.rh[1]) < 0.16) || scene.some((g) => g.t === 'wall') ? 'open' : 'fist';
 }
 
 export const SIDE: Camera = { yaw: -90, pitch: 6 };

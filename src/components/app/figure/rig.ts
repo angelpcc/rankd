@@ -95,10 +95,10 @@ export const rotY = (v: V3, deg: number): V3 => {
 };
 
 /** Medidas del muñeco (≈ 1,75 m). */
-const BODY = { hip: 0.95, spine: 0.5, neckToHead: 0.2, shoulder: 0.19, hipW: 0.11, upperArm: 0.29, forearm: 0.28, thigh: 0.46, shin: 0.45 };
+const BODY = { hip: 0.95, spine: 0.5, neckToHead: 0.19, shoulder: 0.19, hang: -0.03, hipW: 0.11, upperArm: 0.29, forearm: 0.28, thigh: 0.46, shin: 0.45 };
 
-/** Dos huesos de largo fijo que van de `a` hacia `t`; el del medio mira a `pole`. */
-function ik(a: V3, t: V3, l1: number, l2: number, pole: V3): [V3, V3] {
+/** Dos huesos de largo fijo que van de `a` hacia `t`; el del medio mira a `pole`. Devuelve el del medio, la punta y hacia dónde dobla. */
+function ik(a: V3, t: V3, l1: number, l2: number, pole: V3): [V3, V3, V3] {
   const v = sub(t, a);
   const raw = len(v);
   const dir: V3 = raw > 1e-6 ? mul(v, 1 / raw) : [0, -1, 0];
@@ -108,7 +108,7 @@ function ik(a: V3, t: V3, l1: number, l2: number, pole: V3): [V3, V3] {
   let n = sub(pole, mul(dir, dot(pole, dir)));
   const nl = len(n);
   n = nl > 1e-6 ? mul(n, 1 / nl) : [0, 0, 1];
-  return [add(a, add(mul(dir, l1 * cos), mul(n, l1 * sin))), add(a, mul(dir, d))];
+  return [add(a, add(mul(dir, l1 * cos), mul(n, l1 * sin))), add(a, mul(dir, d)), n];
 }
 
 const spineDir = ([f, s]: [number, number]): V3 => {
@@ -140,7 +140,12 @@ export function faceOf(p: Pose): V3 {
 /** Hacia dónde sale la espalda: para curvarla. */
 export const backOf = (p: Pose): V3 => mul(axesOf(p).fwd, -1);
 
-export function solve(p: Pose): Joints {
+/** Hacia dónde dobla cada codo y cada rodilla: dice cómo está girado el hueso. */
+export interface Bends { le: V3; re: V3; lk: V3; rk: V3 }
+
+export const solve = (p: Pose): Joints => skeleton(p).joints;
+
+export function skeleton(p: Pose): { joints: Joints; bends: Bends } {
   const pelvis = add([0, BODY.hip - p.drop, 0], p.root ?? [0, 0, 0]);
   const ax = axesOf(p), sp = ax.up;
   const neck = add(pelvis, mul(sp, BODY.spine));
@@ -150,36 +155,41 @@ export function solve(p: Pose): Joints {
   // Los hombros cuelgan un poco por debajo del cuello y giran con el tronco.
   const torso = p.hands === 'torso', turned = torso || p.axis === 'body';
   const turn = (v: V3, deg: number, body = turned) => (body ? along(ax, rotY(v, deg)) : rotY(v, deg));
-  const hang = -0.05 + (p.shrug ?? 0);
-  const ls = add(neck, turn([-BODY.shoulder, hang, 0], p.yaw));
-  const rs = add(neck, turn([BODY.shoulder, hang, 0], p.yaw));
+  const hang = BODY.hang + (p.shrug ?? 0);
+  const ls0 = add(neck, turn([-BODY.shoulder, hang, 0], p.yaw));
+  const rs0 = add(neck, turn([BODY.shoulder, hang, 0], p.yaw));
   const lhip = add(pelvis, turn([-BODY.hipW, 0, 0], p.hip, p.axis === 'body'));
   const rhip = add(pelvis, turn([BODY.hipW, 0, 0], p.hip, p.axis === 'body'));
   // Las manos van con la cabeza: al esquivar, la guardia se mueve con ella.
   const shift = p.hands === 'world' ? [0, 0, 0] as V3 : p.hands === 'neck' || torso ? neck : sub(neck, NECK0);
   const own = (v: V3) => (torso ? turn(v, p.yaw) : v);
-  const [le, lh] = ik(ls, add(own(p.lh), shift), BODY.upperArm, BODY.forearm, own(p.le));
-  const [re, rh] = ik(rs, add(own(p.rh), shift), BODY.upperArm, BODY.forearm, own(p.re));
-  const leg = (hip: V3, f: V3, knee: V3, side: 'l' | 'r'): [V3, V3] => {
+  const reach = (s: V3, h: V3): V3 => {
+    const d = sub(h, s), l = len(d), k = Math.max(0, Math.min(1, (l / (BODY.upperArm + BODY.forearm) - 0.8) / 0.2));
+    return add(s, mul(d, (0.055 * k * k * (3 - 2 * k) * Math.max(0.1, 0.55 + 0.45 * (dot(d, sp) / Math.max(1e-6, l)))) / Math.max(1e-6, l)));
+  };
+  const goalL = add(own(p.lh), shift), goalR = add(own(p.rh), shift), ls = reach(ls0, goalL), rs = reach(rs0, goalR);
+  const [le, lh, nle] = ik(ls, goalL, BODY.upperArm, BODY.forearm, own(p.le));
+  const [re, rh, nre] = ik(rs, goalR, BODY.upperArm, BODY.forearm, own(p.re));
+  const leg = (hip: V3, f: V3, knee: V3, side: 'l' | 'r'): [V3, V3, V3] => {
     if (p.legs !== 'angle' && p.legs !== `angle-${side}`) return ik(hip, f, BODY.thigh, BODY.shin, knee);
     const dir = (deg: number) => rotY([0, -Math.cos(deg * D), Math.sin(deg * D)], f[1]);
     const k = add(hip, mul(dir(f[0]), BODY.thigh));
-    return [k, add(k, mul(dir(f[0] - f[2]), BODY.shin))];
+    return [k, add(k, mul(dir(f[0] - f[2]), BODY.shin)), dir(f[0] - f[2] / 2 + 90)];
   };
-  const [lk, lf] = leg(lhip, p.lf, p.lk, 'l'), [rk, rf] = leg(rhip, p.rf, p.rk, 'r');
-  const lt = toeOf(lf, lk, -(p.feet?.[0] ?? 0), p.toes?.[0], p.lt), rt = toeOf(rf, rk, p.feet?.[1] ?? 0, p.toes?.[1], p.rt);
-  return { pelvis, neck, head, ls, rs, le, re, lh, rh, lhip, rhip, lk, rk, lf, rf, lt, rt };
+  const [lk, lf, nlk] = leg(lhip, p.lf, p.lk, 'l'), [rk, rf, nrk] = leg(rhip, p.rf, p.rk, 'r');
+  const lt = toeOf(lf, lk, nlk, -(p.feet?.[0] ?? 0), p.toes?.[0], p.lt), rt = toeOf(rf, rk, nrk, p.feet?.[1] ?? 0, p.toes?.[1], p.rt);
+  return { joints: { pelvis, neck, head, ls, rs, le, re, lh, rh, lhip, rhip, lk, rk, lf, rf, lt, rt }, bends: { le: nle, re: nre, lk: nlk, rk: nrk } };
 }
 
 /** La punta del pie: plana en el suelo; al levantarlo, sigue a la espinilla.
  *  Con `pitch` se dice a mano: 0 = plano, + = punta arriba, − = de puntillas. */
-function toeOf(ankle: V3, knee: V3, outDeg: number, pitch?: number, dir?: V3): V3 {
+function toeOf(ankle: V3, knee: V3, front: V3, outDeg: number, pitch?: number, dir?: V3): V3 {
   if (dir) return add(ankle, mul(unit(dir), 0.135));
   if (pitch !== undefined) return add(ankle, rotY([0, 0.139 * Math.sin((pitch - 21) * D), 0.139 * Math.cos((pitch - 21) * D)], outDeg));
   const lift = Math.max(0, Math.min(1, (ankle[1] - 0.12) / 0.25));
   const flat = rotY([0, -0.05, 0.13], outDeg);
-  const shin = sub(ankle, knee);
-  const pointed = mul(shin, 0.13 / Math.max(1e-6, len(shin)));
+  const shin = unit(sub(ankle, knee)), fwd = unit(sub(front, mul(shin, dot(front, shin))));
+  const pointed = mul(unit(add(shin, mul(fwd, 0.7))), 0.135);
   return add(ankle, lerp3(flat, pointed, lift));
 }
 
@@ -218,7 +228,7 @@ function blend(ps: Pose[], w: number[]): Pose {
   // separado hacia dónde apunta y cuánto se estira.
   const arm = (f: (p: Pose) => V3, sx: number): V3 => {
     if (last.hands !== 'torso') return v3(f);
-    const from: V3 = [sx * BODY.shoulder, -0.05, 0], d = (p: Pose) => sub(f(p), from);
+    const from: V3 = [sx * BODY.shoulder, BODY.hang, 0], d = (p: Pose) => sub(f(p), from);
     const way = ps.reduce<V3>((t, p, i) => add(t, mul(unit(d(p)), w[i])), [0, 0, 0]);
     return add(from, mul(unit(way), num((p) => len(d(p)))));
   };
@@ -247,12 +257,16 @@ export interface Move {
   times?: number[];
   /** Pasa por las posturas sin pararse en cada una (una cargada, un lanzamiento). */
   flow?: boolean;
+  /** Enlaza con el movimiento de antes sin pararse, y con el de después igual. */
+  chain?: boolean;
   /** Da vueltas sin parar y sin volver a la postura de partida (caminar, círculos). */
   loop?: boolean;
   /** Al acabar corta y empieza de nuevo, sin deshacer el camino. */
   cut?: boolean;
   /** Segundos quieto en la última postura. */
   hold?: number;
+  /** Segundos que tarda en volver a la postura de partida. */
+  back?: number;
   /** Qué parte hace el recorrido: el puño, el pie o la rodilla que golpea, o la cabeza al esquivar. */
   mark?: 'lh' | 'rh' | 'lf' | 'rf' | 'le' | 'rk' | 'head';
   /** Defensa: dibuja un escudo delante de los guantes. */
@@ -280,16 +294,19 @@ export function timeline(base: Pose, moves: Move[], speed = 1, rest = 1): { step
 
   push(base, 0.5 * speed, -1);
   moves.forEach((m, i) => {
-    const ps = [cur, ...m.keys.map((k) => ({ ...base, ...k }))];
+    const ps = [cur, ...m.keys.map((k) => ({ ...base, ...k }))], prev = moves[i - 1], then = moves[i + 1];
+    // Por la punta que enlaza con otro golpe, la velocidad también se conserva.
+    const came = m.chain && prev?.chain && steps.length > 1 ? steps[steps.length - 1] : undefined, goes = m.chain && !m.hold && then?.chain ? then : undefined;
     m.keys.forEach((_, k) => push(ps[k + 1], secs(m, k), i, m.flow ? {
       flow: true,
-      before: k > 0 ? [ps[k - 1], secs(m, k - 1)] : undefined,
-      after: k + 2 < ps.length ? [ps[k + 2], secs(m, k + 1)] : undefined,
+      before: k > 0 ? [ps[k - 1], secs(m, k - 1)] : came && [came.from, came.t1 - came.t0],
+      after: k + 2 < ps.length ? [ps[k + 2], secs(m, k + 1)] : goes && [{ ...base, ...goes.keys[0] }, secs(goes, 0)],
     } : {}));
     if (m.hold) push(cur, m.hold * speed, i);
   });
-  if (moves[moves.length - 1]?.cut) return { steps, total: t };
-  push(base, 0.35 * speed, -1);
+  const last = moves[moves.length - 1];
+  if (last?.cut) return { steps, total: t };
+  push(base, (last?.back ?? 0.35) * speed, -1);
   push(base, rest * speed, -1);
   return { steps, total: t };
 }
