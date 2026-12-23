@@ -3,19 +3,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, type Profile } from '@/lib/supabase';
 import { isMissingTable } from '@/lib/dbState';
-import { fmtDecimal } from '@/lib/formatNumber';
-import { desdeKg, leerUnidad } from '@/lib/units';
+import { leerUnidad } from '@/lib/units';
 import { ShellLoading } from '@/components/app/AppShell';
 import { Empty, Tabs } from '@/components/app/ui';
 import FullSheet from '@/components/base/FullSheet';
 import { exLabel, libExerciseOf, type MuscleGroup } from '../lib/exercises';
-import { fmtSetValue } from '../lib/dayPlan';
 import { keysOf, trackingModeIn, weightModeIn, type MarkRow } from '../lib/marks';
 import { computePRs, prText } from '../lib/prs';
-import { isDropStep } from '../lib/strength';
 import ExerciseMedia from './ExerciseMedia';
 import ExerciseTechniqueCard from './ExerciseTechniqueCard';
-import SetTable, { type SetLine } from './SetTable';
+import { DoneSets } from './SetTable';
 import StrengthMarks from './StrengthMarks';
 
 type Tab = 'summary' | 'history' | 'how';
@@ -54,13 +51,15 @@ export default function ExerciseSheet({ profile, name, group, onClose }: Props) 
     return show(rows);
   };
 
+  const stage = <div className="ex-stage"><ExerciseMedia name={name} group={group} label={t('ap_xl_fig', { name: title })} /></div>;
+
   return (
     <FullSheet title={title} onClose={onClose} at={tab} head={(
       <Tabs<Tab> value={tab} onChange={setTab} items={[{ id: 'summary', label: t('ap_ex_tab_summary') }, { id: 'history', label: t('mc_str_tab_history') }, { id: 'how', label: t('ap_ex_tab_how') }]} />
     )}>
       {tab === 'summary' && (
         <>
-          <div className="ex-stage"><ExerciseMedia name={name} group={group} label={t('ap_xl_fig', { name: title })} /></div>
+          {stage}
           <h2 className="ex-name">{title}</h2>
           {main && <p className="ex-muscle" data-main>{t('ap_ex_main')}: <b>{t(`mc_str_mg_${main}`)}</b></p>}
           {!!lib?.secondary?.length && <p className="ex-muscle">{t('ap_ex_helpers')}: <b>{lib.secondary.map((m) => t(`mc_str_mg_${m}`)).join(', ')}</b></p>}
@@ -70,7 +69,7 @@ export default function ExerciseSheet({ profile, name, group, onClose }: Props) 
         </>
       )}
       {tab === 'history' && mine((own) => <History rows={own} profile={profile} />)}
-      {tab === 'how' && <ExerciseTechniqueCard name={title} fallback={t('mc_exlib_no_tech_desc')} />}
+      {tab === 'how' && <>{stage}<ExerciseTechniqueCard name={title} fallback={t('mc_exlib_no_tech_desc')} /></>}
     </FullSheet>
   );
 }
@@ -84,21 +83,16 @@ function History({ rows, profile }: { rows: MarkRow[]; profile: Profile }) {
   const prs = useMemo(() => computePRs(rows.map((r) => ({ ...r, exercise: '' }))), [rows]);
   // Mañana y tarde del mismo día son dos entrenos.
   const days = [...new Map(rows.map((r) => [`${r.session_date}|${r.session_slot || ''}`, r] as const))].map(([key, r]) => ({ key, date: r.session_date, slot: r.session_slot })).sort((a, b) => b.date.localeCompare(a.date));
-  const kg = (r: MarkRow) => (Number(r.weight_kg) > 0 ? fmtDecimal(desdeKg(Number(r.weight_kg), unit), 2) : '');
-  const line = (n: string, r: MarkRow): SetLine => ({ n, weight: kg(r), value: mode === 'reps' ? fmtSetValue({ repsMin: r.reps, repsMax: r.reps_max ?? undefined }, t) : String(r.reps) });
 
   return (
     <div className="ex-days">
       {days.map(({ key, date: d, slot }, at) => {
-        const sets = rows.filter((r) => r.session_date === d && (r.session_slot || null) === (slot || null)).sort((a, b) => a.set_number - b.set_number || (a.drop_step ?? 1) - (b.drop_step ?? 1));
-        // Las bajadas de peso van con su serie, sin número propio.
-        let n = 0;
-        const lines = sets.map((s) => line(isDropStep(s) ? '↓' : String(++n), s));
+        const sets = rows.filter((r) => r.session_date === d && (r.session_slot || null) === (slot || null));
         const extra = [...new Set(sets.flatMap((s) => [s.machine_label?.trim(), s.notes?.trim()]).filter(Boolean))];
         return (
           <section key={key}>
             <h2 className="ap-h2 first-letter:uppercase">{new Date(`${d}T12:00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', ...(d.slice(0, 4) !== String(new Date().getFullYear()) && { year: 'numeric' }) })}{slot && ` · ${t(`mc_str_slot_${slot}`)}`}</h2>
-            <SetTable unit={unit} mode={mode} weightMode={weightModeIn(rows)} lines={lines} />
+            <DoneSets sets={sets} unit={unit} mode={mode} weightMode={weightModeIn(rows)} />
             {extra.map((x) => <p key={x} className="ap-sub">{x}</p>)}
             {days[at - 1]?.date !== d && (prs.get(`${d}|`) || []).map((p) => <p key={p.kind} className="ex-pr"><i aria-hidden className="ri-trophy-line" />{prText(p, t, unit)}</p>)}
           </section>

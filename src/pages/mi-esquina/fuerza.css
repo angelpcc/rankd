@@ -26,6 +26,8 @@
 .st-done + .st-done { box-shadow: inset 0 1px 0 var(--line); }
 .st-done > p { font: 600 16px/1.3 var(--font-ui); color: var(--text); }
 .st-done > span { display: block; margin-top: 3px; font-size: 15px; line-height: 1.5; color: var(--body); white-space: pre-wrap; }
+.st-done .ex-sets { margin: 10px 0 6px; }
+.st-done .ex-sets tbody tr:nth-child(odd) td { background: var(--panel); }
 .st-done > small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .st-done > small[data-pr] { display: flex; align-items: center; gap: 6px; color: var(--gold); }
 
