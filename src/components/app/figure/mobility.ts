@@ -80,9 +80,9 @@ const wallSlides: ExAnim = {
   base: at({ lh: [-0.4, 1.55, -0.06], rh: [0.4, 1.55, -0.06], le: [-1, -1, 0], re: [1, -1, 0], lw: [0, 1, 0], rw: [0, 1, 0] }), camera: { yaw: -20, pitch: 6 }, scene: [wall('z', -0.16, { from: -0.78, to: 0.78, h: 2.34 })], rest: 0.1, work: { 'delt-side': 2, serratus: 2, traps: 1 },
   moves: [{ id: 'wall-slides', dur: 1.3, hold: 0.4, back: 1.2, keys: [{ lh: [-0.28, 1.99, -0.06], rh: [0.28, 1.99, -0.06], le: [-1, -0.4, 0], re: [1, -0.4, 0] }] }],
 };
-// Codo clavado al costado; el dorso de la mano llega a la pared.
+// Codo clavado al costado; el dorso de la mano llega a la pared. De espaldas, que es donde se ve lo que trabaja.
 const wallRotation: ExAnim = {
-  base: torso({ rh: [0.04, -0.34, 0.24], re: [0, -1, 0], rthumb: [0, 1, 0], lh: [-0.21, -0.5, 0.08], le: [-1, 0.2, -0.3] }), camera: { yaw: 22, pitch: 10 }, scene: [wall('x', 0.56, { from: -0.5, to: 0.8 })], work: { 'delt-rear-r': 2, 'delt-side-r': 1, rhomboids: 1 },
+  base: torso({ rh: [0.04, -0.34, 0.24], re: [0, -1, 0], rthumb: [0, 1, 0], lh: [-0.21, -0.5, 0.08], le: [-1, 0.2, -0.3] }), camera: { yaw: -165, pitch: 14 }, scene: [wall('x', 0.56, { from: -0.5, to: 0.8 })], work: { 'delt-rear-r': 2, 'delt-side-r': 1, rhomboids: 1 },
   moves: [rep('wall-rotation', { rh: [0.4, -0.34, 0.18], re: [0, -1, 0] }, 1, 1.4)],
 };
 const crossBody: ExAnim = {
@@ -123,9 +123,10 @@ const openBook: ExAnim = {
     { id: 'open-book', dur: 0.95, flow: true, keys: [{ yaw: -34, look: -24, lh: [0.46, 0.8, 0.06], le: [0.5, 0, -1], lw: [0.1, 1, 0] }, {}] },
   ],
 };
+// La cadera en el suelo y la espalda apoyada encima del rodillo: solo se dobla lo de arriba.
 const foamRoller: ExAnim = {
-  base: torso({ ...ON_BACK, hands: 'torso', lean: [-72, 0], nod: [10, 0], ...arms([0.12, 0.17, -0.05], [1, 0.4, 0.3]) }), camera: { yaw: -76, pitch: 12 }, scene: [mat(-0.95, 0.68), roller([-0.27, 0.085, -0.3], [0.27, 0.085, -0.3], 0.085)], work: { erectors: 2, traps: 2, pec: 1, abs: 1 },
-  moves: [rep('foam-roller', { lean: [-86, 0], arch: [0, -0.06], nod: [-20, 0] }, 1.3, 1.4)],
+  base: torso({ ...ON_BACK, hands: 'torso', lean: [-58, 0], nod: [14, 0], ...arms([0.12, 0.17, -0.05], [1, 0.4, 0.3]) }), camera: { yaw: -76, pitch: 12 }, scene: [mat(-0.95, 0.68), roller([-0.25, 0.07, -0.3], [0.25, 0.07, -0.3], 0.07)], work: { pec: 2, erectors: 2, abs: 1, traps: 1 },
+  moves: [rep('foam-roller', { lean: [-66, 0], arch: [0, -0.075], nod: [-24, 0] }, 1.3, 1.4)],
 };
 // La cadera va a los talones y los brazos se alargan.
 const childsPose: ExAnim = {
