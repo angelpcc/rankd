@@ -5,8 +5,7 @@ import type { WeightUnit } from '@/lib/units';
 import type { TrackingMode, WeightMode } from '../lib/exercises';
 import { fmtSetCount, fmtSetValue, fmtWeight } from '../lib/dayPlan';
 import { groupSeries } from '../lib/strength';
-import type { PRHit } from '../lib/prs';
-import { fmtDecimal } from '@/lib/formatNumber';
+import { prText, type PRHit } from '../lib/prs';
 
 export interface SheetSet {
   id: string; set_number: number; reps: number; reps_max: number | null; weight_kg: number;
@@ -38,12 +37,6 @@ export default function StrengthSessionSheet({ title, sub, exercises, unit, onCl
     const f = series[0].main;
     return [[fmtSetCount(series.length, { repsMin: f.reps, repsMax: f.reps_max ?? undefined, value: f.reps, trackingMode: ex.tm }, t), fmtWeight(Number(f.weight_kg), ex.wm, t, unit)].filter(Boolean).join(' · ')];
   };
-  const pr = (p: PRHit) => {
-    const n = (x?: number | null) => fmtDecimal(Number(x ?? 0), 2);
-    if (p.kind === 'weight') return t('mc_pr_weight', { v: n(p.value), prev: n(p.prev) });
-    if (p.kind === 'reps_at_weight') return t('mc_pr_reps', { v: p.value, prev: p.prev, w: n(p.atWeight) });
-    return t(p.kind === 'volume' ? 'mc_pr_volume' : p.kind === 'time' ? 'mc_pr_time' : 'mc_pr_distance', { v: n(p.value) });
-  };
 
   return (
     <BottomSheet open onClose={onClose} title={title}
@@ -57,7 +50,7 @@ export default function StrengthSessionSheet({ title, sub, exercises, unit, onCl
               <p>{ex.label}</p>
               {lines(ex).map((l, i) => <span key={i}>{l}</span>)}
               {extra.map((x) => <small key={x}>{x}</small>)}
-              {ex.prs.map((p, i) => <small key={i} data-pr><i aria-hidden className="ri-trophy-line" />{pr(p)}</small>)}
+              {ex.prs.map((p, i) => <small key={i} data-pr><i aria-hidden className="ri-trophy-line" />{prText(p, t, unit)}</small>)}
             </div>
           );
         })}
