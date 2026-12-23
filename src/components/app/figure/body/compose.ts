@@ -28,7 +28,7 @@ export interface Shot {
 /** El degradado de la sombra: oscuro en el centro y nada en el borde. */
 export const SHADE = [[0, 0.3], [0.45, 0.2], [0.75, 0.07], [1, 0]] as const;
 
-const INK = '#1d1d23', RED = '#e10600';
+const INK = '#1d1d23', AIR = '#8f909b';
 const n = (v: number) => Math.round(v * UNIT);
 const smooth = (k: number) => { const x = Math.max(0, Math.min(1, k)); return x * x * (3 - 2 * x); };
 
@@ -87,7 +87,7 @@ function trail(s: Shot, t: number, move: number, mark: keyof Joints): Trace[] {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.max(1e-6, Math.hypot(dx, dy)), w = 0.05 * (1 - i / (pts.length - 1));
     left.push(`${n(p[0] - (dy / l) * w)} ${n(p[1] + (dx / l) * w)}`); right.unshift(`${n(p[0] + (dy / l) * w)} ${n(p[1] - (dx / l) * w)}`);
   });
-  return [{ d: `M${left.join('L')}L${right.join('L')}Z`, c: RED, o: Math.min(0.32, far) }];
+  return [{ d: `M${left.join('L')}L${right.join('L')}Z`, c: AIR, o: Math.min(0.34, far) }];
 }
 
 export function compose(s: Shot, time: number): { pieces: Piece[]; move: number } {

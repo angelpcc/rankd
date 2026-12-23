@@ -160,7 +160,10 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
     const rows: Rows = [r0, r1], e = edge(s, rows);
     if (e) traces.push({ d: e, c: '#26262e', w: lite ? 0.015 : 0.0105, o: 0.85 });
     const put2 = (d: string, c: string) => { traces.push({ d, c }); };
-    shade(s, tones(base), rows, put2);
+    // Bajo la ropa no se pinta piel: ni asoma por las uniones ni pesa.
+    let rb = r0;
+    while (rb < r1 && part.y[rb + 1] < bare - 0.03) rb++;
+    if (rb < r1) shade(s, tones(base), [rb, r1], put2);
     extra.forEach((x) => shadeZone(s, x.zone, x.ramp, rows, put2));
     for (const [work, much] of [[o.was, 1 - glow], [o.work, glow]] as const) {
       if (much < 0.03) continue;
@@ -198,7 +201,10 @@ export function skin(pose: Pose, camera: Camera, o: SkinOptions = {}): { pieces:
   /** Una pieza rígida: con sus ejes fijos y contada desde `o`. */
   const stiff = (o: V3, u: V3, f: V3, side: 1 | -1 = 1): FrameAt => { const r = mul(cross(f, u), side); return (y) => ({ o: add(o, mul(u, y)), r, u, f }); };
   const zt = depth(j.pelvis, j.neck), pel = trunk(0), facing = dot(pel.f, view.z);
-  draw('trunk', zt, put('trunk', 'trunk', trunk), { bare: 0.085, extra: [patch('shorts', shape('trunk'), CLOTH, (_, y) => 0.085 - y)] });
+  // La parte baja de la pelvis va aparte: de frente queda detrás de los muslos, que salen de ella; de lado y de espaldas, con el tronco.
+  const body = put('trunk', 'trunk', trunk), shorts = [patch('shorts', shape('trunk'), CLOTH, (_, y) => 0.085 - y)];
+  draw('trunk', zt, body, { from: 0, bare: 0.085, extra: shorts });
+  draw('hips', Math.min(zt - 0.001, zt - 0.32 * facing), body, { to: 0.03, bare: 0.085, extra: shorts });
   const line = (deg: number, y: number, side: number) => { const a = Math.min(deg, 360 - deg); return y - (a < 46 ? 0.062 - a * 0.0003 : a < 70 ? 0.048 + (a - 46) * 0.0002 : side + (0.053 - side) * Math.max(0, 1 - (a - 70) / 14) - Math.max(0, a - 118) * 0.0009); };
   const hair = o.hair === false ? [] : [patch('fade', shape('head'), FADE, (deg, y) => line(deg, y, 0.0)), patch('hair', shape('head'), CLOTH, (deg, y) => line(deg, y, 0.036))];
   draw('head', Math.max(zt + 0.002, depth(j.head) + 0.01), put('head', 'head', (y) => ({ o: add(add(j.head, mul(hu, y)), mul(hf, 0.012)), r: hr, u: hu, f: hf })), { extra: hair });
