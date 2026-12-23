@@ -7,7 +7,7 @@ import { UNIT } from './trace';
 
 const EDGE = '#2b2b33';
 const STEEL = ['#6d6e79', '#a4a5ae', '#dcdde1'], IRON = ['#1f1f25', '#34343c', '#55555f'], PAD = ['#26262d', '#3c3c46', '#5a5a66'];
-const BOX = ['#8d8a83', '#b1aea6', '#d3d0c8'], LEATHER = ['#5d3526', '#86503a', '#ab6f55'], RUBBER = ['#16161a', '#2b2b32', '#484852'];
+const BOX = ['#8d8a83', '#b1aea6', '#d3d0c8'], RUBBER = ['#16161a', '#2b2b32', '#484852'];
 
 const n = (v: number) => Math.round(v * UNIT);
 const add = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -29,6 +29,11 @@ const ball = (c: V3, r: number, [dark, mid, lit]: string[]): Trace[] => [
   { d: oval(c, r + 0.005, r + 0.005, 1, 0), c: EDGE }, { d: oval(c, r, r, 1, 0), c: dark },
   { d: oval([c[0] + r * 0.12, c[1] - r * 0.13, 0], r * 0.8, r * 0.8, 1, 0), c: mid }, { d: oval([c[0] + r * 0.3, c[1] - r * 0.36, 0], r * 0.34, r * 0.34, 1, 0), c: lit },
 ];
+/** El balón medicinal: goma oscura con su franja clara, que no se confunda con uno de baloncesto. */
+function medicineBall(c: V3, r: number): Trace[] {
+  const p = (x: number, y: number) => `${n(c[0] + x * r)} ${n(c[1] + y * r)}`, a = `A${n(r)} ${n(r)} 0 0 1 `;
+  return [...ball(c, r, IRON), { d: `M${p(-0.954, -0.3)}Q${p(0, 0.08)} ${p(0.954, -0.3)}${a}${p(0.99, 0.14)}Q${p(0, 0.54)} ${p(-0.99, 0.14)}${a}${p(-0.954, -0.3)}Z`, c: STEEL[1] }];
+}
 
 /** El eje de una mancuerna según cómo se agarre. */
 function dumbbellAxis(g: Extract<Thing, { t: 'db' }>, j: Joints): V3 {
@@ -98,8 +103,8 @@ export function gearPieces(things: Thing[], j: Joints, item: V3 | undefined, cam
     } else if (g.t === 'disc') {
       const c = at(g.at); put(key, deep(c) + (g.front ? 0.05 : -0.2), g.r > 0.12 ? disc(c, [1, 0, 0], g.r, 0.05, IRON) : ball(P(c), g.r, PAD));
     } else if (g.t === 'ball') {
-      const c = P(at(g.at)), r = g.r;
-      put(key, c[2] + 0.05, [...ball(c, r, LEATHER), { d: `M${n(c[0] - r * 0.86)} ${n(c[1] - r * 0.3)}Q${n(c[0])} ${n(c[1] + r * 0.35)} ${n(c[0] + r * 0.86)} ${n(c[1] - r * 0.3)}`, c: '#3a2118', w: 0.009 }]);
+      const c = P(at(g.at));
+      put(key, c[2] + 0.05, medicineBall(c, g.r));
     } else if (g.t === 'box') {
       const c: V3 = [g.at[0], g.at[1] + g.size[1] / 2, g.at[2]];
       put(key, deep(c) - 0.12, block(c, [g.size[0] / 2, 0, 0], [0, g.size[1] / 2, 0], [0, 0, g.size[2] / 2], BOX));

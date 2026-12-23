@@ -25,6 +25,7 @@ const SEEN: [yaw: number, pitch: number, ids: ExAnimId[]][] = [
   [-140, 14, ['row', 'dumbbellRow', 'tBarRow', 'smithRow', 'oneRow', 'chestRow', 'bentFly', 'rearDeck', 'facePull']],
   [-138, 7, ['seatedRow', 'wideRow', 'machineRow', 'ropeClimb', 'hang']],
   [-125, 8, ['cablePullover', 'machinePullover', 'calfRaise', 'carry', 'suitcase']],
+  [-140, 5, ['handstand']],
   [-128, 13, ['abductor', 'sumo', 'wrestlerBridge']],
   [126, 14, ['oneArmRow']],
   [-118, 10, ['hyper', 'pushdown', 'ropePushdown', 'onePushdown', 'dipMachine', 'overheadCable', 'benchDips', 'kickback', 'gluteCable', 'nordic', 'seatedCalf', 'rdlDumbbells']],
