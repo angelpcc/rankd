@@ -122,6 +122,7 @@ Nada de esto borra datos: las tablas y lo que hayan guardado los usuarios se que
 | Q19 | En **Verificación**: nota adicional y ejemplos de insignias | La nota se perdía: no se guardaba en ningún sitio | Estado, qué hace falta y un botón | Hecho |
 | Q20 | En el **directorio**: deducir el país del visitante | Consultaba a una web externa sin avisar | Se elige el país en Filtros | Hecho |
 | Q21 | **Galería** del gimnasio | Las fotos que subía no se veían en ninguna página | Vuelve cuando el gimnasio tenga ficha pública. Las fotos subidas siguen guardadas | Hecho |
+| Q22 | Enlace a **Instagram** del pie de página y la misma dirección en los datos para Google | La cuenta todavía no existe: el enlace no llevaba a nada nuestro | Vuelve cuando Ángel cree la cuenta y pase el enlace. Van en `Footer.tsx` y en `index.html` (`sameAs`) | Hecho |
 
 ---
 

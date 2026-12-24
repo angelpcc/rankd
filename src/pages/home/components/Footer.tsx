@@ -41,7 +41,6 @@ export default function Footer() {
         <nav aria-label={t('footer_contact')}>
           <a href="mailto:hola@rankd.com">hola@rankd.com</a>
           <a href="tel:638933153">638 933 153</a>
-          <a href="https://www.instagram.com/RANKD.__" target="_blank" rel="noopener noreferrer">Instagram</a>
           <button type="button" onClick={() => setSupport(true)}>{t('ap_help')}</button>
         </nav>
       </div>
